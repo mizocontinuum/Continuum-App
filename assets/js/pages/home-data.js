@@ -1081,11 +1081,16 @@ render(0);
   // Shared video formatter
   const formatVideo = (video, discipline) => {
     const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+    const genreName = discipline ? discipline.title : 'Masterclass';
+    const genres = [genreName];
+    if (video.tag && video.tag !== genreName) genres.push(video.tag);
     return {
       title: video.title,
-      tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
+      tag: video.tag || genreName,
       year: 2024,
-      genre: discipline ? discipline.title : 'Masterclass',
+      genre: genreName,
+      genres: genres,
+      pop: video.rating || 0,
       time: video.minutes + ' min',
       rating: Math.floor(video.rating / 20) || 4,
       desc: video.summary || video.speaker || 'Learn from executive faculty.',
