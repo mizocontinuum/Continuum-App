@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       
       // File upload not available in local-only mode
       showToast('File upload is not available in local-only mode. Please use external URLs for video files.', true);
-      fileIn.value = '';
+      videoFile.value = '';
     });
   }
 
