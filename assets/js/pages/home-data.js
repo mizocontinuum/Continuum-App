@@ -23,14 +23,14 @@ const formatVideo = (video, discipline) => {
   
   return {
     title: video.title,
-    tag: video.tag || discipline?.title || 'Masterclass',
+    tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
     year: 2024,
-    genre: discipline?.title || 'Masterclass',
-    time: `${video.minutes} min`,
+    genre: discipline ? discipline.title : 'Masterclass',
+    time: video.minutes + ' min',
     rating: Math.floor(video.rating / 20) || 4,
     desc: video.summary || video.speaker || 'Learn from executive faculty.',
-    poster: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`,
-    bg: `radial-gradient(circle at 60% 35%,hsla(${hue},70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(${hue},45%,18%),#050505)`,
+    poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+    bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
     id: video.id,
     speaker: video.speaker,
     minutes: video.minutes
@@ -427,12 +427,12 @@ const movies = homeVideos.slice(0, 3).map(video => {
   return {
     title: video.title,
     desc: video.summary || video.speaker || 'Learn from executive faculty.',
-    meta: `${2024} · ${discipline?.title || 'Masterclass'} · ${video.minutes} min`,
-    bg: `radial-gradient(circle at 60% 35%,hsla(${hue},70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(${hue},45%,18%),#050505)`,
+    meta: '2024 · ' + (discipline ? discipline.title : 'Masterclass') + ' · ' + video.minutes + ' min',
+    bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
     trailers: [
-      { name: "Official Trailer", color: `linear-gradient(135deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`, video: "" },
-      { name: "Teaser",           color: `linear-gradient(135deg,hsl(${hue},60%,44%),hsl(${(hue+35)%360},62%,10%))`, video: "" },
-      { name: "Behind the Scenes",color: `linear-gradient(135deg,hsl(${hue},40%,30%),hsl(${(hue+20)%360},45%,15%))`, video: "" }
+      { name: 'Official Trailer', color: 'linear-gradient(135deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))', video: '' },
+      { name: 'Teaser',           color: 'linear-gradient(135deg,hsl(' + hue + ',60%,44%),hsl(' + ((hue+35)%360) + ',62%,10%))', video: '' },
+      { name: 'Behind the Scenes',color: 'linear-gradient(135deg,hsl(' + hue + ',40%,30%),hsl(' + ((hue+20)%360) + ',45%,15%))', video: '' }
     ]
   };
 });
@@ -665,10 +665,10 @@ const top10 = homeVideos.slice(0, 10).map((video, index) => {
   
   return {
     title: video.title.toUpperCase(),
-    genre: discipline?.title || 'Masterclass',
+    genre: discipline ? discipline.title : 'Masterclass',
     rating: Math.floor(video.rating / 20) || 4,
-    poster: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`,
-    bg: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`
+    poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+    bg: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))'
   };
 });
 
@@ -678,9 +678,9 @@ const extraMovies = homeVideos.slice(10, 16).map((video, index) => {
   
   return {
     title: video.title.toUpperCase(),
-    genre: discipline?.title || 'Masterclass',
-    poster: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`,
-    bg: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`
+    genre: discipline ? discipline.title : 'Masterclass',
+    poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+    bg: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))'
   };
 });
 
@@ -1298,13 +1298,13 @@ const S = seriesVideos.map(video => {
   
   return {
     t: video.title,
-    g: discipline?.title || 'Masterclass',
+    g: discipline ? discipline.title : 'Masterclass',
     y: 2024,
     s: 1,
     r: Math.floor(video.rating / 20) || 4,
     h: hue,
     d: video.summary || video.speaker || 'Learn from executive faculty.',
-    e: [`${video.speaker} Insight`, 'Executive Framework', 'Strategic Application']
+    e: [video.speaker + ' Insight', 'Executive Framework', 'Strategic Application']
   };
 });
 const $=id=>document.getElementById(id);
@@ -1509,20 +1509,20 @@ const CARTOONS = cartoonVideos.map(video => {
   
   return {
     t: video.title,
-    tag: video.tag || discipline?.title || 'Cartoon',
+    tag: video.tag || (discipline ? discipline.title : 'Cartoon'),
     type: 'Series',
     y: 2024,
     age: 'TV-Y',
-    g: [discipline?.title || 'Animation'],
+    g: [discipline ? discipline.title : 'Animation'],
     se: 1,
     ep: 10,
-    len: `${video.minutes} min`,
+    len: video.minutes + ' min',
     r: Math.floor(video.rating / 20) || 4,
     studio: video.speaker || 'Continuum Academy',
     h: hue,
     d: video.summary || video.speaker || 'Fun learning content for everyone.',
     cast: [[video.speaker, 'Executive Faculty']],
-    eps: [`${video.speaker} Insight`, 'Creative Learning', 'Hands-on Practice']
+    eps: [video.speaker + ' Insight', 'Creative Learning', 'Hands-on Practice']
   };
 });const $=id=>document.getElementById(id);
 const KEY="myList";let list=[];try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
@@ -1820,14 +1820,14 @@ const getCatalog = () => {
       
       return {
         title: video.title,
-        tag: video.tag || discipline?.title || 'Masterclass',
+        tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
         year: 2024,
-        genre: discipline?.title || 'Masterclass',
-        time: `${video.minutes} min`,
+        genre: discipline ? discipline.title : 'Masterclass',
+        time: video.minutes + ' min',
         rating: Math.floor(video.rating / 20) || 4,
         desc: video.summary || video.speaker || 'Learn from executive faculty.',
-        poster: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`,
-        bg: `radial-gradient(circle at 60% 35%,hsla(${hue},70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(${hue},45%,18%),#050505)`,
+        poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+        bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
         id: video.id,
         speaker: video.speaker,
         minutes: video.minutes
