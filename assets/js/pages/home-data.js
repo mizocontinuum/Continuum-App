@@ -418,41 +418,24 @@ const P = {
       Use real images:  bg: 'url("hero.jpg") center/cover'
       Use real videos:  video: "trailer1.mp4"
    --------------------------------------------------------- */
-const movies = [
-  {
-    title: "MULAN",
-    desc: "A fearless young woman risks everything out of love for her family and her country, and rises to become one of the greatest warriors her homeland has ever known.",
-    meta: "2020 · Action/Fantasy · 2 hours",
-    bg: "radial-gradient(circle at 25% 30%, rgba(30,160,255,.55), transparent 45%), linear-gradient(120deg,#0B3A7A,#0A1F44 45%,#03080E)",
+/* HOME DATA: load from localStorage */
+const { disciplines: homeDisciplines, videos: homeVideos } = getCatalogueData();
+const movies = homeVideos.slice(0, 3).map(video => {
+  const discipline = homeDisciplines.find(d => d.id === video.discipline_id);
+  const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+  
+  return {
+    title: video.title,
+    desc: video.summary || video.speaker || 'Learn from executive faculty.',
+    meta: `${2024} · ${discipline?.title || 'Masterclass'} · ${video.minutes} min`,
+    bg: `radial-gradient(circle at 60% 35%,hsla(${hue},70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(${hue},45%,18%),#050505)`,
     trailers: [
-      { name: "Official Trailer", color: "linear-gradient(135deg,#d9482b,#f0a24a)", video: "" },
-      { name: "Teaser",           color: "linear-gradient(135deg,#7ba7d6,#c8d8ea)", video: "" },
-      { name: "Behind the Scenes",color: "linear-gradient(135deg,#e8eef5,#b53a3a)", video: "" }
+      { name: "Official Trailer", color: `linear-gradient(135deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`, video: "" },
+      { name: "Teaser",           color: `linear-gradient(135deg,hsl(${hue},60%,44%),hsl(${(hue+35)%360},62%,10%))`, video: "" },
+      { name: "Behind the Scenes",color: `linear-gradient(135deg,hsl(${hue},40%,30%),hsl(${(hue+20)%360},45%,15%))`, video: "" }
     ]
-  },
-  {
-    title: "NIGHTFALL",
-    desc: "A lighthouse keeper discovers that the storm rolling in each night is trying to tell her something, and the answer lies beneath the waves.",
-    meta: "2023 · Mystery/Thriller · 1h 55m",
-    bg: "radial-gradient(circle at 70% 25%, rgba(80,140,200,.5), transparent 45%), linear-gradient(120deg,#16283d,#0f1a2b 50%,#070b12)",
-    trailers: [
-      { name: "Official Trailer", color: "linear-gradient(135deg,#1d4e89,#79b4e6)", video: "" },
-      { name: "Teaser",           color: "linear-gradient(135deg,#0b1d33,#3f7cac)", video: "" },
-      { name: "Clip",             color: "linear-gradient(135deg,#38598b,#a7c4e8)", video: "" }
-    ]
-  },
-  {
-    title: "EMBER",
-    desc: "Two rival chefs are forced to share one kitchen for a single week, and discover that the hardest thing to cook is trust.",
-    meta: "2022 · Comedy/Drama · 1h 40m",
-    bg: "radial-gradient(circle at 30% 70%, rgba(240,170,60,.5), transparent 45%), linear-gradient(120deg,#5a2b12,#331a10 50%,#150a07)",
-    trailers: [
-      { name: "Official Trailer", color: "linear-gradient(135deg,#c2541a,#f5b942)", video: "" },
-      { name: "Teaser",           color: "linear-gradient(135deg,#8a3b12,#e8a04c)", video: "" },
-      { name: "Clip",             color: "linear-gradient(135deg,#f2cf8b,#b6451c)", video: "" }
-    ]
-  }
-];
+  };
+});
 
 /* ---------------------------------------------------------
    2) GRAB ELEMENTS
@@ -676,27 +659,30 @@ listBtn.addEventListener("click", () => toggleList(movies[current].title));
         Real posters:  poster: 'url("poster.jpg") center/cover'
         Click a card to play it (it also feeds Continue Watching)
    --------------------------------------------------------- */
-const top10 = [
-  { title:"STARLESS",     genre:"Sci-Fi",   rating:4.8, poster:"linear-gradient(160deg,#5b48c9,#0a0724)" },
-  { title:"IRON TIDE",    genre:"Action",   rating:4.7, poster:"linear-gradient(160deg,#59606e,#0a0b0e)" },
-  { title:"HOLLOW PINES", genre:"Horror",   rating:4.5, poster:"linear-gradient(160deg,#b52323,#140303)" },
-  { title:"NIGHTFALL",    genre:"Mystery",  rating:4.4, poster:"linear-gradient(160deg,#2a5d8f,#06101c)" },
-  { title:"PAPER KITES",  genre:"Animation",rating:4.3, poster:"linear-gradient(160deg,#35b5aa,#08201f)" },
-  { title:"LAST SIGNAL",  genre:"Thriller", rating:4.2, poster:"linear-gradient(160deg,#c9a62d,#1c1604)" },
-  { title:"DUST & THUNDER",genre:"Western", rating:4.1, poster:"linear-gradient(160deg,#b8793c,#241408)" },
-  { title:"EMBER",        genre:"Comedy",   rating:4.1, poster:"linear-gradient(160deg,#d9782b,#2a0f06)" },
-  { title:"NEON RUN",     genre:"Sci-Fi",   rating:4.0, poster:"linear-gradient(160deg,#e0359b,#14062a)" },
-  { title:"VELVET ROAD",  genre:"Romance",  rating:4.0, poster:"linear-gradient(160deg,#c24d86,#1a0714)" }
-].map(m => ({ ...m, bg: m.poster }));            // the player uses bg as its backdrop
+const top10 = homeVideos.slice(0, 10).map((video, index) => {
+  const discipline = homeDisciplines.find(d => d.id === video.discipline_id);
+  const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+  
+  return {
+    title: video.title.toUpperCase(),
+    genre: discipline?.title || 'Masterclass',
+    rating: Math.floor(video.rating / 20) || 4,
+    poster: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`,
+    bg: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`
+  };
+});
 
-const extraMovies = [
-  { title:"SILENT HARBOR",  genre:"Drama",     poster:"linear-gradient(160deg,#4d7a8c,#0b161b)" },
-  { title:"GLASS GARDEN",   genre:"Romance",   poster:"linear-gradient(160deg,#7bc47f,#0d2412)" },
-  { title:"COPPER SKY",     genre:"Adventure", poster:"linear-gradient(160deg,#d4703a,#1d0e2e)" },
-  { title:"THE LONG WAY",   genre:"Drama",     poster:"linear-gradient(160deg,#8c8c5a,#1a1a0d)" },
-  { title:"MIDNIGHT CHOIR", genre:"Musical",   poster:"linear-gradient(160deg,#6a3fa0,#0d0618)" },
-  { title:"WILD HEARTS",    genre:"Adventure", poster:"linear-gradient(160deg,#3fa06a,#06180f)" }
-].map(m => ({ ...m, bg: m.poster }));
+const extraMovies = homeVideos.slice(10, 16).map((video, index) => {
+  const discipline = homeDisciplines.find(d => d.id === video.discipline_id);
+  const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+  
+  return {
+    title: video.title.toUpperCase(),
+    genre: discipline?.title || 'Masterclass',
+    poster: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`,
+    bg: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`
+  };
+});
 
 const catalog = () => [...movies, ...top10, ...extraMovies, ...categoryMovies];      // everything that can be played
 
@@ -1515,8 +1501,30 @@ h3{font-size:.72rem;letter-spacing:.2em;color:var(--mute);margin:0 0 .8rem;font-
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const CARTOONS=[{"t":"Pip & the Lantern Kingdom","tag":"Light the way home.","type":"Series","y":2023,"age":"TV-Y7","g":["Adventure","Fantasy"],"se":2,"ep":26,"len":"24 min","r":4.8,"studio":"Little Ember Studio","h":38,"d":"A tiny firefly named Pip discovers that every lantern in the Lantern Kingdom is going dark, one by one. With a grumpy moth and a very brave snail, Pip sets out to relight the realm before the long night falls.","cast":[["Pip","Mara Ellis"],["Mothra Grumbles","Dev Okafor"],["Sir Shell","Lena Park"]],"eps":["The First Flicker","The Moth Who Hated Night","Snail Mail","The Glass Bridge","Hush of the Dark Wood"]},{"t":"Captain Marshmallow","tag":"Soft on the outside. Brave on the inside.","type":"Series","y":2022,"age":"TV-Y7","g":["Comedy","Action"],"se":3,"ep":39,"len":"22 min","r":4.5,"studio":"Fluff & Thunder","h":330,"d":"When the Candy Coast is threatened by the sour pirates of Lemon Bay, a squishy captain and his crew of snack-sized heroes sail into action, and usually get stuck to the deck.","cast":[["Captain Marshmallow","Theo Brandt"],["First Mate Gummi","Aya Nishida"],["Dr. Crunch","Omar Haddad"]],"eps":["Sail of the Century","Lemon Bay Blues","The Great Sprinkle Heist","Storm in a Teacup"]},{"t":"The Cloud Bakery","tag":"Every loaf has a little sky in it.","type":"Series","y":2024,"age":"TV-Y","g":["Family","Comedy"],"se":1,"ep":13,"len":"11 min","r":4.7,"studio":"Pillow Pictures","h":200,"d":"Nimbus the baker and her sleepy cloud-pup deliver warm bread to the villages below, and learn that kindness is the secret ingredient in every recipe.","cast":[["Nimbus","Ivy Castellano"],["Pudge the Cloud-Pup","Noah Reyes"],["Old Mr. Gale","Hugo Lindqvist"]],"eps":["Sunrise Sourdough","The Rainy Day Roll","Wind Delivery","Snowflake Surprise"]},{"t":"Robo Rascals","tag":"Charged up and out of control.","type":"Series","y":2021,"age":"TV-Y7","g":["Sci-Fi","Comedy"],"se":4,"ep":52,"len":"22 min","r":4.4,"studio":"Gearbox Animation","h":190,"d":"Four mischievous maintenance bots on a space station keep breaking things while trying to fix them, and keep saving everyone by accident.","cast":[["Bolt","Jonah Pierce"],["Nutsy","Kira Dolan"],["Zed","Sam Adeyemi"]],"eps":["Loose Screws","Beep Beep Boom","The Vacuum Incident","Zero-G Birthday"]},{"t":"Moonlit Mischief","tag":"Some secrets only wake at night.","type":"Movie","y":2025,"age":"TV-G","g":["Fantasy","Mystery"],"len":"1h 28m","r":4.6,"studio":"Silver Paper Films","director":"Ana Valdez","h":265,"d":"On the night of a rare blue moon, a curious girl follows a trail of glowing paw prints into a hidden world where all of the city's lost things are kept.","cast":[["Luna","Elsie Marlowe"],["Mister Whisk","Callum Reyes"],["The Keeper","Priya Nair"]]},{"t":"Tiny Tides","tag":"Big adventures in small pools.","type":"Series","y":2020,"age":"TV-Y","g":["Adventure","Family"],"se":2,"ep":26,"len":"11 min","r":4.3,"studio":"Pebble & Pearl","h":175,"d":"Life in a tide pool is anything but quiet. A crab, a starfish, and a shy seahorse explore the wide world one wave at a time.","cast":[["Clem the Crab","Ben Okoro"],["Stella","Hana Kimura"],["Sky the Seahorse","Mei Tan"]],"eps":["Low Tide, High Hopes","The Great Shell Swap","Moonlight Swim","Message in a Bottle"]},{"t":"Dino Diner","tag":"Prehistoric food, modern chaos.","type":"Series","y":2023,"age":"TV-Y","g":["Comedy","Family"],"se":2,"ep":26,"len":"11 min","r":4.2,"studio":"Rocky Road Studio","h":25,"d":"Rex runs the only diner in Pebble Valley. Every dinosaur has an opinion about the menu, and none of them can fit through the door.","cast":[["Rex","Barry Quill"],["Trixie","Dani Moreau"],["Stego","Luis Ferrer"]],"eps":["Lunch Rush","The Tiny Table","Egg Special","Meteor Monday"]},{"t":"Skyfarers of Nimbus","tag":"The sky is the only map.","type":"Series","y":2024,"age":"TV-PG","g":["Adventure","Sci-Fi"],"se":2,"ep":20,"len":"26 min","r":4.9,"studio":"Aurora Works","h":215,"d":"In a world of floating islands, a young mapmaker joins an airship crew in search of the legendary island that holds the sky together.","cast":[["Wren","Tessa Holloway"],["Captain Orrin","Marcus Bell"],["Juno","Camille Dufour"]],"eps":["Cast Off","The Map That Moves","Storm Gate","Island of Echoes","The Keystone"]},{"t":"The Paper Dragon","tag":"Fold. Wish. Fly.","type":"Movie","y":2022,"age":"TV-PG","g":["Fantasy","Drama"],"len":"1h 42m","r":4.8,"studio":"Origami Lane","director":"Mika Sato","h":12,"d":"A lonely boy folds a paper dragon from his late grandfather's letters. When it comes alive, they must cross three kingdoms before the last page crumbles.","cast":[["Kenji","Ryo Takeda"],["Ember the Dragon","Sasha Volkov"],["Grandfather","Hiroshi Mori"]]},{"t":"Detective Doodle","tag":"Every clue leaves a mark.","type":"Series","y":2022,"age":"TV-Y7","g":["Mystery","Comedy"],"se":3,"ep":36,"len":"22 min","r":4.5,"studio":"Inkwell Pictures","h":300,"d":"A pencil-drawn detective can erase and redraw anything, which makes solving crimes easy and keeping them solved very hard.","cast":[["Doodle","Felix Aranda"],["Inspector Eraser","Nadia Ross"],["Penny","Lola Brightman"]],"eps":["The Missing Margin","Smudge","Case of the Blank Page","Red Pen Rising"]},{"t":"Starlight Academy","tag":"Magic is a team sport.","type":"Series","y":2025,"age":"TV-G","g":["Fantasy","Family"],"se":1,"ep":12,"len":"24 min","r":4.6,"studio":"Moonbeam Studio","h":280,"d":"Five first-year students at a school in the clouds learn spellcasting, friendship, and why you should never feed a comet after midnight.","cast":[["Nova","Zara Whitfield"],["Pocket","Eli Navarro"],["Professor Quill","Margaret Obi"]],"eps":["Orientation Day","The Comet Problem","Broomstick Blues","Midterm Magic"]},{"t":"Turbo Turtles","tag":"Slow and steady? Not today.","type":"Series","y":2021,"age":"TV-Y7","g":["Action","Comedy"],"se":3,"ep":39,"len":"22 min","r":4.1,"studio":"Shellshock Media","h":135,"d":"Four racing turtles protect Sandy Bay from a gang of speed-obsessed hares, with questionable stunts and a lot of snacks.","cast":[["Rocket","Andre Mills"],["Zippy","Sora Ito"],["Big Shell","Tomas Vega"]],"eps":["Ready, Set, Slow","The Hare Gang","Snack Attack","Photo Finish"]},{"t":"Orchard Spirits","tag":"Where the apples remember.","type":"Movie","y":2023,"age":"TV-G","g":["Fantasy","Family"],"len":"1h 35m","r":4.7,"studio":"Sunday Light","director":"Elena Rowe","h":95,"d":"Every autumn, the spirits of an old orchard wake to guard the last harvest. One summer, a city kid arrives and accidentally wakes them early.","cast":[["Wren","Ada Lindgren"],["Old Bough","Pete Sorensen"],["Blossom","Ayo Bankole"]]},{"t":"Galaxy Grandpa","tag":"Retired. Not tired.","type":"Series","y":2024,"age":"TV-PG","g":["Sci-Fi","Comedy"],"se":2,"ep":22,"len":"24 min","r":4.4,"studio":"Nebula Nine","h":245,"d":"A retired starship captain moves in with his grandkids, and the galaxy keeps calling him back for just one more mission.","cast":[["Grandpa Cosmo","Walter Briggs"],["Mia","Tali Okonkwo"],["Beep","Jun Park"]],"eps":["One Last Flight","Moon Dust Allergy","The Garage Warp","Family Dinner at Mach 5"]}];
-const $=id=>document.getElementById(id);
+/* CARTOONS DATA: load from localStorage */
+const { disciplines: cartoonDisciplines, videos: cartoonVideos } = getCatalogueData();
+const CARTOONS = cartoonVideos.map(video => {
+  const discipline = cartoonDisciplines.find(d => d.id === video.discipline_id);
+  const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+  
+  return {
+    t: video.title,
+    tag: video.tag || discipline?.title || 'Cartoon',
+    type: 'Series',
+    y: 2024,
+    age: 'TV-Y',
+    g: [discipline?.title || 'Animation'],
+    se: 1,
+    ep: 10,
+    len: `${video.minutes} min`,
+    r: Math.floor(video.rating / 20) || 4,
+    studio: video.speaker || 'Continuum Academy',
+    h: hue,
+    d: video.summary || video.speaker || 'Fun learning content for everyone.',
+    cast: [[video.speaker, 'Executive Faculty']],
+    eps: [`${video.speaker} Insight`, 'Creative Learning', 'Hands-on Practice']
+  };
+});const $=id=>document.getElementById(id);
 const KEY="myList";let list=[];try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}};
 const norm=s=>String(s).trim().toLowerCase(),has=t=>list.some(x=>norm(x)===norm(t));
