@@ -1990,4 +1990,3 @@ build();
 
 // Freeze P to prevent accidental mutation
 Object.freeze(P);
-export default P;

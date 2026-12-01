@@ -9,7 +9,7 @@
  */
 
 import { initPageChrome } from '../user-menu.js?v=5';
-import P from './home-data.js';
+import { P } from './home-data.js';
 
 async function initHome() {
   const session = await initPageChrome();
