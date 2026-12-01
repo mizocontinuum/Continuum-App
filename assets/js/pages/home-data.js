@@ -452,8 +452,18 @@ let current = 0;
    3) RENDER A MOVIE into the page
    --------------------------------------------------------- */
 function render(index) {
-  const m = movies[index];
-  current = index;
+  if (!movies || movies.length === 0) {
+    // Show empty state
+    titleEl.textContent = "No Content Available";
+    descEl.textContent = "Add masterclasses in Admin Studio to see content here.";
+    metaEl.textContent = "";
+    hero.style.setProperty("--bg", "radial-gradient(circle at 60% 35%,hsla(210,70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(210,45%,18%),#050505)");
+    thumbsEl.innerHTML = "";
+    return;
+  }
+  
+  const m = movies[index] || movies[0];
+  current = index < movies.length ? index : 0;
 
   hero.style.setProperty("--bg", m.bg);
   titleEl.textContent = m.title;
@@ -464,14 +474,16 @@ function render(index) {
 
   // trailer thumbnails
   thumbsEl.innerHTML = "";
-  m.trailers.forEach(t => {
-    const b = document.createElement("button");
-    b.className = "thumb";
-    b.style.background = t.color;
-    b.setAttribute("aria-label", "Play " + t.name);
-    b.addEventListener("click", () => openTrailer(m.title, t));
-    thumbsEl.appendChild(b);
-  });
+  if (m.trailers && m.trailers.length > 0) {
+    m.trailers.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "thumb";
+      b.style.background = t.color;
+      b.setAttribute("aria-label", "Play " + t.name);
+      b.addEventListener("click", () => openTrailer(m.title, t));
+      thumbsEl.appendChild(b);
+    });
+  }
 }
 
 /* fade out -> swap content -> fade in */
@@ -509,8 +521,13 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
 }
 $("watchBtn").addEventListener("click", () => {
-  const e = cw.find(x => x.title === movies[current].title);
-  openPlayer(movies[current], e ? e.sec : 0);
+  if (!movies || movies.length === 0) {
+    showToast("No content available");
+    return;
+  }
+  const m = movies[current] || movies[0];
+  const e = cw.find(x => x.title === m.title);
+  openPlayer(m, e ? e.sec : 0);
 });
 
 /* ---------------------------------------------------------
@@ -631,14 +648,26 @@ function updateWatchLabel() {
   if (typeof cw === "undefined") return;
   const l = $("watchLabel");
   if (!l) return;
-  const e = cw.find(x => x.title === movies[current].title);
+  if (!movies || movies.length === 0) {
+    l.innerHTML = "No <br>Content";
+    return;
+  }
+  const m = movies[current] || movies[0];
+  const e = cw.find(x => x.title === m.title);
   l.innerHTML = e && typeof fmt === "function" ? "Resume <br>at " + fmt(e.sec) : "Watch <br>the Movie";
 }
 
 function updateListBtn() {
   updateWatchLabel();
   updateNavCount();
-  const saved = list.includes(movies[current].title);
+  if (!movies || movies.length === 0) {
+    listBtn.textContent = "+ My List";
+    listBtn.classList.remove("in-list");
+    listBtn.setAttribute("aria-pressed", "false");
+    return;
+  }
+  const m = movies[current] || movies[0];
+  const saved = list.includes(m.title);
   listBtn.textContent = saved ? "\\u2713 In My List" : "+ My List";
   listBtn.classList.toggle("in-list", saved);
   listBtn.setAttribute("aria-pressed", saved);
@@ -651,7 +680,14 @@ function toggleList(title) {
   saveList();
   updateListBtn();
 }
-listBtn.addEventListener("click", () => toggleList(movies[current].title));
+listBtn.addEventListener("click", () => {
+  if (!movies || movies.length === 0) {
+    showToast("No content available");
+    return;
+  }
+  const m = movies[current] || movies[0];
+  toggleList(m.title);
+});
 
 /* ---------------------------------------------------------
    10b) TOP 10 MOVIES — edit this array (keep it in rank order)
@@ -767,7 +803,12 @@ function closePlayer() {
 }
 
 function updateWatchLabel() {
-  const e = cw.find(x => x.title === movies[current].title);
+  if (!movies || movies.length === 0) {
+    $("watchLabel").innerHTML = "No <br>Content";
+    return;
+  }
+  const m = movies[current] || movies[0];
+  const e = cw.find(x => x.title === m.title);
   $("watchLabel").innerHTML = e ? "Resume <br>at " + fmt(e.sec) : "Watch <br>the Movie";
 }
 
