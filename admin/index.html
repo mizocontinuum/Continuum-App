@@ -26,7 +26,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
       </button>
 
-      <div class="sidebar-label">WORKSPACE</div>
+      <div class="sidebar-label">CONTENT PIPELINE</div>
       <nav class="admin-nav">
         <a class="admin-nav-link active" href="#overview" aria-current="page">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="15" width="7" height="6" rx="1.5"></rect></svg>
@@ -51,6 +51,11 @@
         </a>
       </nav>
 
+      <div class="sidebar-role-card">
+        <p class="role-card-title">HOW THE ACADEMY WORKS</p>
+        <p class="role-card-line"><strong>You · Admin</strong> build series &amp; masterclasses here.</p>
+        <p class="role-card-line"><strong>Members</strong> watch them on Home — instantly, no code.</p>
+      </div>
       <div class="sidebar-spacer"></div>
       <div class="sidebar-demo-note">
         <span class="demo-note-dot"></span>
@@ -96,7 +101,7 @@
           <div>
             <p class="eyebrow"><span class="eyebrow-line"></span> CONTINUUM ACADEMY · ADMIN</p>
                 <h1>Good to see you,<br><span data-session-name>Admin</span></h1>
-            <p class="welcome-copy">Your learning catalogue, in orbit.</p>
+            <p class="welcome-copy">Build the catalogue — members watch it come alive on Home.</p>
           </div>
           <button class="button-primary" type="button" data-new-video>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
@@ -125,6 +130,28 @@
             <div class="stat-value" id="statClips">0</div>
             <div class="stat-foot">Short-form learning clips</div>
           </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path><path d="M3 5v14"></path></svg></span><span class="stat-caption">PLAYBACK READY</span></div>
+            <div class="stat-value" id="statPlayback">0</div>
+            <div class="stat-foot">Masterclasses with a video attached</div>
+          </article>
+        </section>
+
+        <section class="pipeline-strip" aria-label="Content pipeline">
+          <a class="pipe-node" href="#series">
+            <span class="pipe-node-num">1</span>
+            <span class="pipe-node-copy"><strong id="pipeSeries">0</strong><small>Series</small></span>
+          </a>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <a class="pipe-node" href="#masterclasses">
+            <span class="pipe-node-num">2</span>
+            <span class="pipe-node-copy"><strong id="pipeVideos">0</strong><small>Masterclasses</small></span>
+          </a>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <a class="pipe-node pipe-node--live" href="../home/" target="_blank" rel="noopener">
+            <span class="pipe-node-num">3</span>
+            <span class="pipe-node-copy"><strong id="pipeLive">0</strong><small>Live on Home ↗</small></span>
+          </a>
         </section>
           </div>
         </section>
