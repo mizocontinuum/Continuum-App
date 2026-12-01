@@ -9,7 +9,6 @@
  */
 
 import { initPageChrome } from '../user-menu.js?v=5';
-import { P } from './home-data.js';
 
 async function initHome() {
   const session = await initPageChrome();
@@ -449,6 +448,7 @@ function escapeHtml(str) {
 
 // Use P templates from home-data.js for iframe content
 function buildRouteDoc(route) {
+  const P = window.P || {};
   const template = P[route] || P.home;
   return template;
 }

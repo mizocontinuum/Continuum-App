@@ -4,40 +4,7 @@
  * Each key represents an iframe sub-page: home, movies, series, cartoons, mylist.
  */
 
-// Shared catalogue loader for all templates
-const getCatalogueData = () => {
-  try {
-    const disciplines = JSON.parse(localStorage.getItem('continuum.catalogue.disciplines') || '[]');
-    const videos = JSON.parse(localStorage.getItem('continuum.catalogue.videos') || '[]');
-    
-    return { disciplines, videos };
-  } catch (e) {
-    console.error('Error loading catalogue:', e);
-    return { disciplines: [], videos: [] };
-  }
-};
-
-// Shared video formatter
-const formatVideo = (video, discipline) => {
-  const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
-  
-  return {
-    title: video.title,
-    tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
-    year: 2024,
-    genre: discipline ? discipline.title : 'Masterclass',
-    time: video.minutes + ' min',
-    rating: Math.floor(video.rating / 20) || 4,
-    desc: video.summary || video.speaker || 'Learn from executive faculty.',
-    poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
-    bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
-    id: video.id,
-    speaker: video.speaker,
-    minutes: video.minutes
-  };
-};
-
-export const P = {
+const P = {
   /* ==========================================================================
      1. HOME PAGE TEMPLATE
      ========================================================================== */
@@ -412,6 +379,38 @@ export const P = {
 <div class="toast" id="toast"></div>
 
 <script>
+
+  // Shared catalogue loader
+  const getCatalogueData = () => {
+    try {
+      const disciplines = JSON.parse(localStorage.getItem('continuum.catalogue.disciplines') || '[]');
+      const videos = JSON.parse(localStorage.getItem('continuum.catalogue.videos') || '[]');
+      return { disciplines, videos };
+    } catch (e) {
+      console.error('Error loading catalogue:', e);
+      return { disciplines: [], videos: [] };
+    }
+  };
+
+  // Shared video formatter
+  const formatVideo = (video, discipline) => {
+    const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+    return {
+      title: video.title,
+      tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
+      year: 2024,
+      genre: discipline ? discipline.title : 'Masterclass',
+      time: video.minutes + ' min',
+      rating: Math.floor(video.rating / 20) || 4,
+      desc: video.summary || video.speaker || 'Learn from executive faculty.',
+      poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+      bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
+      id: video.id,
+      speaker: video.speaker,
+      minutes: video.minutes
+    };
+  };
+
 /* ---------------------------------------------------------
    1) DATA — add or edit movies here. Everything on the page
       is built from this array.
@@ -1025,6 +1024,38 @@ render(0);
 <div class="toast" id="toast"></div>
 
 <script>
+
+  // Shared catalogue loader
+  const getCatalogueData = () => {
+    try {
+      const disciplines = JSON.parse(localStorage.getItem('continuum.catalogue.disciplines') || '[]');
+      const videos = JSON.parse(localStorage.getItem('continuum.catalogue.videos') || '[]');
+      return { disciplines, videos };
+    } catch (e) {
+      console.error('Error loading catalogue:', e);
+      return { disciplines: [], videos: [] };
+    }
+  };
+
+  // Shared video formatter
+  const formatVideo = (video, discipline) => {
+    const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+    return {
+      title: video.title,
+      tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
+      year: 2024,
+      genre: discipline ? discipline.title : 'Masterclass',
+      time: video.minutes + ' min',
+      rating: Math.floor(video.rating / 20) || 4,
+      desc: video.summary || video.speaker || 'Learn from executive faculty.',
+      poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+      bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
+      id: video.id,
+      speaker: video.speaker,
+      minutes: video.minutes
+    };
+  };
+
 /* ---------- 1) DATA: load from localStorage ---------- */
 const { disciplines, videos } = getCatalogueData();
 const movies = videos.map(video => {
@@ -1290,6 +1321,38 @@ h1{font:600 clamp(3.4rem,9.5vw,8rem)/.92 var(--serif);letter-spacing:-.02em;text
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+
+  // Shared catalogue loader
+  const getCatalogueData = () => {
+    try {
+      const disciplines = JSON.parse(localStorage.getItem('continuum.catalogue.disciplines') || '[]');
+      const videos = JSON.parse(localStorage.getItem('continuum.catalogue.videos') || '[]');
+      return { disciplines, videos };
+    } catch (e) {
+      console.error('Error loading catalogue:', e);
+      return { disciplines: [], videos: [] };
+    }
+  };
+
+  // Shared video formatter
+  const formatVideo = (video, discipline) => {
+    const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+    return {
+      title: video.title,
+      tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
+      year: 2024,
+      genre: discipline ? discipline.title : 'Masterclass',
+      time: video.minutes + ' min',
+      rating: Math.floor(video.rating / 20) || 4,
+      desc: video.summary || video.speaker || 'Learn from executive faculty.',
+      poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+      bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
+      id: video.id,
+      speaker: video.speaker,
+      minutes: video.minutes
+    };
+  };
+
 /* ---------- SERIES DATA: load from localStorage ---------- */
 const { disciplines: seriesDisciplines, videos: seriesVideos } = getCatalogueData();
 const S = seriesVideos.map(video => {
@@ -1501,6 +1564,38 @@ h3{font-size:.72rem;letter-spacing:.2em;color:var(--mute);margin:0 0 .8rem;font-
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
+
+  // Shared catalogue loader
+  const getCatalogueData = () => {
+    try {
+      const disciplines = JSON.parse(localStorage.getItem('continuum.catalogue.disciplines') || '[]');
+      const videos = JSON.parse(localStorage.getItem('continuum.catalogue.videos') || '[]');
+      return { disciplines, videos };
+    } catch (e) {
+      console.error('Error loading catalogue:', e);
+      return { disciplines: [], videos: [] };
+    }
+  };
+
+  // Shared video formatter
+  const formatVideo = (video, discipline) => {
+    const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+    return {
+      title: video.title,
+      tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
+      year: 2024,
+      genre: discipline ? discipline.title : 'Masterclass',
+      time: video.minutes + ' min',
+      rating: Math.floor(video.rating / 20) || 4,
+      desc: video.summary || video.speaker || 'Learn from executive faculty.',
+      poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+      bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
+      id: video.id,
+      speaker: video.speaker,
+      minutes: video.minutes
+    };
+  };
+
 /* CARTOONS DATA: load from localStorage */
 const { disciplines: cartoonDisciplines, videos: cartoonVideos } = getCatalogueData();
 const CARTOONS = cartoonVideos.map(video => {
@@ -1808,6 +1903,38 @@ render();
 <div class="toast" id="toast"></div>
 
 <script>
+
+  // Shared catalogue loader
+  const getCatalogueData = () => {
+    try {
+      const disciplines = JSON.parse(localStorage.getItem('continuum.catalogue.disciplines') || '[]');
+      const videos = JSON.parse(localStorage.getItem('continuum.catalogue.videos') || '[]');
+      return { disciplines, videos };
+    } catch (e) {
+      console.error('Error loading catalogue:', e);
+      return { disciplines: [], videos: [] };
+    }
+  };
+
+  // Shared video formatter
+  const formatVideo = (video, discipline) => {
+    const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+    return {
+      title: video.title,
+      tag: video.tag || (discipline ? discipline.title : 'Masterclass'),
+      year: 2024,
+      genre: discipline ? discipline.title : 'Masterclass',
+      time: video.minutes + ' min',
+      rating: Math.floor(video.rating / 20) || 4,
+      desc: video.summary || video.speaker || 'Learn from executive faculty.',
+      poster: 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))',
+      bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
+      id: video.id,
+      speaker: video.speaker,
+      minutes: video.minutes
+    };
+  };
+
 /*CATALOG - Load from localStorage*/
 const getCatalog = () => {
   try {
@@ -1990,3 +2117,4 @@ build();
 
 // Freeze P to prevent accidental mutation
 Object.freeze(P);
+window.P = P;
