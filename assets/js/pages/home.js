@@ -436,16 +436,6 @@ const R = {
 
 const f = document.getElementById("f");
 
-function count() {}
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 // Use P templates from home-data.js for iframe content
 function buildRouteDoc(route) {
   const P = window.P || {};
@@ -462,7 +452,6 @@ function go() {
     else a.removeAttribute("aria-current");
   });
   document.title = R[r] + " – Continuum";
-  count();
   f.style.opacity = 0;
   setTimeout(() => {
     f.srcdoc = buildRouteDoc(r);

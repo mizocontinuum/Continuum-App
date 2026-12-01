@@ -18,9 +18,7 @@ import {
   isAdmin,
   listNotifications,
   markAllRead,
-  formatWhen,
-  authToken,
-  syncFromServer
+  formatWhen
 } from './store.js?v=3';
 
 /* ------------------------------ page chrome ------------------------------ */

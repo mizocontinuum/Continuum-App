@@ -64,78 +64,6 @@ function remove(key) {
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
-/* ------------------------------ server sync ----------------------------- */
-
-const TOKEN_KEY = 'continuum_auth_token';
-
-export function authToken() {
-  try {
-    return window.localStorage.getItem(TOKEN_KEY) || '';
-  } catch (_) {
-    return '';
-  }
-}
-
-/** Remote writes are disabled - local only */
-function pushRemote(path, body) {
-  // No-op - localStorage only
-}
-
-function normalizeDiscipline(row) {
-  return {
-    id: row.id,
-    slug: row.slug || row.id,
-    title: row.title || row.name || row.id,
-    name: row.name || row.title || row.id,
-    goal: row.goal || '',
-    blurb: row.blurb || '',
-    sort_order: Number(row.sort_order) || 0
-  };
-}
-
-function normalizeVideo(row) {
-  return {
-    id: row.id,
-    series_id: row.series_id || row.discipline_id || '',
-    discipline_id: row.discipline_id || row.series_id || '',
-    discipline: row.discipline || row.tag || '',
-    title: row.title || '',
-    speaker: row.speaker || 'Executive Faculty',
-    minutes: Number(row.minutes) || 30,
-    tag: row.tag || '',
-    highlight: row.highlight || '',
-    rating: Number(row.rating) || 0,
-    summary: row.summary || '',
-    outcomes: Array.isArray(row.outcomes) ? row.outcomes : [],
-    video_url: row.video_url || '',
-    trailer_url: row.trailer_url || '',
-    thumbnail_url: row.thumbnail_url || '',
-    category: row.category || '',
-    is_clip: Boolean(row.is_clip),
-    featured: Boolean(row.featured),
-    sort_order: Number(row.sort_order) || 0,
-    created_at: row.created_at || ''
-  };
-}
-
-/**
- * Pull server state into the local store. Server data wins for the catalogue;
- * favourites, progress and notifications merge per-user. Safe to call on any
- * page — failures keep the local/demo data untouched.
- * @returns {Promise<object|null>} fresh session profile when /api/auth/me answers
- */
-export async function syncFromServer() {
-  return null; // No server sync - local only
-}
-
-/**
- * Reconcile localStorage favourites/progress with the server after an iframe
- * or another tab wrote to them directly. Pushes only the deltas.
- */
-export async function reconcileRemote() {
-  return; // No server sync - local only
-}
-
 /* -------------------------------- session ------------------------------- */
 
 /**
@@ -144,17 +72,6 @@ export async function reconcileRemote() {
  */
 export function getSession() {
   return read(KEYS.session, null);
-}
-
-/** Local-only session update used by the profile screen's role preview. */
-export function setSession({ name, email, role = 'member' } = {}) {
-  const session = {
-    name: (name || PROFILE.full_name || 'Member').trim(),
-    email: (email || PROFILE.email || '').trim(),
-    role: role === 'admin' ? 'admin' : 'member'
-  };
-  write(KEYS.session, session);
-  return session;
 }
 
 function clearSession() {
@@ -226,23 +143,6 @@ export function listVideos() {
   return videos.slice().sort(bySortOrder);
 }
 
-/** Disciplines with their `videos` array attached - the shape every page expects. */
-export function listCatalogue() {
-  const videos = listVideos();
-  return listDisciplines().map((discipline) => ({
-    ...discipline,
-    videos: videos.filter((video) => video.series_id === discipline.id || video.discipline_id === discipline.id)
-  }));
-}
-
-export function getDiscipline(idOrSlug) {
-  const match = listDisciplines().find(
-    (d) => d.id === idOrSlug || d.slug === String(idOrSlug || '').toLowerCase()
-  );
-  if (!match) return null;
-  return { ...match, videos: listVideos().filter((video) => video.series_id === match.id || video.discipline_id === match.id) };
-}
-
 export function getVideo(id) {
   return listVideos().find((video) => video.id === id) || null;
 }
@@ -252,49 +152,9 @@ export function getDisciplineOf(video) {
   return listDisciplines().find((d) => d.id === video.series_id || d.id === video.discipline_id) || null;
 }
 
-/** Case-insensitive search across title, speaker, tag, discipline and series title. */
-export function searchCatalog(rawQuery) {
-  const q = String(rawQuery || '').trim().toLowerCase();
-  if (!q) return { query: '', disciplines: listCatalogue(), videos: listVideos() };
-
-  const disciplines = listCatalogue().filter((discipline) => {
-    if (matches(discipline.title, q) || matches(discipline.goal, q) || matches(discipline.blurb, q)) return true;
-    return discipline.videos.some((video) => videoMatches(video, q));
-  });
-
-  const videos = listVideos().filter((video) => {
-    if (videoMatches(video, q)) return true;
-    const discipline = getDisciplineOf(video);
-    return matches(discipline?.title, q) || matches(video.discipline, q);
-  });
-
-  return { query: q, disciplines, videos };
-}
-
-function matches(value, q) {
-  return String(value || '').toLowerCase().includes(q);
-}
-
-function videoMatches(video, q) {
-  return matches(video.title, q) || matches(video.speaker, q) || matches(video.tag, q) || matches(video.highlight, q) || matches(video.discipline, q);
-}
-
-/** Highest-rated masterclasses, used by the Home "Top 10" row. */
-export function topVideos(limit = 10) {
-  return listVideos()
-    .slice()
-    .sort((a, b) => (b.rating || 0) - (a.rating || 0) || bySortOrder(a, b))
-    .slice(0, limit);
-}
-
 /** Videos flagged as short insight clips, used by /clips/. */
 export function clipVideos() {
   return listVideos().filter((video) => video.is_clip);
-}
-
-/** Videos flagged for the Home hero carousel. */
-export function featuredVideos() {
-  return listVideos().filter((video) => video.featured);
 }
 
 /* -------------------------------- favorites ----------------------------- */
@@ -304,10 +164,6 @@ export function getFavoriteIds() {
   if (Array.isArray(stored)) return stored;
   write(KEYS.favorites, SEED_FAVORITES);
   return SEED_FAVORITES.slice();
-}
-
-export function isFavorite(videoId) {
-  return getFavoriteIds().includes(videoId);
 }
 
 /** @returns {boolean} true when the video is in My List after the toggle. */
@@ -369,14 +225,6 @@ export function continueWatching() {
     .filter(Boolean);
 }
 
-export function watchedVideos() {
-  const map = getProgressMap();
-  return Object.entries(map)
-    .filter(([, entry]) => entry?.completed)
-    .map(([id]) => getVideo(id))
-    .filter(Boolean);
-}
-
 /* ------------------------------ notifications --------------------------- */
 
 export function listNotifications() {
@@ -386,10 +234,6 @@ export function listNotifications() {
   return items
     .slice()
     .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-}
-
-export function unreadCount() {
-  return listNotifications().filter((item) => !item.read).length;
 }
 
 export function markAllRead() {

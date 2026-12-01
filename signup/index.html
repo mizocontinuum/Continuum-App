@@ -75,11 +75,11 @@
             <div class="form-group">
               <label class="form-label" for="jobRole">PRIMARY ROLE</label>
               <select id="jobRole" name="jobRole" class="input-box select-custom">
-                <option value="Executive Leader" style="background:#071225;color:#fff;">Executive Leader</option>
-                <option value="Entrepreneur / Founder" style="background:#071225;color:#fff;">Entrepreneur</option>
-                <option value="Marketing Director" style="background:#071225;color:#fff;">Marketing Director</option>
-                <option value="Business Strategist" style="background:#071225;color:#fff;">Strategist</option>
-                <option value="Student / Fellow" style="background:#071225;color:#fff;">Student / Fellow</option>
+                <option value="Executive Leader">Executive Leader</option>
+                <option value="Entrepreneur / Founder">Entrepreneur</option>
+                <option value="Marketing Director">Marketing Director</option>
+                <option value="Business Strategist">Strategist</option>
+                <option value="Student / Fellow">Student / Fellow</option>
               </select>
             </div>
             <div class="form-group">
@@ -96,11 +96,11 @@
           </div>
 
           <div class="form-group">
-            <div class="form-label-row" style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="form-label-row">
               <label class="form-label" for="signupPassword">PASSWORD</label>
-              <span id="passStrengthLabel" style="font-size:0.75rem;font-weight:600;color:var(--text-muted);">Min. 8 characters</span>
+              <span id="passStrengthLabel">Min. 8 characters</span>
             </div>
-            <div class="pw-wrap" style="position:relative;">
+            <div class="pw-wrap">
               <input
                 type="password"
                 id="signupPassword"
@@ -113,14 +113,14 @@
               >
               <button type="button" class="pw-toggle" id="toggleSignupPass" aria-label="Toggle password visibility">Show</button>
             </div>
-            <div style="height:4px;width:100%;background:rgba(255,255,255,0.08);border-radius:4px;margin-top:6px;overflow:hidden;">
-              <div id="strengthBar" style="height:100%;width:0%;transition:width 0.3s, background 0.3s;"></div>
+            <div class="strength-track">
+              <div id="strengthBar" class="strength-fill"></div>
             </div>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="confirmPassword">CONFIRM PASSWORD</label>
-            <div class="pw-wrap" style="position:relative;">
+            <div class="pw-wrap">
               <input
                 type="password"
                 id="confirmPassword"
@@ -135,14 +135,14 @@
             </div>
           </div>
 
-          <div style="display:flex;align-items:flex-start;gap:10px;margin-top:2px;">
-            <input type="checkbox" id="termsCheck" required style="margin-top:4px;accent-color:var(--azure-bright);cursor:pointer;">
-            <label for="termsCheck" style="font-size:0.8rem;color:var(--text-muted);line-height:1.4;cursor:pointer;">
+          <div class="terms-row">
+            <input type="checkbox" id="termsCheck" required class="terms-check">
+            <label for="termsCheck" class="terms-label">
               I agree to the <button type="button" class="legal-link" data-legal="terms">Continuum Demo Terms</button> and <button type="button" class="legal-link" data-legal="privacy">Privacy Policy</button>.
             </label>
           </div>
 
-          <p class="form-error" id="signupError" role="alert" style="color:#FF4D6D;font-size:13px;margin:2px 0 6px;min-height:18px;"></p>
+          <p class="form-error" id="signupError" role="alert"></p>
 
           <button type="submit" class="btn-submit" id="signupSubmitBtn">
             <span>Create Account</span>
@@ -150,8 +150,8 @@
           </button>
         </form>
 
-        <p class="auth-alt" style="margin-top:16px;font-size:13px;text-align:center;color:var(--text-muted);">
-          Already have an account? <a href="../login/index.html" style="color:var(--azure-bright);font-weight:600;text-decoration:none;">Sign in here</a>
+        <p class="auth-alt">
+          Already have an account? <a href="../login/index.html">Sign in here</a>
         </p>
 
 

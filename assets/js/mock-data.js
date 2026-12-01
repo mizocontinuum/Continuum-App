@@ -752,11 +752,6 @@ export const SEED_PROGRESS = {
   'v-strat-01': { position: 900, completed: false, updated_at: '2026-11-09T18:31:00.000Z' }
 };
 
-/** Look-ups used by the store and the page modules. */
-export function videosFor(disciplineId) {
-  return VIDEOS.filter((v) => v.discipline_id === disciplineId).sort(bySortOrder);
-}
-
 export function bySortOrder(a, b) {
   return (a.sort_order || 0) - (b.sort_order || 0) || String(a.id).localeCompare(String(b.id));
 }

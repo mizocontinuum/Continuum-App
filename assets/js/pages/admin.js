@@ -12,16 +12,6 @@ import {
 } from '../store.js?v=3';
 import { initPageChrome } from '../user-menu.js?v=6';
 
-function authHeaders() {
-  const token = localStorage.getItem('continuum_auth_token') || '';
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
-async function api(path, { method = 'GET', body } = {}) {
-  // Local only - no server
-  return { ok: true };
-}
-
 document.addEventListener('DOMContentLoaded', async () => {
   const session = await initPageChrome();
   if (!session || session.role !== 'admin') return;
