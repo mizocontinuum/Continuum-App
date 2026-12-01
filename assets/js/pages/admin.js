@@ -79,6 +79,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   switchAdminView(window.location.hash ? window.location.hash.slice(1) : viewIds[0]);
 
+  // Pipeline strip shortcuts jump between workspace views like the sidebar does.
+  document.querySelectorAll('.pipe-node[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = link.getAttribute('href').slice(1);
+      window.history.replaceState(null, '', '#' + id);
+      switchAdminView(id);
+    });
+  });
+
   const cmsForm = document.getElementById('cmsForm');
   if (cmsForm) {
     const pillIn = document.getElementById('cmsPill');
@@ -260,12 +270,71 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function renderStats(videos, disciplines) {
+    const playable = videos.filter((video) => video.video_url).length;
     document.getElementById('statVideos').textContent = String(videos.length);
     document.getElementById('statDisciplines').textContent = String(disciplines.length);
     document.getElementById('statFeatured').textContent = String(videos.filter((video) => video.featured).length);
     document.getElementById('statClips').textContent = String(videos.filter((video) => video.is_clip).length);
+    document.getElementById('statPlayback').textContent = String(playable);
     document.getElementById('contentCount').textContent = String(videos.length);
     document.getElementById('navVideoCount').textContent = String(videos.length);
+    document.getElementById('pipeSeries').textContent = String(disciplines.length);
+    document.getElementById('pipeVideos').textContent = String(videos.length);
+    document.getElementById('pipeLive').textContent = String(videos.length);
+  }
+
+  /* Member-facing surfaces: where catalogue content shows up for members. */
+  function renderSurfaces(videos, disciplines) {
+    const list = document.getElementById('surfaceList');
+    if (!list) return;
+    const clips = videos.filter((video) => video.is_clip).length;
+    const playable = videos.filter((video) => video.video_url).length;
+    const surfaces = [
+      { label: 'Home feed', desc: 'Hero carousel + a row per series', href: '../home/', count: videos.length },
+      { label: 'Movies', desc: 'Full catalogue grid with filters', href: '../home/#movies', count: videos.length },
+      { label: 'Series', desc: 'Browse by learning path', href: '../home/#series', count: disciplines.length },
+      { label: 'Clips', desc: 'Short highlight reels', href: '../clips/', count: clips },
+      { label: 'Watch', desc: 'Player for videos with a file attached', href: '../watch/', count: playable }
+    ];
+    list.replaceChildren(...surfaces.map((surface) => {
+      const item = node('li', 'surface-row');
+      const link = node('a', 'surface-link');
+      link.href = surface.href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      const copy = node('span', 'surface-copy');
+      copy.append(node('strong', '', surface.label), node('small', '', surface.desc));
+      link.append(copy, node('span', 'surface-count', String(surface.count)), node('span', 'surface-go', '↗'));
+      item.append(link);
+      return item;
+    }));
+  }
+
+  /* Catalogue health: real coverage metrics with progress bars. */
+  function renderHealth(videos, disciplines) {
+    const wrap = document.getElementById('healthRows');
+    if (!wrap || !videos.length) return;
+    const total = videos.length;
+    const disciplineIds = new Set(disciplines.map((d) => d.id));
+    const rows = [
+      { label: 'Playback ready', desc: 'Has a video file or URL attached', value: videos.filter((v) => v.video_url).length },
+      { label: 'Assigned to a series', desc: 'Linked to a discipline below', value: videos.filter((v) => disciplineIds.has(v.series_id || v.discipline_id)).length },
+      { label: 'Featured on Home', desc: 'Pinned for members to discover', value: videos.filter((v) => v.featured).length },
+      { label: 'Quick clips', desc: 'Shown on the Clips page', value: videos.filter((v) => v.is_clip).length }
+    ];
+    wrap.replaceChildren(...rows.map((row) => {
+      const pct = Math.round((row.value / total) * 100);
+      const item = node('div', 'health-row');
+      const head = node('div', 'health-head');
+      head.append(node('span', 'health-label', row.label), node('span', 'health-value', `${row.value} / ${total}`));
+      const track = node('div', 'health-track');
+      const fill = node('div', 'health-fill');
+      fill.style.width = `${Math.max(pct, row.value ? 4 : 0)}%`;
+      track.append(fill);
+      const desc = node('small', 'health-desc', `${row.desc} · ${pct}%`);
+      item.append(head, track, desc);
+      return item;
+    }));
   }
 
   function renderChart(videos, disciplines) {
@@ -381,6 +450,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderStats(videos, disciplines);
     renderChart(videos, disciplines);
     renderDisciplines(videos, disciplines);
+    renderSurfaces(videos, disciplines);
+    renderHealth(videos, disciplines);
     renderTable(videos);
   }
 
