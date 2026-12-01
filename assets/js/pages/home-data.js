@@ -28,13 +28,17 @@ const P = {
     background:var(--bg);
     transition:background .6s ease;
   }
+  .hero-video {
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; z-index:0; pointer-events:none;
+  }
   .hero::before {
-    content:""; position:absolute; inset:0; pointer-events:none;
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
     background:linear-gradient(90deg,transparent 35%,rgba(3,8,14,.85) 100%);
   }
-  .hero > * { position:relative; z-index:1; }
+  .hero > * { position:relative; z-index:2; }
   .hero::after {                       /* soft fade so the hero blends into the next section (no visible line) */
-    content:""; position:absolute; left:0; right:0; bottom:0; height:200px; pointer-events:none;
+    content:""; position:absolute; left:0; right:0; bottom:0; height:200px; pointer-events:none; z-index:1;
     background:linear-gradient(180deg,rgba(3,8,14,0),#03080E);
   }
 
@@ -290,6 +294,7 @@ const P = {
 <body>
 
 <header class="hero" id="hero">
+  <video class="hero-video" id="heroVideo" autoplay muted loop playsinline></video>
   <nav class="nav">
     <div class="logo">YOURLOGO</div>
     <ul id="navLinks">
@@ -461,6 +466,9 @@ function render(index) {
     metaEl.textContent = "";
     hero.style.setProperty("--bg", "radial-gradient(circle at 60% 35%,hsla(210,70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(210,45%,18%),#050505)");
     thumbsEl.innerHTML = "";
+    const heroVideo = $("heroVideo");
+    heroVideo.removeAttribute("src");
+    heroVideo.style.display = "none";
     return;
   }
   
@@ -473,6 +481,16 @@ function render(index) {
   metaEl.textContent  = m.meta;
   document.title = m.title + " – Movie Hero";
   updateListBtn();
+
+  // Hero background video
+  const heroVideo = $("heroVideo");
+  if (m.video) {
+    heroVideo.src = m.video;
+    heroVideo.style.display = "block";
+  } else {
+    heroVideo.removeAttribute("src");
+    heroVideo.style.display = "none";
+  }
 
   // trailer thumbnails
   thumbsEl.innerHTML = "";
