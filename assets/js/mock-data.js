@@ -95,8 +95,8 @@ export const VIDEOS = [
     summary:
       'Learn how to preserve entrepreneurial agility and overcome internal bottlenecks as your business scales. Discover key strategies to close the action gap and keep a founder\'s mindset through rapid growth.',
     outcomes: ['Grow ventures', 'Close the action gap', 'Keep founder speed'],
-    video_url: '',
-    is_clip: true,
+    video_url: 'assets/video/test-clip.mp4',
+    is_clip: false,
     featured: true,
     sort_order: 1
   },
