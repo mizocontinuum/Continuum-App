@@ -428,6 +428,8 @@ const movies = homeVideos.slice(0, 3).map(video => {
     desc: video.summary || video.speaker || 'Learn from executive faculty.',
     meta: '2024 · ' + (discipline ? discipline.title : 'Masterclass') + ' · ' + video.minutes + ' min',
     bg: 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
+    video: video.video_url || '',
+    id: video.id,
     trailers: [
       { name: 'Official Trailer', color: 'linear-gradient(135deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue+30)%360) + ',55%,8%))', video: '' },
       { name: 'Teaser',           color: 'linear-gradient(135deg,hsl(' + hue + ',60%,44%),hsl(' + ((hue+35)%360) + ',62%,10%))', video: '' },
