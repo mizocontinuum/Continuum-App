@@ -9,8 +9,8 @@ import {
   resetLocalData,
   saveVideo,
   showToast
-} from '../store.js?v=3';
-import { initPageChrome } from '../user-menu.js?v=6';
+} from '../store.js?v=4';
+import { initPageChrome } from '../user-menu.js?v=7';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const session = await initPageChrome();

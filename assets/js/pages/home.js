@@ -8,7 +8,7 @@
  * 5. Iframe Style Injection & Dynamic Padding
  */
 
-import { initPageChrome } from '../user-menu.js?v=5';
+import { initPageChrome } from '../user-menu.js?v=7';
 
 async function initHome() {
   const session = await initPageChrome();
@@ -539,7 +539,6 @@ document.addEventListener("click", (e) => {
 });
 
 addEventListener("hashchange", go);
-addEventListener("storage", count);
 
 /* ==========================================================================
    4. NAVIGATION SLIDER INDICATOR

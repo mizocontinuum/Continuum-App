@@ -2,7 +2,7 @@
  * Shared card renderer for the member pages (library, clips, watch sidebar).
  * Cards link to the watch page; the ☆ button toggles My List via store.js.
  */
-import { getFavoriteIds, getProgressMap, getDisciplineOf, watchLink, assetUrl, toggleFavorite } from '../store.js?v=3';
+import { getFavoriteIds, getProgressMap, getDisciplineOf, watchLink, assetUrl, toggleFavorite } from '../store.js?v=4';
 
 export function esc(value) {
   return String(value ?? '')

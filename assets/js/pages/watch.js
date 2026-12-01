@@ -1,4 +1,4 @@
-import { initPageChrome } from '../user-menu.js?v=6';
+import { initPageChrome } from '../user-menu.js?v=7';
 import {
   getVideo,
   getDisciplineOf,
@@ -10,7 +10,7 @@ import {
   assetUrl,
   formatClock,
   showToast
-} from '../store.js?v=3';
+} from '../store.js?v=4';
 import { esc } from './member-ui.js';
 
 document.addEventListener('DOMContentLoaded', async () => {

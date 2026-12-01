@@ -1,5 +1,5 @@
-import { initPageChrome } from '../user-menu.js?v=6';
-import { getProfile, saveProfile, showToast } from '../store.js?v=3';
+import { initPageChrome } from '../user-menu.js?v=7';
+import { getProfile, saveProfile, showToast } from '../store.js?v=4';
 import { esc } from './member-ui.js';
 
 document.addEventListener('DOMContentLoaded', async () => {

@@ -14,7 +14,7 @@ import {
   getSession,
   signOut,
   siteUrl
-} from './store.js?v=3';
+} from './store.js?v=4';
 
 /* ------------------------------ page chrome ------------------------------ */
 
