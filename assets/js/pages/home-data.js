@@ -570,7 +570,7 @@ homeDisciplines.forEach(discipline => {
   categoryData[discipline.title] = homeVideos
     .filter(video => video.discipline_id === discipline.id)
     .slice(0, 5)
-    .map(video => video.title);
+    .map(video => video.id);
 });
 
 const hue = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
