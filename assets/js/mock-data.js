@@ -11,7 +11,7 @@
  *                       highlight, rating, summary, outcomes[], video_url,
  *                       is_clip, featured, sort_order }
  *  - video_url is a path relative to the site root. Drop a matching file into
- *    assets/videos/ and the player picks it up automatically; when the file is
+ *    assets/video/ and the player picks it up automatically; when the file is
  *    missing the watch page shows its built-in placeholder instead.
  */
 
@@ -689,6 +689,22 @@ export const VIDEOS = [
     is_clip: false,
     featured: false,
     sort_order: 5
+  },
+  {
+    id: 'v-test-clip',
+    discipline_id: 'ent',
+    title: 'Test Clip',
+    speaker: 'Continuum Team',
+    minutes: 5,
+    tag: 'Highlight',
+    highlight: 'Sample Video',
+    rating: 80,
+    summary: 'Sample video file for testing playback across the academy.',
+    outcomes: [],
+    video_url: 'assets/video/test-clip.mp4',
+    is_clip: true,
+    featured: false,
+    sort_order: 6
   }
 ];
 
