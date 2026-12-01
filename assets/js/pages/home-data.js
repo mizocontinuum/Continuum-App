@@ -564,43 +564,43 @@ document.addEventListener("keydown", e => {
       Edit the titles below. Real posters: replace the generated
       gradient with  poster: 'url("poster.jpg") center/cover'
    --------------------------------------------------------- */
-const categoryData = {
-  "Feature Film":        ["The Quiet Orchard", "Salt and Iron", "Harbor Lights", "A Winter Promise", "Crimson Hours"],
-  "Feature Documentary": ["Oceans Beyond Us", "The Last Glacier", "Voices of the Valley", "Inside the Hive", "Roots of the Forest"],
-  "Short Film":          ["Paper Moon", "Ten Minutes Left", "The Red Door", "Lantern", "Small Hours"],
-  "Documentary Short":   ["Street Poets", "The Bread Makers", "Last Ferry", "Hands of Clay", "Night Market"],
-  "Animated Feature":    ["Dragonfly Kingdom", "Captain Pebble", "The Cloud Painter", "Moonlit Trails", "Robo Bakery"],
-  "Animated Short":      ["Tiny Sparks", "Fox and Fog", "The Lost Mitten", "Pixel Garden", "Sleepy Comet"],
-  "Student Film":        ["First Draft", "Campus at Dawn", "The Borrowed Camera", "Thesis", "Rooftop Tales"],
-  "LGBT Feature":        ["Summer of Colors", "Letters to Sam", "Two Rooms", "Parade Night", "The Open Door"]
-};
+/* CATEGORIES: load from localStorage */
+const categoryData = {};
+homeDisciplines.forEach(discipline => {
+  categoryData[discipline.title] = homeVideos
+    .filter(video => video.discipline_id === discipline.id)
+    .slice(0, 5)
+    .map(video => video.title);
+});
 
 const hue = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 const categoryMovies = [];                        // flat list, used by the player + Continue Watching
 const catGroups = $("catGroups");
 
-Object.entries(categoryData).forEach(([category, titles]) => {
+Object.entries(categoryData).forEach(([category, videoIds]) => {
   const group = document.createElement("div");
   group.className = "cat-group";
   group.innerHTML = '<h3></h3><div class="cat-row"></div>';
   group.querySelector("h3").textContent = category;
   const row = group.querySelector(".cat-row");
 
-  titles.forEach((title, i) => {
-    const h = hue(title);
-    const poster = "linear-gradient(160deg,hsl(" + h + ",55%,42%),hsl(" + ((h + 30) % 360) + ",60%,8%))";
-    const m = { title, genre: category, poster, bg: poster };
-    categoryMovies.push(m);
+  videoIds.forEach((videoId, i) => {
+    const video = homeVideos.find(v => v.id === videoId);
+    if (!video) return;
+    
+    const discipline = homeDisciplines.find(d => d.id === video.discipline_id);
+    const formatted = formatVideo(video, discipline);
+    categoryMovies.push(formatted);
 
     const card = document.createElement("button");
     card.className = "cat-card";
     card.style.setProperty("--i", i);
     card.innerHTML = '<span class="poster"></span><span class="cat-name"></span>';
-    card.querySelector(".poster").style.background = poster;
-    card.querySelector(".cat-name").textContent = title;
+    card.querySelector(".poster").style.background = formatted.poster;
+    card.querySelector(".cat-name").textContent = formatted.title;
     card.addEventListener("click", () => {
-      const e = cw.find(x => x.title === title);
-      openPlayer(m, e ? e.sec : 0);
+      const e = cw.find(x => x.title === formatted.title);
+      openPlayer(formatted, e ? e.sec : 0);
     });
     row.appendChild(card);
   });
