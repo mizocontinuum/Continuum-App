@@ -4,6 +4,39 @@
  * Each key represents an iframe sub-page: home, movies, series, cartoons, mylist.
  */
 
+// Shared catalogue loader for all templates
+const getCatalogueData = () => {
+  try {
+    const disciplines = JSON.parse(localStorage.getItem('continuum.catalogue.disciplines') || '[]');
+    const videos = JSON.parse(localStorage.getItem('continuum.catalogue.videos') || '[]');
+    
+    return { disciplines, videos };
+  } catch (e) {
+    console.error('Error loading catalogue:', e);
+    return { disciplines: [], videos: [] };
+  }
+};
+
+// Shared video formatter
+const formatVideo = (video, discipline) => {
+  const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+  
+  return {
+    title: video.title,
+    tag: video.tag || discipline?.title || 'Masterclass',
+    year: 2024,
+    genre: discipline?.title || 'Masterclass',
+    time: `${video.minutes} min`,
+    rating: Math.floor(video.rating / 20) || 4,
+    desc: video.summary || video.speaker || 'Learn from executive faculty.',
+    poster: `linear-gradient(160deg,hsl(${hue},50%,38%),hsl(${(hue+30)%360},55%,8%))`,
+    bg: `radial-gradient(circle at 60% 35%,hsla(${hue},70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(${hue},45%,18%),#050505)`,
+    id: video.id,
+    speaker: video.speaker,
+    minutes: video.minutes
+  };
+};
+
 const P = {
   /* ==========================================================================
      1. HOME PAGE TEMPLATE
@@ -1006,34 +1039,12 @@ render(0);
 <div class="toast" id="toast"></div>
 
 <script>
-/* ---------- 1) DATA: add or edit movies here ----------
-   Real posters:  poster: 'url("poster.jpg") center/cover'          */
-const movies = [
-  { title:"Nightfall",    year:2023, genres:["Mystery","Thriller"], time:"1h 55m", rating:4.4, pop:92, tag:"A LIGHTHOUSE MYSTERY",
-    desc:"A lighthouse keeper discovers that the storm rolling in each night is trying to tell her something, and the answer lies beneath the waves.", poster:"linear-gradient(160deg,#2a5d8f,#06101c)" },
-  { title:"Ember",        year:2022, genres:["Comedy","Drama"], time:"1h 40m", rating:4.1, pop:80, tag:"ONE KITCHEN, ONE WEEK",
-    desc:"Two rival chefs are forced to share one kitchen for a single week, and discover that the hardest thing to cook is trust.", poster:"linear-gradient(160deg,#d9782b,#2a0f06)" },
-  { title:"Iron Tide",    year:2024, genres:["Action","Thriller"], time:"2h 5m", rating:4.7, pop:98, tag:"CHAPTER 2",
-    desc:"A retired courier is pulled back in by an old debt. To settle it, he must cross a city where every rooftop and every harbor is watched.", poster:"linear-gradient(160deg,#59606e,#0a0b0e)" },
-  { title:"Hollow Pines", year:2025, genres:["Horror","Thriller"], time:"1h 48m", rating:4.5, pop:95, tag:"DON'T FOLLOW THE LIGHTS",
-    desc:"Twenty years after a camping trip went wrong, four friends return to the same forest and find that something there has been waiting for them.", poster:"linear-gradient(160deg,#b52323,#140303)" },
-  { title:"Velvet Road",  year:2021, genres:["Romance","Drama"], time:"2h 2m", rating:4.0, pop:70, tag:"A ROAD TRIP LOVE STORY",
-    desc:"A violinist and a long-haul driver share a ride across the country, and slowly learn what each of them left behind.", poster:"linear-gradient(160deg,#c24d86,#1a0714)" },
-  { title:"Starless",     year:2025, genres:["Sci-Fi","Action"], time:"2h 20m", rating:4.8, pop:99, tag:"THE LAST VOYAGE",
-    desc:"When the stars begin to disappear one by one, a small crew sets out to find the edge of the map and the reason the sky is going dark.", poster:"linear-gradient(160deg,#5b48c9,#0a0724)" },
-  { title:"Paper Kites",  year:2022, genres:["Animation","Comedy"], time:"1h 30m", rating:4.3, pop:84, tag:"FAMILY ANIMATION",
-    desc:"On the windiest day of the year, a shy girl and her paper kite set off to deliver a message across the whole town.", poster:"linear-gradient(160deg,#35b5aa,#08201f)" },
-  { title:"Last Signal",  year:2024, genres:["Thriller","Mystery"], time:"1h 52m", rating:4.2, pop:88, tag:"BASED ON TRUE EVENTS",
-    desc:"A radio operator at a remote station picks up a call for help from a place that should be empty, and has one night to find out who is calling.", poster:"linear-gradient(160deg,#c9a62d,#1c1604)" },
-  { title:"Silent Harbor",year:2020, genres:["Drama"], time:"2h 10m", rating:3.9, pop:62, tag:"A FAMILY RETURNS",
-    desc:"After twenty years away, a fisherman's daughter comes home to a harbor town that has learned to live without answers.", poster:"linear-gradient(160deg,#4d7a8c,#0b161b)" },
-  { title:"Neon Run",     year:2023, genres:["Action","Sci-Fi"], time:"1h 58m", rating:4.0, pop:86, tag:"ONE NIGHT TO ESCAPE",
-    desc:"A delivery runner in a city of glowing towers is handed a package that every gang in town would burn the streets to get.", poster:"linear-gradient(160deg,#e0359b,#14062a)" },
-  { title:"Glass Garden", year:2021, genres:["Romance","Comedy"], time:"1h 42m", rating:3.8, pop:58, tag:"BLOOMING LATE",
-    desc:"A botanist and a stubborn florist compete to save the last greenhouse in town, and keep running out of reasons to stay rivals.", poster:"linear-gradient(160deg,#7bc47f,#0d2412)" },
-  { title:"Dust & Thunder",year:2024, genres:["Action","Drama"], time:"2h 15m", rating:4.1, pop:75, tag:"THE LAST RIDE",
-    desc:"A marshal and a runaway bride cross a dry desert with a storm behind them and a gang ahead of them.", poster:"linear-gradient(160deg,#b8793c,#241408)" }
-];
+/* ---------- 1) DATA: load from localStorage ---------- */
+const { disciplines, videos } = getCatalogueData();
+const movies = videos.map(video => {
+  const discipline = disciplines.find(d => d.id === video.discipline_id);
+  return formatVideo(video, discipline);
+});
 
 /* ---------- 2) STATE + ELEMENTS ---------- */
 const $ = id => document.getElementById(id);
@@ -1293,16 +1304,23 @@ h1{font:600 clamp(3.4rem,9.5vw,8rem)/.92 var(--serif);letter-spacing:-.02em;text
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const S=[
-{t:"The Hollow Crown",g:"Drama",y:2025,s:3,r:"9.1",h:352,d:"When a king dies without naming an heir, three siblings fight for a throne that is already hollow.",e:["The Last Heir","Ash and Salt","A Quiet Coup","The Crown’s Debt","Winter Court"]},
-{t:"Salt Road",g:"Crime",y:2024,s:2,r:"8.8",h:42,d:"A retired customs officer is pulled back in when a smuggling route she once closed quietly reopens.",e:["Border Lights","The Manifest","Dry Dock","Lowball","Night Freight"]},
-{t:"Low Orbit",g:"Sci-Fi",y:2026,s:1,r:"8.6",h:210,d:"Six engineers on a failing station have nine days to fix it, and one of them is lying about why.",e:["Day One","Pressure","Dead Air","The Seventh Seat","Reentry"]},
-{t:"Ember & Ash",g:"Fantasy",y:2023,s:4,r:"9.0",h:18,d:"A blacksmith’s daughter inherits a forge that can only be lit by the things people want to forget.",e:["The Forge","Cold Iron","Smoke Signals","What Burns","The Long Cinder"]},
-{t:"Quiet Harbor",g:"Drama",y:2025,s:2,r:"8.4",h:190,d:"In a fishing town with one road in and out, every secret has a witness and every witness has a boat.",e:["Low Tide","The Cannery","Salt Wind","Ferry Day","Lantern Night"]},
-{t:"The Cartographer",g:"Fantasy",y:2024,s:2,r:"8.7",h:270,d:"A mapmaker discovers that the places she draws begin to exist, including the ones she fears.",e:["Blank Margins","North of Nowhere","Ink","The Second Coast","Scale"]},
-{t:"Static",g:"Sci-Fi",y:2022,s:3,r:"8.5",h:150,d:"A radio operator in a sealed bunker keeps hearing broadcasts from a year that hasn’t happened yet.",e:["Signal","Dial Tone","Echo Chamber","Frequency","Blackout"]},
-{t:"Fault Line",g:"Crime",y:2026,s:1,r:"8.3",h:120,d:"After an earthquake exposes a body in a sealed tunnel, two detectives trace a crime to the city’s founding.",e:["Aftershock","Load Bearing","Dust","The Old Quarter","Bedrock"]}
-];
+/* ---------- SERIES DATA: load from localStorage ---------- */
+const { disciplines: seriesDisciplines, videos: seriesVideos } = getCatalogueData();
+const S = seriesVideos.map(video => {
+  const discipline = seriesDisciplines.find(d => d.id === video.discipline_id);
+  const hue = (video.title.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7));
+  
+  return {
+    t: video.title,
+    g: discipline?.title || 'Masterclass',
+    y: 2024,
+    s: 1,
+    r: Math.floor(video.rating / 20) || 4,
+    h: hue,
+    d: video.summary || video.speaker || 'Learn from executive faculty.',
+    e: [`${video.speaker} Insight`, 'Executive Framework', 'Strategic Application']
+  };
+});
 const $=id=>document.getElementById(id);
 const bg=h=>\`radial-gradient(circle at 72% 28%,hsla(\${h},70%,55%,.42),transparent 50%),linear-gradient(125deg,hsl(\${h},42%,20%),hsl(\${(h+25)%360},38%,9%) 60%,#03080E)\`;
 const tile=h=>\`linear-gradient(160deg,hsl(\${h},50%,38%),hsl(\${(h+30)%360},55%,8%))\`;
