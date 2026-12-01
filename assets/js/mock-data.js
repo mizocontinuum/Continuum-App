@@ -703,45 +703,6 @@ export const PROFILE = {
   joined: '2026-01-15'
 };
 
-/** Notification bell feed. */
-export const NOTIFICATIONS = [
-  {
-    id: 'n1',
-    title: 'New masterclass in Marketing & Brand',
-    body: 'Own the Mind: Positioning That Wins is now available.',
-    read: false,
-    created_at: '2026-11-13T01:20:00.000Z'
-  },
-  {
-    id: 'n2',
-    title: 'You are 60% through Entrepreneurship',
-    body: 'Two masterclasses remain in this discipline.',
-    read: false,
-    created_at: '2026-11-12T09:05:00.000Z'
-  },
-  {
-    id: 'n3',
-    title: 'Executive briefing: AI adoption',
-    body: 'A new 1m highlight clip from Technology & AI was added.',
-    read: false,
-    created_at: '2026-11-11T23:40:00.000Z'
-  },
-  {
-    id: 'n4',
-    title: 'Weekly executive digest',
-    body: 'Five new insights across your followed disciplines.',
-    read: true,
-    created_at: '2026-11-10T00:00:00.000Z'
-  },
-  {
-    id: 'n5',
-    title: 'Welcome to Continuum Academy',
-    body: 'Your executive learning cockpit is ready.',
-    read: true,
-    created_at: '2026-11-01T00:00:00.000Z'
-  }
-];
-
 /** Initial progress + My List so the demo never starts empty. */
 export const SEED_FAVORITES = ['v-ent-01', 'v-mkt-01', 'v-lead-01', 'v-fin-01'];
 

@@ -1,7 +1,7 @@
 /**
  * Continuum Academy - application state.
  *
- * The catalogue, favourites, progress, notifications and the session all render
+ * The catalogue, favourites, progress and the session all render
  * from the shipped mock data and localStorage - there is no backend. The session
  * is cached here so the chrome can paint synchronously, and access control is
  * enforced client-side by initPageChrome() in user-menu.js.
@@ -12,13 +12,11 @@
  *   catalogue     - disciplines + videos (mock-data.js, overlaid with admin edits)
  *   favorites     - My List
  *   progress      - Continue Watching
- *   notifications - the bell feed
  */
 
 import {
   DISCIPLINES,
   VIDEOS,
-  NOTIFICATIONS,
   PROFILE,
   SEED_FAVORITES,
   SEED_PROGRESS,
@@ -76,10 +74,6 @@ export function getSession() {
 
 function clearSession() {
   remove(KEYS.session);
-}
-
-export function isAdmin() {
-  return getSession()?.role === 'admin';
 }
 
 /**
@@ -225,23 +219,6 @@ export function continueWatching() {
     .filter(Boolean);
 }
 
-/* ------------------------------ notifications --------------------------- */
-
-export function listNotifications() {
-  const stored = read(KEYS.notifications, null);
-  const items = Array.isArray(stored) ? stored : clone(NOTIFICATIONS);
-  if (!Array.isArray(stored)) write(KEYS.notifications, items);
-  return items
-    .slice()
-    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-}
-
-export function markAllRead() {
-  const items = listNotifications().map((item) => ({ ...item, read: true }));
-  write(KEYS.notifications, items);
-  return items;
-}
-
 /* ---------------------------- admin console ----------------------------- */
 
 export function saveVideo(payload = {}) {
@@ -315,12 +292,6 @@ export function formatClock(totalSeconds) {
   const secs = seconds % 60;
   const pad = (n) => String(n).padStart(2, '0');
   return hrs ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
-}
-
-export function formatWhen(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 /** Shared toast surface: any element with class .toast-msg (or data-toast). */

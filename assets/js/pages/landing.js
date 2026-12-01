@@ -373,7 +373,7 @@
   });
 })();
 
-// ---- upgrades 2: theme, glow, typewriter, quiz, magnetic, confetti ----
+// ---- upgrades 2: theme, glow, magnetic ----
 (function(){
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
@@ -403,58 +403,12 @@
   var top = document.getElementById('top');
   addEventListener('scroll', function(){top.classList.toggle('show', scrollY > 600);});
   top.addEventListener('click', function(){scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'});});
-  // typewriter
-  var txt = '// Your first lesson\nconst name = "Learner";\nconsole.log("Hello, " + name + "!");\n\n// Output: Hello, Learner!';
-  var code = document.getElementById('code');
-  if (code) {
-    if (reduced || !('IntersectionObserver' in window)) {
-      code.textContent = txt;
-    } else {
-      var started = false;
-      new IntersectionObserver(function(entries, observer){
-        if (!entries[0].isIntersecting || started) return;
-        started = true;
-        var i = 0;
-        (function type(){
-          code.textContent = txt.slice(0, ++i);
-          if (i < txt.length) setTimeout(type, 45);
-        })();
-        observer.disconnect();
-      }, {threshold:.4}).observe(code);
-    }
-  }
-  // quiz
-  var fb = document.getElementById('fb');
-  document.querySelectorAll('.opt').forEach(function(b){b.addEventListener('click',function(){
-    document.querySelectorAll('.opt').forEach(function(x){x.classList.remove('good','bad');});
-    if (b.dataset.ok === '1') {
-      b.classList.add('good');
-      fb.textContent = 'Correct! +10 XP';
-      confetti(18);
-    } else {
-      b.classList.add('bad');
-      fb.textContent = 'Not quite, try again.';
-    }
-  });});
   // magnetic buttons (below the hero)
   if (!reduced) {
     document.querySelectorAll('section .btn').forEach(function(b){
       b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.2)+'px,'+((e.clientY-r.top-r.height/2)*.3)+'px)';});
       b.addEventListener('pointerleave',function(){b.style.transform='';});
     });
-  }
-  function confetti(n){
-    if (reduced) return;
-    var em = ['🎉','✨','🎓','📚','⭐'];
-    for (var i = 0; i < n; i++) {
-      var s = document.createElement('span');
-      s.className = 'conf';
-      s.textContent = em[i % 5];
-      s.style.left = Math.random() * 100 + 'vw';
-      s.style.animationDelay = Math.random() * .5 + 's';
-      document.body.appendChild(s);
-      setTimeout(function(x){x.remove();}, 3000, s);
-    }
   }
 })();
 

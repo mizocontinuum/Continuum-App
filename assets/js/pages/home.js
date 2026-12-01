@@ -771,15 +771,6 @@ if (avatarBtn && avatarDropdown) {
     dropSettings.addEventListener("click", (e) => {
       e.preventDefault();
       toggleDropdown(false);
-      if (typeof window.NFPlay === "function") {
-        // Provide user feedback
-        const toast = document.getElementById("toast");
-        if (toast) {
-          toast.textContent = "Audio & Stream Quality set to Auto 4K HDR";
-          toast.classList.add("show");
-          setTimeout(() => toast.classList.remove("show"), 2500);
-        }
-      }
     });
   }
 }
