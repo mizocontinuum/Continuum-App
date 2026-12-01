@@ -37,7 +37,7 @@ const formatVideo = (video, discipline) => {
   };
 };
 
-const P = {
+export const P = {
   /* ==========================================================================
      1. HOME PAGE TEMPLATE
      ========================================================================== */
@@ -1990,3 +1990,4 @@ build();
 
 // Freeze P to prevent accidental mutation
 Object.freeze(P);
+export default P;
