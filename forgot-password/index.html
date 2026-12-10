@@ -10,10 +10,10 @@
   <meta name="description" content="Reset your Continuum Academy password and regain access to your executive learning account.">
   <title>Continuum Academy - Forgot Password</title>
 
-  <!-- Google Font Sora for Crisp Modern UI -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap">
-  <!-- 2026 Unified Cinematic Dark Azure Auth Stylesheet -->
-  <link rel="stylesheet" href="../assets/css/auth.css?v=5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../assets/css/auth.css?v=6">
 
   <link rel="icon" type="image/x-icon" href="../assets/images/favicon.ico">
   <link rel="apple-touch-icon" href="../assets/images/icon-circle-512.png">
@@ -39,7 +39,7 @@
       <form class="login-form" id="forgotForm" autocomplete="on">
 
         <div class="form-group">
-          <label class="form-label" for="email">EMAIL ADDRESS</label>
+          <label class="form-label" for="email">Email address</label>
           <input
             type="email"
             id="email"
@@ -54,8 +54,8 @@
         <p class="form-error" id="forgotError" role="alert"></p>
 
         <button type="submit" class="btn-submit" id="forgotSubmit">
-          <span>Create Reset Link</span>
-          <span class="arrow-icon">➔</span>
+          <span>Create reset link</span>
+          <span class="arrow-icon" aria-hidden="true">→</span>
         </button>
 
       </form>

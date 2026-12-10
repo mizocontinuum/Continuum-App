@@ -586,6 +586,13 @@
   }
 
   function renderSharedAuthChrome() {
+    try {
+      const savedTheme = localStorage.getItem('continuum.theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (_) {}
+
     const container = document.querySelector('.login-container');
     const card = document.querySelector('.login-card');
     if (!container || !card) return;
@@ -597,9 +604,8 @@
         <a href="../index.html" class="brand-link" aria-label="Continuum Academy Home">
           <img src="../assets/images/logo.png" alt="Continuum Academy Inc." class="brand-logo-full">
         </a>
-        <div class="brand-divider"></div>
         <div class="powered-badge">
-          <span class="powered-text">POWERED BY</span>
+          <span class="powered-text">Partnered with</span>
           <img src="../assets/images/mansmith.png" alt="Mansmith and Fielders, Inc." class="ms-logo">
         </div>`;
       container.insertBefore(header, container.firstChild);

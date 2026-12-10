@@ -3,277 +3,676 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Continuum Academy — learn without limits, from anywhere. Executive masterclasses in strategy, mindset, marketing and finance.">
-  <meta name="theme-color" content="#03080E">
+  <meta name="description" content="Executive learning platform for entrepreneurs, marketers and leaders — masterclasses in strategy, mindset, marketing and finance.">
+  <meta name="theme-color" content="#070B12">
   <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Continuum Academy — Learn without limits">
-  <meta property="og:description" content="Executive masterclasses in strategy, mindset, marketing and finance.">
-  <meta property="og:image" content="https://continuumacademy.com/assets/images/logo.png">
+  <meta property="og:title" content="Continuum Academy — Executive Learning Platform">
+  <meta property="og:description" content="Executive learning platform for entrepreneurs, marketers and leaders — masterclasses in strategy, mindset, marketing and finance.">
+  <meta property="og:image" content="assets/images/logo.png">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Continuum Academy Inc. — Learn without limits</title>
-  <link rel="stylesheet" href="assets/css/pages/landing.css?v=9">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+  <title>Continuum Academy — Executive Learning Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/pages/landing.css?v=16">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-  <div class="aurora"><i></i><i></i><i></i></div>
-  <div id="bar"></div>
+  <div id="bar" aria-hidden="true"></div>
 
-  <nav aria-label="Primary navigation">
-    <a class="logo" href="#hero"><img src="assets/images/logo.png" alt="Continuum Academy Inc."></a>
-    <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation" aria-controls="primaryNav" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="nav-panel" id="primaryNav">
-      <a href="#features">Features</a>
-      <a href="#courses">Courses</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#stats">Results</a>
-      <button id="theme" type="button" aria-label="Toggle color theme" aria-pressed="false"><svg id="themeIcon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></svg></button>
-      <a class="btn" href="login/index.html">Get started</a>
+  <!-- Strict 3-Zone Top Navigation -->
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="logo" href="#hero" aria-label="Continuum Academy home">
+        <img src="assets/images/logo.png" alt="Continuum Academy" referrerpolicy="no-referrer">
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation" aria-controls="primaryNav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-panel" id="primaryNav">
+        <div class="nav-links">
+          <a href="#demo">Preview</a>
+          <a href="#courses">Curriculum</a>
+          <a href="#brands">Partnership</a>
+          <a href="#pricing">Membership</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="nav-actions">
+          <a class="btn nav-cta" href="login/index.html">Get started</a>
+        </div>
+      </div>
     </div>
   </nav>
 
+  <!-- Hero Stage + Anchor Proof Bar -->
   <header class="hero" id="hero">
-    <canvas id="heroStars" class="hero-stars" aria-hidden="true"></canvas>
-    <div class="hero-text">
-      <span class="pill">✨ New courses every week</span>
-      <h1>Learn without <span>limits</span>, from anywhere.</h1>
-      <p>Interactive lessons, expert mentors and a community that keeps you moving. Study on your phone, your laptop, or both.</p>
-      <div class="cta">
-        <a class="btn" href="signup/index.html">Start learning free</a>
-        <a class="btn ghost" href="#courses">Browse courses</a>
-      </div>
-    </div>
-    <div class="hero-holo-wrap">
-      <canvas id="authSplineCanvas" class="hero-holo-canvas"></canvas>
-    </div>
-  </header>
-
-  <div class="marquee">
-    <div>
-      <span>★ CONTINUUM ACADEMY INC.</span>
-      <span>★ MANSMITH AND FIELDERS, INC.</span>
-      <span>★ LEARN WITHOUT LIMITS</span>
-      <span>★ MASTERCLASS</span>
-      <span>★ LEARN • BUILD • GROW</span>
-      <span>★ CONTINUUM ACADEMY INC.</span>
-      <span>★ MANSMITH AND FIELDERS, INC.</span>
-      <span>★ LEARN WITHOUT LIMITS</span>
-      <span>★ MASTERCLASS</span>
-      <span>★ LEARN • BUILD • GROW</span>
-    </div>
-  </div>
-
-  <main id="main">
-  <section id="features">
-    <h2 class="reveal">Everything you need to grow</h2>
-    <p class="sub reveal">A learning experience designed to be clear, focused and fun.</p>
-    <div class="grid">
-      <div class="show reveal">
-        <div class="flist">
-          <button class="fi on" type="button" aria-pressed="true"><span class="ic" aria-hidden="true">🎥</span><div><h3>Video lessons</h3><p>Bite-sized lessons with subtitles and speed control.</p></div><i class="pg" aria-hidden="true"></i></button>
-          <button class="fi" type="button" aria-pressed="false"><span class="ic" aria-hidden="true">🧠</span><div><h3>Expert-led masterclasses</h3><p>Learn proven skills in marketing, mindset, sales and more.</p></div><i class="pg" aria-hidden="true"></i></button>
-          <button class="fi" type="button" aria-pressed="false"><span class="ic" aria-hidden="true">📱</span><div><h3>Responsive web</h3><p>Pick up on your phone right where you left off on this device.</p></div><i class="pg" aria-hidden="true"></i></button>
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="hero-eyebrow"><span class="pill">Continuum Academy · Executive Masterclasses</span></p>
+        <h1>Learn without <span>limits</span>, built for teams on the move.</h1>
+        <p class="hero-lead">Studio-produced masterclasses in strategy, marketing, sales, and leadership—concise fifteen-minute chapters designed for immediate workplace application.</p>
+        <div class="cta">
+          <a class="btn" href="signup/index.html">
+            <span>Start learning free</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="btn ghost" href="#demo">Watch lesson preview</a>
         </div>
-        <div class="stage3">
-          <div class="dev" id="dev">
-            <div class="scr on">
-              <div class="cap">Lesson 3 · Variables explained</div>
-              <div class="player"><div class="play">▶</div></div>
-              <div class="track"><i></i></div>
-              <div class="cap">CC · 1.25x · 04:12</div>
+        <div class="hero-partner-bar">
+          <span class="hero-partner-note">Produced in partnership with Mansmith and Fielders, Inc.</span>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <div class="hero-mockup" id="heroMockup" aria-label="Continuum Academy learning studio preview">
+          <div class="hm-bar">
+            <span class="hm-brand">Continuum Studio</span>
+            <span class="hm-meta" id="hmHeaderMeta">Strategy · Ch. 01 of 03</span>
+          </div>
+
+          <div class="hm-screen">
+            <img
+              id="hmPhoto"
+              class="hm-photo"
+              src="src/assets/images/academy_masterclass_stage_1796872784815.jpg"
+              alt="Continuum Academy executive studio masterclass frame"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+            >
+            <div class="hm-scrim" aria-hidden="true"></div>
+            <div class="hm-holo" aria-hidden="true">
+              <canvas id="authSplineCanvas" class="hero-holo-canvas"></canvas>
             </div>
-            <div class="scr">
-              <div class="cap">Masterclass · Marketing</div>
-              <h4>Grow your audience in 30 days</h4>
-              <div class="ans">1 · Find your niche</div>
-              <div class="ans ok">2 · Create content that connects</div>
-              <div class="ans">3 · Turn followers into customers</div>
-              <div class="cap">Watch, learn and apply it today</div>
+
+            <div class="hm-screen-top">
+              <span id="hmTrackTag">Business &amp; Strategy</span>
+              <span id="hmSpeedTag">1.25× · Captions on</span>
             </div>
-            <div class="scr">
-              <div class="cap">Saved on this device</div>
-              <div class="row">
-                <div class="lap"><div class="track"><i></i></div></div>
-                <div class="pho"><div class="track"><i></i></div></div>
+
+            <div class="hm-screen-bottom">
+              <div class="hm-lesson-info">
+                <span class="hm-kicker" id="hmMentor">Executive Advisor · 15 min chapter</span>
+                <p class="hm-title" id="hmTitle">Positioning Against Price Wars</p>
               </div>
-              <div class="cap">✓ Your progress stays in this browser</div>
+              <button class="hm-play" id="hmPlayBtn" type="button" aria-label="Pause mockup preview" aria-pressed="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+              </button>
             </div>
+          </div>
+
+          <div class="hm-transport">
+            <div class="hm-progress" aria-hidden="true">
+              <span class="hm-progress-fill" id="hmProgressFill" style="width: 34%"></span>
+            </div>
+            <div class="hm-transport-row">
+              <span class="hm-time" id="hmTime">05:06 / 15:00</span>
+              <a class="hm-jump" href="#demo">Open full player <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <div class="hm-queue" role="tablist" aria-label="Sample masterclass chapters">
+            <button type="button" class="hm-row is-active" data-hm-idx="0" role="tab" aria-selected="true">
+              <span class="hm-no">01</span>
+              <span class="hm-row-text">
+                <strong>Positioning Against Price Wars</strong>
+                <span>Strategy &amp; Pricing · Worksheet included</span>
+              </span>
+              <span class="hm-dur">15:00</span>
+            </button>
+            <button type="button" class="hm-row" data-hm-idx="1" role="tab" aria-selected="false">
+              <span class="hm-no">02</span>
+              <span class="hm-row-text">
+                <strong>Designing Margin-First Offers</strong>
+                <span>Commercial Growth · Case study</span>
+              </span>
+              <span class="hm-dur">12:30</span>
+            </button>
+            <button type="button" class="hm-row" data-hm-idx="2" role="tab" aria-selected="false">
+              <span class="hm-no">03</span>
+              <span class="hm-row-text">
+                <strong>Executive Decision Cadence</strong>
+                <span>Leadership · Team playbook</span>
+              </span>
+              <span class="hm-dur">14:45</span>
+            </button>
           </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <section id="brands">
-    <h2 class="reveal">Where learning meets experience</h2>
-    <p class="sub reveal">Two brands, one mission: helping you grow. Hover or tap a panel to explore.</p>
-    <div class="banner reveal" id="bn">
-      <span class="shine"></span>
-      <span class="cap2">Continuum Academy Inc. × Mansmith and Fielders, Inc.</span>
-      <img src="assets/images/masterclass-banner.jpg" alt="Continuum Academy Inc. and Mansmith and Fielders, Inc.">
+    <div class="hero-metrics-wrap">
+      <dl class="hero-metrics" aria-label="Academy highlights">
+        <div>
+          <dt>Masterclasses</dt>
+          <dd data-n="320" data-suffix="+">320+</dd>
+        </div>
+        <div>
+          <dt>Practitioner mentors</dt>
+          <dd data-n="120" data-suffix="+">120+</dd>
+        </div>
+        <div>
+          <dt>Average chapter</dt>
+          <dd>15 min</dd>
+        </div>
+        <div>
+          <dt>Learner rating</dt>
+          <dd>4.9 / 5</dd>
+        </div>
+      </dl>
     </div>
-    <div class="panels reveal">
-      <div class="pn blue active" role="button" tabindex="0" aria-expanded="true">
-        <span class="num">01</span>
-        <div class="pbody">
-          <div class="lg"><img src="assets/images/logo.png" alt="Continuum Academy Inc."></div>
-          <h3>Continuum Academy Inc.</h3>
-          <p>Expert-led video learning in marketing, mindset, sales and leadership.</p>
-          <div class="more"><ul><li>Bite-sized video lessons</li><li>Web and mobile learning</li><li>Learn at your own pace</li></ul></div>
+  </header>
+
+  <main id="main">
+    <!-- Section 1: Flagship Interactive Studio & Curriculum Preview -->
+    <section id="demo" class="section-band">
+      <div class="section-split-head reveal">
+        <div>
+          <p class="section-kicker">Interactive preview</p>
+          <h2>Experience a masterclass before you join</h2>
+        </div>
+        <p class="sub">Switch disciplines, adjust playback speed, and scrub through live chapters—just as members do inside the studio.</p>
+      </div>
+
+      <div class="workbench reveal">
+        <div class="workbench-bar">
+          <div class="chips" id="chips" role="tablist" aria-label="Select discipline to preview">
+            <button type="button" class="on" aria-pressed="true">Marketing</button>
+            <button type="button" aria-pressed="false">Mindset</button>
+            <button type="button" aria-pressed="false">Sales</button>
+            <button type="button" aria-pressed="false">Leadership</button>
+          </div>
+          <div class="speed-group" id="speedCtrl" role="group" aria-label="Playback speed">
+            <span class="speed-label">Speed</span>
+            <button type="button" data-speed="1" aria-pressed="false">1.0×</button>
+            <button type="button" class="on" data-speed="1.25" aria-pressed="true">1.25×</button>
+            <button type="button" data-speed="1.5" aria-pressed="false">1.5×</button>
+          </div>
+        </div>
+
+        <div class="demo">
+          <div class="vplayer">
+            <div class="vscreen" id="vs">
+              <img
+                id="vbg"
+                class="vscreen-bg"
+                src="src/assets/images/academy_masterclass_stage_1796872784815.jpg"
+                alt=""
+                aria-hidden="true"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              >
+              <div class="vscreen-scrim" aria-hidden="true"></div>
+              <div class="vscreen-top">
+                <span class="vbadge" id="vcat">Marketing</span>
+                <span class="vspeed" id="vspeedLabel">1.25× · Captions on</span>
+              </div>
+              <div class="vscene">
+                <div class="vtitle" id="vtitle">Know your audience</div>
+              </div>
+              <button class="vplay" id="vplay" type="button" aria-label="Pause preview" aria-pressed="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+              </button>
+            </div>
+
+            <div class="vbar">
+              <div class="vtrack" id="vtrack" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i id="vprog"></i>
+              </div>
+              <div class="vmeta">
+                <span id="vtime">0:00</span>
+                <span id="vdur">0:00</span>
+              </div>
+            </div>
+
+            <div class="vlearn">
+              <h4>Key outcomes in this chapter</h4>
+              <ul id="vpoints"></ul>
+            </div>
+          </div>
+
+          <div class="plist">
+            <div class="plist-head">
+              <h3>Chapters in this track</h3>
+              <span class="plist-sub">Click any chapter to inspect</span>
+            </div>
+            <div id="lessons"></div>
+            <ol class="pillars-list" aria-label="Platform capabilities">
+              <li>
+                <span class="pillar-num">01.</span>
+                <div>
+                  <strong>Focused video chapters</strong>
+                  <span>Variable speed, closed captions, and instant chapter jumping.</span>
+                </div>
+              </li>
+              <li>
+                <span class="pillar-num">02.</span>
+                <div>
+                  <strong>Practitioner field worksheets</strong>
+                  <span>Every playbook includes templates you can apply the same afternoon.</span>
+                </div>
+              </li>
+              <li>
+                <span class="pillar-num">03.</span>
+                <div>
+                  <strong>Desktop-to-mobile continuity</strong>
+                  <span>Your exact playback position stays saved in this browser.</span>
+                </div>
+              </li>
+            </ol>
+          </div>
         </div>
       </div>
-      <div class="pn gold" role="button" tabindex="0" aria-expanded="false">
-        <span class="num">02</span>
-        <div class="pbody">
-          <div class="lg2"><img src="assets/images/mansmith.png" alt="Mansmith and Fielders, Inc."></div>
-          <h3>Mansmith and Fielders, Inc.</h3>
-          <p>Practical know-how from the field, brought into every lesson.</p>
-          <div class="more"><ul><li>Industry insight</li><li>Real-world examples</li><li>Proven strategies</li></ul></div>
+    </section>
+
+    <!-- Section 2: Bento Disciplines + Filterable Curriculum Grid -->
+    <section id="courses" class="section-band">
+      <div class="section-split-head reveal">
+        <div>
+          <p class="section-kicker">Curriculum</p>
+          <h2>Explore every learning track</h2>
+        </div>
+        <p class="sub">Two flagship executive series and focused capability tracks across business, strategy, design, and analytics.</p>
+      </div>
+
+      <div class="bento-featured reveal" aria-label="Featured executive series">
+        <a class="bento-card bento-photo bento-primary" href="signup/index.html?track=strategy">
+          <img
+            src="src/assets/images/executive_strategy_session_1796872785322.jpg"
+            alt="Business leaders reviewing strategy architecture"
+            referrerpolicy="no-referrer"
+            onerror="this.style.display='none'"
+          >
+          <div class="bento-scrim" aria-hidden="true"></div>
+          <div class="bento-body">
+            <span class="bento-meta">Business &amp; Strategy · 48 masterclasses</span>
+            <h3>Competitive Strategy &amp; Commercial Growth</h3>
+            <p>Market positioning, pricing discipline, and revenue playbooks led by senior advisors.</p>
+            <span class="bento-cta">Explore series <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="bento-card bento-photo" href="signup/index.html?track=leadership">
+          <img
+            src="src/assets/images/mentor_studio_keynote_1796872787927.jpg"
+            alt="Executive mentor delivering a studio masterclass"
+            referrerpolicy="no-referrer"
+            onerror="this.style.display='none'"
+          >
+          <div class="bento-scrim" aria-hidden="true"></div>
+          <div class="bento-body">
+            <span class="bento-meta">Executive Leadership · 36 masterclasses</span>
+            <h3>Decision Making &amp; Organizational Clarity</h3>
+            <p>Lead teams through complexity with crisp communication and durable operating rhythms.</p>
+            <span class="bento-cta">Explore series <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </div>
+
+      <div class="curriculum-toolbar reveal">
+        <div class="tabs" role="tablist" aria-label="Filter courses by category">
+          <button type="button" class="on" data-f="all" aria-pressed="true">All tracks</button>
+          <button type="button" data-f="biz" aria-pressed="false">Business &amp; Marketing</button>
+          <button type="button" data-f="design" aria-pressed="false">Design &amp; Brand</button>
+          <button type="button" data-f="data" aria-pressed="false">Data &amp; Analytics</button>
+          <button type="button" data-f="dev" aria-pressed="false">Product &amp; Systems</button>
+        </div>
+        <span class="curriculum-count" id="courseCount">6 tracks</span>
+      </div>
+
+      <div class="grid courses-grid">
+        <article class="card course-card reveal" data-cat="biz">
+          <div class="course-media">
+            <img
+              src="src/assets/images/track_digital_marketing_1796874553673.jpg"
+              alt="Marketing strategy desk with notebook and planning layout"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+            >
+          </div>
+          <div class="course-content">
+            <div class="meta"><span>Business</span><span aria-hidden="true">·</span><span>8 hrs</span><span aria-hidden="true">·</span><span>4.9 rating</span></div>
+            <h3>Digital Marketing Strategy</h3>
+            <p>Position your offer clearly and reach high-intent buyers with measurable campaign systems.</p>
+            <a class="card-link" href="signup/index.html?track=marketing">Explore track <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="card course-card reveal" data-cat="biz">
+          <div class="course-media">
+            <img
+              src="src/assets/images/track_sales_leadership_1796874554780.jpg"
+              alt="Executive leadership roundtable discussion"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+            >
+          </div>
+          <div class="course-content">
+            <div class="meta"><span>Leadership</span><span aria-hidden="true">·</span><span>10 hrs</span><span aria-hidden="true">·</span><span>4.9 rating</span></div>
+            <h3>Consultative Sales Execution</h3>
+            <p>Lead discovery conversations, handle pricing objections calmly, and build durable pipeline.</p>
+            <a class="card-link" href="signup/index.html?track=sales">Explore track <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="card course-card reveal" data-cat="design">
+          <div class="course-media">
+            <img
+              src="src/assets/images/track_design_brand_1796874555663.jpg"
+              alt="Design studio layout grid and tactile color swatches"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+            >
+          </div>
+          <div class="course-content">
+            <div class="meta"><span>Design</span><span aria-hidden="true">·</span><span>9 hrs</span><span aria-hidden="true">·</span><span>4.8 rating</span></div>
+            <h3>UI/UX Fundamentals</h3>
+            <p>Craft clear visual hierarchies, accessible layouts, and intuitive product flows.</p>
+            <a class="card-link" href="signup/index.html?track=design">Explore track <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="card course-card reveal" data-cat="data">
+          <div class="course-media">
+            <img
+              src="src/assets/images/track_data_analytics_1796874556357.jpg"
+              alt="Modern executive analytics workspace at dusk"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+            >
+          </div>
+          <div class="course-content">
+            <div class="meta"><span>Data</span><span aria-hidden="true">·</span><span>14 hrs</span><span aria-hidden="true">·</span><span>4.9 rating</span></div>
+            <h3>Applied Data Analysis</h3>
+            <p>Turn messy operational spreadsheets into crisp executive decisions using real datasets.</p>
+            <a class="card-link" href="signup/index.html?track=data">Explore track <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="card course-card reveal" data-cat="dev">
+          <div class="course-media course-artwork course-artwork-systems" aria-hidden="true">
+            <svg viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="28" y="24" width="264" height="132" rx="10" stroke="rgba(147,197,253,0.28)" stroke-width="1"/>
+              <line x1="28" y1="54" x2="292" y2="54" stroke="rgba(147,197,253,0.2)" stroke-width="1"/>
+              <rect x="44" y="36" width="46" height="8" rx="4" fill="rgba(59,130,246,0.55)"/>
+              <rect x="44" y="70" width="96" height="68" rx="6" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.38)" stroke-width="1"/>
+              <rect x="154" y="70" width="122" height="28" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(147,197,253,0.22)" stroke-width="1"/>
+              <rect x="154" y="108" width="56" height="30" rx="6" fill="rgba(212,166,42,0.16)" stroke="rgba(212,166,42,0.45)" stroke-width="1"/>
+              <rect x="220" y="108" width="56" height="30" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(147,197,253,0.22)" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="course-content">
+            <div class="meta"><span>Product &amp; Systems</span><span aria-hidden="true">·</span><span>12 hrs</span><span aria-hidden="true">·</span><span>4.9 rating</span></div>
+            <h3>Web Architecture Foundations</h3>
+            <p>Move from core web structure and styling to shipping dependable, responsive interfaces.</p>
+            <a class="card-link" href="signup/index.html?track=web">Explore track <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="card course-card reveal" data-cat="design">
+          <div class="course-media course-artwork course-artwork-brand" aria-hidden="true">
+            <svg viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="116" cy="90" r="54" stroke="rgba(212,166,42,0.42)" stroke-width="1.2"/>
+              <circle cx="116" cy="90" r="34" stroke="rgba(147,197,253,0.3)" stroke-width="1"/>
+              <rect x="148" y="36" width="112" height="108" rx="8" stroke="rgba(147,197,253,0.28)" stroke-width="1"/>
+              <line x1="148" y1="90" x2="260" y2="90" stroke="rgba(147,197,253,0.2)" stroke-width="1"/>
+              <line x1="204" y1="36" x2="204" y2="144" stroke="rgba(147,197,253,0.2)" stroke-width="1"/>
+              <circle cx="204" cy="90" r="14" fill="rgba(59,130,246,0.25)" stroke="rgba(59,130,246,0.6)" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <div class="course-content">
+            <div class="meta"><span>Design</span><span aria-hidden="true">·</span><span>7 hrs</span><span aria-hidden="true">·</span><span>4.7 rating</span></div>
+            <h3>Brand Identity Systems</h3>
+            <p>Establish typography, color discipline, and editorial direction that scale across teams.</p>
+            <a class="card-link" href="signup/index.html?track=brand">Explore track <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Partnership & Practitioner Proof (Claim-to-Proof Adjacent) -->
+    <section id="brands" class="section-band">
+      <div class="section-split-head reveal">
+        <div>
+          <p class="section-kicker">Partnership &amp; outcomes</p>
+          <h2>Where studio craft meets field experience</h2>
+        </div>
+        <p class="sub">Continuum Academy and Mansmith and Fielders combine structured executive production with decades of real advisory rigor.</p>
+      </div>
+
+      <div class="partnership-stage reveal">
+        <div class="banner" id="bn">
+          <img
+            src="assets/images/masterclass-banner.jpg"
+            alt="Continuum Academy Inc. and Mansmith and Fielders, Inc. masterclass production"
+            referrerpolicy="no-referrer"
+            onerror="this.style.display='none'"
+          >
+          <span class="cap2">Continuum Academy Inc. · Mansmith and Fielders, Inc.</span>
+        </div>
+
+        <div class="panels" role="region" aria-label="Partner organizations">
+          <div class="pn active" role="button" tabindex="0" aria-expanded="true">
+            <div class="pn-head">
+              <div class="pn-logo pn-logo-continuum">
+                <img src="assets/images/logo.png" alt="Continuum Academy Inc." referrerpolicy="no-referrer">
+              </div>
+              <span class="num">01</span>
+            </div>
+            <div class="pbody">
+              <h3>Continuum Academy Inc.</h3>
+              <p>Concise video masterclasses in marketing, mindset, sales, and organizational leadership built for daily momentum.</p>
+              <div class="more">
+                <ul>
+                  <li>Structured, distraction-free video chapters</li>
+                  <li>Seamless desktop and mobile web playback</li>
+                  <li>Self-paced progression saved on your device</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="pn" role="button" tabindex="0" aria-expanded="false">
+            <div class="pn-head">
+              <div class="pn-logo pn-logo-mansmith">
+                <img src="assets/images/mansmith.png" alt="Mansmith and Fielders, Inc." referrerpolicy="no-referrer">
+              </div>
+              <span class="num">02</span>
+            </div>
+            <div class="pbody">
+              <h3>Mansmith and Fielders, Inc.</h3>
+              <p>Decades of applied market strategy and boardroom consulting experience brought directly into every curriculum module.</p>
+              <div class="more">
+                <ul>
+                  <li>Battle-tested regional industry case studies</li>
+                  <li>Frameworks from active executive advisors</li>
+                  <li>Actionable playbooks built for immediate team use</li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section id="manifesto">
-    <p class="mani" id="mani">Learning shouldn’t feel like homework. It should feel like momentum: short lessons, real projects and a community that cheers you on.</p>
-  </section>
-
-  <section id="how">
-    <h2 class="reveal">How it works</h2>
-    <p class="sub reveal">From sign-up to your first lesson in three simple steps.</p>
-    <div class="steps">
-      <div class="step reveal"><div class="n">1</div><h3>Pick a path</h3><p>Choose a course or a guided learning path that fits your goal.</p></div>
-      <div class="step reveal"><div class="n">2</div><h3>Learn by doing</h3><p>Watch, practice and build projects with instant feedback.</p></div>
-      <div class="step reveal"><div class="n">3</div><h3>Keep improving</h3><p>Apply what you learn and track your growth lesson by lesson.</p></div>
-    </div>
-  </section>
-
-  <section id="demo">
-    <h2 class="reveal">Watch. Learn. Level up.</h2>
-    <p class="sub reveal">Short expert-led videos that help you grow in marketing, mindset, sales and more. Press play and start improving today.</p>
-    <div class="demo reveal">
-      <div class="vplayer">
-        <div class="vscreen" id="vs">
-          <div class="orb"></div>
-          <div class="vbadge" id="vcat">MARKETING</div>
-          <div class="vscene"><div class="vtitle" id="vtitle"></div></div>
-          <button class="vplay" id="vplay" type="button" aria-label="Pause preview" aria-pressed="true">⏸</button>
+      <!-- Adjacent Learner Proof -->
+      <div class="reviews-wrap" id="reviews">
+        <div class="reviews-head reveal">
+          <h3>Trusted by focused operators and teams</h3>
+          <span>96% learner satisfaction across 50,000+ completed sessions</span>
         </div>
-        <div class="vbar">
-          <div class="vtrack" id="vtrack" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="vprog"></i></div>
-          <div class="vmeta"><span id="vtime">0:00</span><span id="vdur">0:00</span></div>
+        <div class="grid reviews-grid">
+          <article class="card review-card reveal">
+            <div class="review-top">
+              <span class="review-rating">5.0 / 5.0 · Product &amp; Systems</span>
+              <svg class="quote-mark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V7Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V7Z"/></svg>
+            </div>
+            <p>“I moved from zero technical background to shipping our internal prototype in four weeks. Twelve-minute chapters made daily consistency effortless.”</p>
+            <div class="who">Maria Santos<span>Product Builder · Manila</span></div>
+          </article>
+          <article class="card review-card reveal">
+            <div class="review-top">
+              <span class="review-rating">5.0 / 5.0 · Marketing Strategy</span>
+              <svg class="quote-mark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V7Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V7Z"/></svg>
+            </div>
+            <p>“The responsive player lets me complete an entire positioning module on my morning commute and walk our team through the worksheet before noon.”</p>
+            <div class="who">Daniel Reyes<span>Marketing Lead · Cebu</span></div>
+          </article>
+          <article class="card review-card reveal">
+            <div class="review-top">
+              <span class="review-rating">5.0 / 5.0 · Data &amp; Analytics</span>
+              <svg class="quote-mark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V7Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V7Z"/></svg>
+            </div>
+            <p>“No filler—just sharp regional case studies and decision frameworks we applied directly during our quarterly commercial planning review.”</p>
+            <div class="who">Aira Lim<span>Data Analyst · Makati</span></div>
+          </article>
         </div>
-        <div class="vlearn"><h4>What you’ll learn</h4><ul id="vpoints"></ul></div>
       </div>
-      <div class="plist">
-        <div class="chips" id="chips"><button type="button" class="on" aria-pressed="true">Marketing</button><button type="button" aria-pressed="false">Mindset</button><button type="button" aria-pressed="false">Sales</button><button type="button" aria-pressed="false">Leadership</button></div>
-        <div id="lessons"></div>
+    </section>
+
+    <!-- Section 4: Membership Plans & Editorial FAQ -->
+    <section id="pricing" class="section-band">
+      <div class="pricing-head reveal">
+        <div>
+          <p class="section-kicker">Membership</p>
+          <h2>Simple, transparent plans</h2>
+          <p class="sub">Start on the free starter tier with zero commitment and upgrade whenever your team is ready.</p>
+        </div>
+        <div class="toggle" role="group" aria-label="Billing interval">
+          <span class="toggle-label active" id="lblMonthly">Monthly</span>
+          <button class="sw" id="sw" type="button" role="switch" aria-checked="false" aria-label="Toggle yearly billing"></button>
+          <span class="toggle-label" id="lblYearly">Yearly · Save 25%</span>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <section id="courses">
-    <h2 class="reveal">Popular courses</h2>
-    <p class="sub reveal">Start with a path that matches your goals.</p>
-    <div class="tabs reveal"><button type="button" class="on" data-f="all" aria-pressed="true">All</button><button type="button" data-f="dev" aria-pressed="false">Development</button><button type="button" data-f="design" aria-pressed="false">Design</button><button type="button" data-f="biz" aria-pressed="false">Business</button><button type="button" data-f="data" aria-pressed="false">Data</button></div>
-    <div class="grid">
-      <div class="card reveal" data-cat="dev"><span class="tag">DEVELOPMENT</span><h3>Web Development Basics</h3><p>HTML, CSS and JavaScript from zero to your first site.</p><div class="meta"><span>⭐ 4.9</span><span>12 hrs</span></div><div class="bar"><i class="w85"></i></div></div>
-      <div class="card reveal" data-cat="design"><span class="tag">DESIGN</span><h3>UI/UX Fundamentals</h3><p>Design clean, usable interfaces people enjoy.</p><div class="meta"><span>⭐ 4.8</span><span>9 hrs</span></div><div class="bar"><i class="w70"></i></div></div>
-      <div class="card reveal" data-cat="biz"><span class="tag">BUSINESS</span><h3>Digital Marketing</h3><p>Reach the right audience with practical strategies.</p><div class="meta"><span>⭐ 4.7</span><span>8 hrs</span></div><div class="bar"><i class="w60"></i></div></div>
-      <div class="card reveal" data-cat="data"><span class="tag">DATA</span><h3>Data Analysis</h3><p>Turn spreadsheets into insights with real datasets.</p><div class="meta"><span>⭐ 4.9</span><span>14 hrs</span></div><div class="bar"><i class="w78"></i></div></div>
-      <div class="card reveal" data-cat="dev"><span class="tag">DEVELOPMENT</span><h3>React for Beginners</h3><p>Build modern, interactive apps with components.</p><div class="meta"><span>⭐ 4.8</span><span>16 hrs</span></div><div class="bar"><i class="w65"></i></div></div>
-      <div class="card reveal" data-cat="design"><span class="tag">DESIGN</span><h3>Brand Identity</h3><p>Create logos, colors and a style people remember.</p><div class="meta"><span>⭐ 4.6</span><span>7 hrs</span></div><div class="bar"><i class="w50"></i></div></div>
-    </div>
-  </section>
+      <div class="grid pricing-grid">
+        <div class="card plan reveal">
+          <span class="tag">Starter</span>
+          <h3>Free</h3>
+          <div class="price" data-m="$0" data-y="$0">$0<small>/mo</small></div>
+          <ul>
+            <li>10 starter masterclasses</li>
+            <li>Community discussions</li>
+            <li>Responsive web playback</li>
+          </ul>
+          <a class="btn ghost" href="signup/index.html?plan=free">Start free</a>
+        </div>
 
-  <section id="stats">
-    <div class="stats">
-      <div class="reveal"><strong data-n="50000">0</strong><span>Active learners</span></div>
-      <div class="reveal"><strong data-n="320">0</strong><span>Expert courses</span></div>
-      <div class="reveal"><strong data-n="120">0</strong><span>Mentors</span></div>
-      <div class="reveal"><strong data-n="96">0</strong><span>% satisfaction</span></div>
-    </div>
-  </section>
+        <div class="card plan feat reveal">
+          <span class="tag">Most popular</span>
+          <h3>Pro</h3>
+          <div class="price" data-m="$12" data-y="$9">$12<small>/mo</small></div>
+          <ul>
+            <li>Full 320+ course library</li>
+            <li>New executive modules weekly</li>
+            <li>Downloadable field worksheets</li>
+            <li>Mentor Q&amp;A sessions</li>
+          </ul>
+          <a class="btn" href="signup/index.html?plan=pro">Choose Pro</a>
+        </div>
 
-  <section id="explore">
-    <h2 class="reveal">Explore every category</h2>
-    <p class="sub reveal">Spin through subjects. Hover to pause the ring.</p>
-    <div class="stage reveal">
-      <div class="ring">
-        <div class="cat"><span>💻</span>Coding<small>120 courses</small></div>
-        <div class="cat"><span>🎨</span>Design<small>64 courses</small></div>
-        <div class="cat"><span>📈</span>Business<small>48 courses</small></div>
-        <div class="cat"><span>📊</span>Data<small>36 courses</small></div>
-        <div class="cat"><span>🌍</span>Languages<small>30 courses</small></div>
-        <div class="cat"><span>🧘</span>Wellness<small>22 courses</small></div>
+        <div class="card plan reveal">
+          <span class="tag">Organization</span>
+          <h3>Teams</h3>
+          <div class="price" data-m="$29" data-y="$22">$29<small>/mo</small></div>
+          <ul>
+            <li>Everything in Pro</li>
+            <li>Team progress dashboards</li>
+            <li>Curated onboarding tracks</li>
+            <li>Priority partner support</li>
+          </ul>
+          <a class="btn ghost" href="signup/index.html?plan=teams">Choose Teams</a>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <section id="pricing">
-    <h2 class="reveal">Simple, fair pricing</h2>
-    <p class="sub reveal">Start free. Upgrade when you’re ready.</p>
-    <div class="toggle reveal"><span>Monthly</span><button class="sw" id="sw" type="button" role="switch" aria-checked="false" aria-label="Use yearly billing"></button><span>Yearly (save 25%)</span></div>
-    <div class="grid">
-      <div class="card plan reveal"><h3>Free</h3><div class="price" data-m="$0" data-y="$0">$0<small>/mo</small></div><ul><li>10 starter courses</li><li>Community access</li><li>Responsive web access</li></ul><a class="btn ghost" href="signup/index.html?plan=free">Get started</a></div>
-      <div class="card plan feat reveal"><span class="tag">MOST POPULAR</span><h3>Pro</h3><div class="price" data-m="$12" data-y="$9">$12<small>/mo</small></div><ul><li>All 320+ courses</li><li>New lessons every week</li><li>Self-paced lessons</li><li>Mentor Q&amp;A</li></ul><a class="btn" href="signup/index.html?plan=pro">Go Pro</a></div>
-      <div class="card plan reveal"><h3>Teams</h3><div class="price" data-m="$29" data-y="$22">$29<small>/mo</small></div><ul><li>Everything in Pro</li><li>Progress dashboards</li><li>Priority support</li></ul><a class="btn ghost" href="signup/index.html?plan=teams">Choose Teams</a></div>
-    </div>
-  </section>
+      <div id="faq" class="faq-block">
+        <div class="faq-layout">
+          <div class="faq-intro reveal">
+            <p class="section-kicker">Questions</p>
+            <h2>Everything to know before starting</h2>
+            <p class="sub">Clear answers on membership tiers, mobile continuity, and curriculum depth.</p>
+          </div>
+          <div class="faq">
+            <div class="q reveal">
+              <button type="button" aria-expanded="false" aria-controls="faqAnswer1">Is there a free plan?</button>
+              <p id="faqAnswer1" aria-hidden="true">Yes. You can start with our Free tier and explore 10 starter masterclasses with no credit card required.</p>
+            </div>
+            <div class="q reveal">
+              <button type="button" aria-expanded="false" aria-controls="faqAnswer2">Can I learn on my phone?</button>
+              <p id="faqAnswer2" aria-hidden="true">Yes. Every page, playlist, and video scrubber adapts cleanly to mobile screens, and your preview progress stays saved in your browser.</p>
+            </div>
+            <div class="q reveal">
+              <button type="button" aria-expanded="false" aria-controls="faqAnswer3">What subjects are covered?</button>
+              <p id="faqAnswer3" aria-hidden="true">Marketing, competitive strategy, sales execution, leadership, data analysis, and product design—taught in focused 15-minute chapters.</p>
+            </div>
+            <div class="q reveal">
+              <button type="button" aria-expanded="false" aria-controls="faqAnswer4">How does billing work in this preview?</button>
+              <p id="faqAnswer4" aria-hidden="true">This environment runs as an interactive preview; no live payment subscription is charged when creating an account.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <section id="reviews">
-    <h2 class="reveal">Loved by learners</h2>
-    <p class="sub reveal">Example learner perspectives from the product preview.</p>
-    <div class="grid">
-      <div class="card reveal"><div class="stars">★★★★★</div><p>“I went from zero coding to building my first site in a month. The short video lessons kept me on track.”</p><div class="who">Maria S.<span>Aspiring developer</span></div></div>
-      <div class="card reveal"><div class="stars">★★★★★</div><p>“The mobile web experience lets me study on my commute. I finished two courses already.”</p><div class="who">Daniel R.<span>Marketing associate</span></div></div>
-      <div class="card reveal"><div class="stars">★★★★★</div><p>“Clear lessons, great mentors and skills that actually helped my job search.”</p><div class="who">Aira L.<span>Data analyst</span></div></div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <h2 class="reveal">Questions? Answered.</h2>
-    <p class="sub reveal">Everything you need to know before you start.</p>
-    <div class="faq">
-      <div class="q reveal"><button type="button" aria-expanded="false" aria-controls="faqAnswer1">Is there a free plan?</button><p id="faqAnswer1" aria-hidden="true">Yes. You can start with our free plan and access starter courses with no credit card.</p></div>
-      <div class="q reveal"><button type="button" aria-expanded="false" aria-controls="faqAnswer2">Can I learn on my phone?</button><p id="faqAnswer2" aria-hidden="true">Yes. The website is responsive, and your demo progress is saved in this browser on the device you use.</p></div>
-      <div class="q reveal"><button type="button" aria-expanded="false" aria-controls="faqAnswer3">What can I learn?</button><p id="faqAnswer3" aria-hidden="true">Marketing, mindset, sales, leadership and more, taught in short expert-led videos.</p></div>
-      <div class="q reveal"><button type="button" aria-expanded="false" aria-controls="faqAnswer4">Can I cancel anytime?</button><p id="faqAnswer4" aria-hidden="true">No paid subscription is created in this demo. Billing and cancellation require a connected payment service.</p></div>
-    </div>
-  </section>
-
-  <div class="big" aria-hidden="true"><div><span>LEARN • BUILD • GROW •</span><span>LEARN • BUILD • GROW •</span><span>LEARN • BUILD • GROW •</span><span>LEARN • BUILD • GROW •</span></div></div>
-
-  <section id="join">
-    <div class="final reveal">
-      <h2>Your next skill starts today</h2>
-      <p>Create your local demo account and start your first lesson in minutes.</p>
-      <form class="mail" id="joinForm" novalidate>
-        <input type="email" id="joinEmail" name="email" autocomplete="email" placeholder="Enter your email" aria-label="Email" required>
-        <button class="btn" id="go" type="submit">Create free account</button>
-      </form>
-      <p class="join-error" id="joinError" role="alert"></p>
-    </div>
-  </section>
+    <!-- Section 5: Conversion Banner -->
+    <section id="join" class="join-band">
+      <div class="final reveal">
+        <p class="final-kicker">Start today</p>
+        <h2>Your next discipline starts now</h2>
+        <p>Create your Continuum Academy account and start watching your first executive chapter in minutes.</p>
+        <form class="mail" id="joinForm" novalidate>
+          <input type="email" id="joinEmail" name="email" autocomplete="email" placeholder="name@company.com" aria-label="Email address" required>
+          <button class="btn" id="go" type="submit">Create free account</button>
+        </form>
+        <p class="join-error" id="joinError" role="alert"></p>
+      </div>
+    </section>
   </main>
 
   <footer class="foot">
     <div class="fgrid">
       <div>
-        <div class="lg"><img src="assets/images/logo.png" alt="Continuum Academy Inc."></div>
-        <p class="foot-about">Learn without limits, from anywhere.</p>
+        <div class="lg"><img src="assets/images/logo.png" alt="Continuum Academy Inc." referrerpolicy="no-referrer"></div>
+        <p class="foot-about">Executive masterclasses in strategy, marketing, leadership, and modern craft—built for continuous learners.</p>
       </div>
-      <div><h4>Learn</h4><a href="#courses">Courses</a><a href="#explore">Categories</a><a href="#pricing">Pricing</a></div>
-      <div><h4>Company</h4><a href="#how">How it works</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a></div>
+      <div>
+        <h4>Learn</h4>
+        <a href="#demo">Lesson preview</a>
+        <a href="#courses">Curriculum tracks</a>
+        <a href="#pricing">Membership plans</a>
+      </div>
+      <div>
+        <h4>Academy</h4>
+        <a href="#brands">Mansmith partnership</a>
+        <a href="#reviews">Learner perspectives</a>
+        <a href="#faq">Questions &amp; FAQ</a>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <a href="login/index.html">Member sign in</a>
+        <a href="signup/index.html">Create free account</a>
+        <button id="theme" class="theme-switch" type="button" aria-label="Switch color theme" aria-pressed="false">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+          </svg>
+          <span id="themeLabel">Light theme</span>
+        </button>
+      </div>
     </div>
-    <p class="copy">© 2026 Continuum Academy Inc. All rights reserved.</p>
+    <div class="foot-bottom">
+      <p class="copy">© 2026 Continuum Academy Inc. All rights reserved.</p>
+      <div class="foot-links">
+        <a href="#hero">Back to top</a>
+      </div>
+    </div>
   </footer>
 
-  <button id="top" aria-label="Back to top">↑</button>
-  <div class="glow" id="glow"></div>
+  <button id="top" type="button" aria-label="Back to top">↑</button>
 
   <script src="assets/js/auth-3d-logo.js?v=5"></script>
-  <script src="assets/js/pages/landing.js?v=7"></script>
+  <script src="assets/js/pages/landing.js?v=12"></script>
 </body>
 </html>

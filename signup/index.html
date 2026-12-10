@@ -19,9 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Continuum Academy - Create Account</title>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap">
-  <!-- 2026 Clean Consolidated Dark Azure Stylesheet -->
-  <link rel="stylesheet" href="../assets/css/auth.css?v=5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../assets/css/auth.css?v=6">
 </head>
 
 <body>
@@ -45,7 +46,7 @@
 
         <form class="login-form" id="signupForm" autocomplete="on" novalidate>
           <div class="form-group">
-            <label class="form-label" for="fullName">FULL LEGAL NAME</label>
+            <label class="form-label" for="fullName">Full name</label>
             <input
               type="text"
               id="fullName"
@@ -59,7 +60,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="signupEmail">WORK / PERSONAL EMAIL</label>
+            <label class="form-label" for="signupEmail">Work or personal email</label>
             <input
               type="email"
               id="signupEmail"
@@ -73,7 +74,7 @@
 
           <div class="signup-details">
             <div class="form-group">
-              <label class="form-label" for="jobRole">PRIMARY ROLE</label>
+              <label class="form-label" for="jobRole">Primary role</label>
               <select id="jobRole" name="jobRole" class="input-box select-custom">
                 <option value="Executive Leader">Executive Leader</option>
                 <option value="Entrepreneur / Founder">Entrepreneur</option>
@@ -83,7 +84,7 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="organization">ORGANIZATION</label>
+              <label class="form-label" for="organization">Organization</label>
               <input
                 type="text"
                 id="organization"
@@ -97,7 +98,7 @@
 
           <div class="form-group">
             <div class="form-label-row">
-              <label class="form-label" for="signupPassword">PASSWORD</label>
+              <label class="form-label" for="signupPassword">Password</label>
               <span id="passStrengthLabel">Min. 8 characters</span>
             </div>
             <div class="pw-wrap">
@@ -119,7 +120,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="confirmPassword">CONFIRM PASSWORD</label>
+            <label class="form-label" for="confirmPassword">Confirm password</label>
             <div class="pw-wrap">
               <input
                 type="password"
@@ -145,8 +146,8 @@
           <p class="form-error" id="signupError" role="alert"></p>
 
           <button type="submit" class="btn-submit" id="signupSubmitBtn">
-            <span>Create Account</span>
-            <span class="arrow-icon">➔</span>
+            <span>Create account</span>
+            <span class="arrow-icon" aria-hidden="true">→</span>
           </button>
         </form>
 

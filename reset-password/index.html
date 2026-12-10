@@ -10,10 +10,10 @@
   <meta name="description" content="Choose a new password for your Continuum Academy account and continue your learning journey.">
   <title>Continuum Academy - Choose a New Password</title>
 
-  <!-- Google Font Sora for Crisp Modern UI -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap">
-  <!-- 2026 Unified Cinematic Dark Azure Auth Stylesheet -->
-  <link rel="stylesheet" href="../assets/css/auth.css?v=5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../assets/css/auth.css?v=6">
 
   <link rel="icon" type="image/x-icon" href="../assets/images/favicon.ico">
   <link rel="apple-touch-icon" href="../assets/images/icon-circle-512.png">
@@ -39,7 +39,7 @@
       <form class="login-form" id="resetForm" autocomplete="on">
 
         <div class="form-group">
-          <label class="form-label" for="password">NEW PASSWORD</label>
+          <label class="form-label" for="password">New password</label>
           <div class="pw-wrap">
             <input
               type="password"
@@ -56,7 +56,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="confirm">CONFIRM NEW PASSWORD</label>
+          <label class="form-label" for="confirm">Confirm new password</label>
           <div class="pw-wrap">
             <input
               type="password"
@@ -75,8 +75,8 @@
         <p class="form-error" id="resetError" role="alert"></p>
 
         <button type="submit" class="btn-submit" id="resetSubmit">
-          <span>Save Password</span>
-          <span class="arrow-icon">➔</span>
+          <span>Save password</span>
+          <span class="arrow-icon" aria-hidden="true">→</span>
         </button>
 
       </form>
