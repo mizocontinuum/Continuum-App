@@ -229,7 +229,7 @@
   // Mobile nav drawer
   var navToggle = document.getElementById('navToggle');
   var navPanel = document.getElementById('primaryNav');
-  var desktopNav = window.matchMedia('(min-width: 861px)');
+  var desktopNav = window.matchMedia('(min-width: 1061px)');
   if (navToggle && navPanel) {
     var setNav = function(open){
       navPanel.classList.toggle('open', open);
@@ -259,13 +259,89 @@
     else desktopNav.addListener(handleNavBreakpoint);
   }
 
+  // Header dropdown menus
+  var navDropdowns = Array.prototype.slice.call(document.querySelectorAll('.nav-dd'));
+  var hoverDevice = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  function closeAllDropdowns(exceptWrap){
+    navDropdowns.forEach(function(wrap){
+      if (exceptWrap && wrap === exceptWrap) return;
+      var btn = wrap.querySelector('.nav-dd-trigger');
+      var menu = wrap.querySelector('.nav-dd-menu');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (menu) menu.setAttribute('hidden', '');
+    });
+  }
+
+  navDropdowns.forEach(function(wrap){
+    var btn = wrap.querySelector('.nav-dd-trigger');
+    var menu = wrap.querySelector('.nav-dd-menu');
+    var closeTimer = null;
+    if (!btn || !menu) return;
+
+    function setOpen(open){
+      clearTimeout(closeTimer);
+      if (open) closeAllDropdowns(wrap);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) menu.removeAttribute('hidden');
+      else menu.setAttribute('hidden', '');
+    }
+
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var isOpen = btn.getAttribute('aria-expanded') === 'true';
+      setOpen(!isOpen);
+    });
+
+    wrap.addEventListener('mouseenter', function(){
+      if (!hoverDevice.matches || !desktopNav.matches) return;
+      clearTimeout(closeTimer);
+      setOpen(true);
+    });
+
+    wrap.addEventListener('mouseleave', function(){
+      if (!hoverDevice.matches || !desktopNav.matches) return;
+      closeTimer = setTimeout(function(){ setOpen(false); }, 140);
+    });
+
+    menu.querySelectorAll('a').forEach(function(item){
+      item.addEventListener('click', function(){
+        closeAllDropdowns();
+      });
+    });
+  });
+
+  document.addEventListener('click', function(event){
+    if (!event.target.closest('.nav-dd')) {
+      closeAllDropdowns();
+    }
+  });
+
+  document.addEventListener('keydown', function(event){
+    if (event.key === 'Escape') {
+      var openBtn = document.querySelector('.nav-dd-trigger[aria-expanded="true"]');
+      if (openBtn) {
+        closeAllDropdowns();
+        openBtn.focus();
+      }
+    }
+  });
+
   // Consistent section scroll positioning + active nav state
   var siteNav = document.querySelector('.site-nav');
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
-  var trackedSections = navLinks.map(function(link){
+  var trackedIds = [];
+  navLinks.forEach(function(link){
     var id = (link.getAttribute('href') || '').slice(1);
-    return { link: link, id: id, el: id ? document.getElementById(id) : null };
-  }).filter(function(item){ return !!item.el; });
+    if (id && trackedIds.indexOf(id) === -1 && document.getElementById(id)) {
+      trackedIds.push(id);
+    }
+  });
+  var trackedSections = trackedIds.map(function(id){
+    return { id: id, el: document.getElementById(id) };
+  }).sort(function(a, b){
+    return (a.el.offsetTop || 0) - (b.el.offsetTop || 0);
+  });
 
   function getNavOffset() {
     return siteNav ? Math.ceil(siteNav.getBoundingClientRect().height) : 64;
@@ -278,6 +354,13 @@
       if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
+    navDropdowns.forEach(function(wrap){
+      var trigger = wrap.querySelector('.nav-dd-trigger');
+      if (!trigger) return;
+      var list = (wrap.dataset.navSections || '').split(',').map(function(s){ return s.trim(); });
+      var active = !!targetId && list.indexOf(targetId) !== -1;
+      trigger.classList.toggle('active', active);
+    });
   }
 
   var lockSpyUntil = 0;
@@ -289,6 +372,7 @@
       var target = document.getElementById(id);
       if (!target) return;
       event.preventDefault();
+      closeAllDropdowns();
       var top = id === 'hero'
         ? 0
         : Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - getNavOffset()));
@@ -376,15 +460,19 @@
   var themeButton = document.getElementById('theme');
   var themeIcon = document.getElementById('themeIcon');
   var themeLabel = document.getElementById('themeLabel');
-  var sunIcon = '<circle cx="12" cy="12" r="4" fill="currentColor"></circle><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></g>';
-  var moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"></path>';
+  var sunIcon = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+  var moonIcon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
   function syncThemeButton(){
     if (!themeButton) return;
     var dark = root.dataset.theme ? root.dataset.theme === 'dark' : !matchMedia('(prefers-color-scheme: light)').matches;
     themeButton.setAttribute('aria-pressed', String(dark));
     themeButton.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    themeButton.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
     if (themeIcon) themeIcon.innerHTML = dark ? sunIcon : moonIcon;
-    if (themeLabel) themeLabel.textContent = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    if (themeLabel) themeLabel.textContent = dark ? 'Light mode' : 'Dark mode';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
+      m.setAttribute('content', dark ? '#070B12' : '#F8FAFC');
+    });
   }
   syncThemeButton();
   if (themeButton) {
@@ -428,7 +516,7 @@
     {
       tag: 'Brand Film · 0:45',
       dur: 45,
-      img: 'src/assets/images/academy_masterclass_stage_1796872784815.jpg',
+      img: 'assets/images/reels/masterclass-stage.jpg',
       headline: 'Philippine Business Education, Reimagined.',
       beats: [
         '320+ studio-produced masterclasses in strategy, marketing, and leadership.',
@@ -439,7 +527,7 @@
     {
       tag: 'Mansmith Series · 1:00',
       dur: 60,
-      img: 'src/assets/images/executive_strategy_session_1796872785322.jpg',
+      img: 'assets/images/reels/strategy-session.jpg',
       headline: 'Where Studio Craft Meets Boardroom Rigor.',
       beats: [
         'Created in partnership with Mansmith and Fielders, Inc.',
@@ -450,7 +538,7 @@
     {
       tag: 'Commercial Growth · 0:38',
       dur: 38,
-      img: 'src/assets/images/mentor_studio_keynote_1796872787927.jpg',
+      img: 'assets/images/reels/mentor-keynote.jpg',
       headline: 'Playbooks Built for Immediate Execution.',
       beats: [
         'Learn marketing positioning, pricing discipline, and consultative sales.',
@@ -624,3 +712,142 @@
   });
   act(document.querySelector('.pn.active') || ps[0]);
 })();
+
+// ---- Footer Newsletter, Locale Picker & Social Feedback ----
+(function(){
+  // 1. Newsletter subscribe state machine
+  var nlForm = document.getElementById('footNewsletterForm');
+  var nlInput = document.getElementById('footNewsletterEmail');
+  var nlBtn = document.getElementById('footNewsletterBtn');
+  var nlMsg = document.getElementById('footNewsletterMsg');
+  var nlTimer = null;
+  var nlErrTimer = null;
+
+  if (nlForm && nlInput && nlBtn && nlMsg) {
+    nlInput.addEventListener('input', function(){
+      nlInput.classList.remove('is-error');
+      nlInput.removeAttribute('aria-invalid');
+      if (nlMsg.classList.contains('is-error')) {
+        nlMsg.textContent = '';
+        nlMsg.classList.remove('is-error');
+      }
+    });
+
+    nlForm.addEventListener('submit', function(event){
+      event.preventDefault();
+      var value = nlInput.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+      if (!valid) {
+        clearTimeout(nlErrTimer);
+        nlInput.classList.add('is-error');
+        nlInput.setAttribute('aria-invalid', 'true');
+        nlMsg.textContent = 'Enter a valid email address to subscribe.';
+        nlMsg.className = 'foot-newsletter-msg is-error';
+        nlInput.focus();
+        nlErrTimer = setTimeout(function(){
+          nlInput.classList.remove('is-error');
+        }, 1500);
+        return;
+      }
+
+      clearTimeout(nlTimer);
+      clearTimeout(nlErrTimer);
+      nlInput.classList.remove('is-error');
+      nlInput.removeAttribute('aria-invalid');
+      nlBtn.textContent = '✓ Subscribed!';
+      nlBtn.classList.add('is-subscribed');
+      nlMsg.textContent = 'Confirmed for ' + value + '. Check your inbox for new playbooks.';
+      nlMsg.className = 'foot-newsletter-msg is-success';
+      nlInput.value = '';
+      try { localStorage.setItem('continuum.newsletterEmail', value); } catch (e) {}
+
+      nlTimer = setTimeout(function(){
+        nlBtn.textContent = 'Subscribe';
+        nlBtn.classList.remove('is-subscribed');
+      }, 2000);
+    });
+  }
+
+  // 2. Interactive language picker
+  var localeWrap = document.getElementById('footLocaleWrap');
+  var localeBtn = document.getElementById('footLocaleBtn');
+  var localeLabel = document.getElementById('footLocaleLabel');
+  var localeMenu = document.getElementById('footLocaleMenu');
+
+  if (localeWrap && localeBtn && localeLabel && localeMenu) {
+    var localeOptions = Array.prototype.slice.call(localeMenu.querySelectorAll('[role="option"]'));
+
+    function applyLocale(nextLocale){
+      localeLabel.textContent = nextLocale;
+      localeOptions.forEach(function(opt){
+        opt.setAttribute('aria-selected', String(opt.dataset.locale === nextLocale));
+      });
+      try { localStorage.setItem('continuum.locale', nextLocale); } catch (e) {}
+    }
+
+    function setMenuOpen(open){
+      localeBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        localeMenu.removeAttribute('hidden');
+      } else {
+        localeMenu.setAttribute('hidden', '');
+      }
+    }
+
+    try {
+      var savedLocale = localStorage.getItem('continuum.locale');
+      if (savedLocale && localeOptions.some(function(o){ return o.dataset.locale === savedLocale; })) {
+        applyLocale(savedLocale);
+      }
+    } catch (e) {}
+
+    localeBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var isOpen = localeBtn.getAttribute('aria-expanded') === 'true';
+      setMenuOpen(!isOpen);
+    });
+
+    localeOptions.forEach(function(opt){
+      opt.addEventListener('click', function(){
+        applyLocale(opt.dataset.locale || 'English (PH)');
+        setMenuOpen(false);
+        localeBtn.focus();
+      });
+    });
+
+    document.addEventListener('click', function(e){
+      if (!localeWrap.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && localeBtn.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        localeBtn.focus();
+      }
+    });
+  }
+
+  // 3. Social buttons inline feedback
+  var socialBtns = Array.prototype.slice.call(document.querySelectorAll('.foot-social-btn'));
+  var socialToast = document.getElementById('footSocialToast');
+  var socialTimer = null;
+
+  if (socialBtns.length && socialToast) {
+    socialBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var name = btn.dataset.social || 'Social';
+        clearTimeout(socialTimer);
+        socialToast.textContent = 'Continuum Academy · ' + name + ' (@continuumacademy)';
+        socialToast.classList.add('is-visible');
+        socialTimer = setTimeout(function(){
+          socialToast.classList.remove('is-visible');
+        }, 2200);
+      });
+    });
+  }
+})();
+
+

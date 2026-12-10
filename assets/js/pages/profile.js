@@ -1,6 +1,6 @@
-import { initPageChrome } from '../user-menu.js?v=7';
+import { initPageChrome } from '../app-chrome.js';
 import { getProfile, saveProfile, showToast } from '../store.js?v=4';
-import { esc } from './member-ui.js';
+import { esc } from './member-cards.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const session = await initPageChrome();

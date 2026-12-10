@@ -15,7 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/pages/landing.css?v=38">
+  <script>try{var t=localStorage.getItem('continuum.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="assets/css/pages/landing.css?v=50">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -24,8 +25,13 @@
   <!-- Strict 3-Zone Top Navigation -->
   <nav class="site-nav" aria-label="Primary navigation">
     <div class="nav-inner">
-      <a class="logo" href="#hero" aria-label="Continuum Academy home">
-        <img src="assets/images/logo.png" alt="Continuum Academy" referrerpolicy="no-referrer">
+      <a class="logo" href="#hero" aria-label="Continuum Academy, powered by Mansmith and Fielders, Inc.">
+        <img class="logo-primary" src="assets/images/logo.png" alt="Continuum Academy Inc." referrerpolicy="no-referrer">
+        <span class="logo-divider" aria-hidden="true"></span>
+        <span class="logo-powered">
+          <span class="logo-powered-text">POWERED BY</span>
+          <img class="logo-powered-img" src="public/assets/aistudio/image_869940db.png" alt="Mansmith and Fielders, Inc." referrerpolicy="no-referrer">
+        </span>
       </a>
 
       <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation" aria-controls="primaryNav" aria-expanded="false">
@@ -34,13 +40,43 @@
 
       <div class="nav-panel" id="primaryNav">
         <div class="nav-links">
-          <a href="#sponsor">Sponsor</a>
-          <a href="#pricing">Membership</a>
+          <div class="nav-dd" data-nav-sections="sponsor,courses">
+            <button type="button" class="nav-dd-trigger" aria-expanded="false" aria-haspopup="true" aria-controls="navDdFoundation">
+              <span>Foundation</span>
+              <svg class="nav-dd-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="nav-dd-menu" id="navDdFoundation" hidden>
+              <a href="#sponsor" class="nav-dd-item">
+                <strong>Sponsor an Educator</strong>
+                <span>Fund 6 months of faculty academy access</span>
+              </a>
+              <a href="#courses" class="nav-dd-item">
+                <strong>Teacher Training Grant</strong>
+                <span>Josiah &amp; Carolina Go Foundation recognition</span>
+              </a>
+            </div>
+          </div>
+
+          <a href="#pricing">Pricing</a>
           <a href="#demo">Teasers</a>
-          <a href="#courses">Foundation</a>
           <a href="#brands">Partners</a>
+          <span class="nav-links-sep" aria-hidden="true"></span>
+          <a class="nav-faq-chip" href="faq/index.html" id="navFaqLink" aria-label="Frequently Asked Questions">
+            <svg class="nav-faq-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+            <span>FAQ</span>
+          </a>
         </div>
         <div class="nav-actions">
+          <button id="theme" class="nav-theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
+            <svg id="themeIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <span id="themeLabel" class="nav-theme-label">Light mode</span>
+          </button>
           <a class="nav-signin" href="login/index.html">Sign in</a>
           <a class="btn nav-cta" href="signup/index.html">
             <span>Start free</span>
@@ -71,10 +107,6 @@
             <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
             <span>Watch teasers</span>
           </a>
-        </div>
-        <div class="hero-partner-bar">
-          <span class="hero-partner-label">In partnership with</span>
-          <img class="hero-partner-logo" src="assets/images/mansmith.png" alt="Mansmith and Fielders, Inc." referrerpolicy="no-referrer">
         </div>
       </div>
 
@@ -347,7 +379,7 @@
             <img
               id="teaserBg"
               class="teaser-screen-bg"
-              src="src/assets/images/academy_masterclass_stage_1796872784815.jpg"
+              src="assets/images/reels/masterclass-stage.jpg"
               alt="Continuum Academy teaser preview"
               referrerpolicy="no-referrer"
               onerror="this.style.display='none'"
@@ -397,7 +429,7 @@
           <div class="teaser-list" id="teaserList">
             <button type="button" class="teaser-item on" data-reel="0" aria-current="true">
               <div class="teaser-thumb">
-                <img src="src/assets/images/academy_masterclass_stage_1796872784815.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+                <img src="assets/images/reels/masterclass-stage.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
                 <span class="teaser-len">0:45</span>
               </div>
               <div class="teaser-info">
@@ -409,7 +441,7 @@
 
             <button type="button" class="teaser-item" data-reel="1" aria-current="false">
               <div class="teaser-thumb">
-                <img src="src/assets/images/executive_strategy_session_1796872785322.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+                <img src="assets/images/reels/strategy-session.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
                 <span class="teaser-len">1:00</span>
               </div>
               <div class="teaser-info">
@@ -421,7 +453,7 @@
 
             <button type="button" class="teaser-item" data-reel="2" aria-current="false">
               <div class="teaser-thumb">
-                <img src="src/assets/images/mentor_studio_keynote_1796872787927.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+                <img src="assets/images/reels/mentor-keynote.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
                 <span class="teaser-len">0:38</span>
               </div>
               <div class="teaser-info">
@@ -602,63 +634,165 @@
         </footer>
       </div>
     </section>
-
-    <!-- Section 6: Conversion Banner -->
-    <section id="join" class="join-band">
-      <div class="final reveal">
-        <p class="final-kicker">Start today</p>
-        <h2>Your next discipline starts now</h2>
-        <p>Create your Continuum Academy account and start watching your first executive chapter in minutes.</p>
-        <form class="mail" id="joinForm" novalidate>
-          <input type="email" id="joinEmail" name="email" autocomplete="email" placeholder="name@company.com" aria-label="Email address" required>
-          <button class="btn" id="go" type="submit">Create free account</button>
-        </form>
-        <p class="join-error" id="joinError" role="alert"></p>
-      </div>
-    </section>
   </main>
 
-  <footer class="foot">
-    <div class="fgrid">
-      <div>
-        <div class="lg"><img src="assets/images/logo.png" alt="Continuum Academy Inc." referrerpolicy="no-referrer"></div>
-        <p class="foot-about">Executive masterclasses in strategy, marketing, leadership, and modern craft—built for continuous learners.</p>
+  <footer class="foot" aria-label="Site footer">
+    <div class="foot-panel">
+      <div class="foot-newsletter">
+        <div class="foot-newsletter-inner">
+          <div class="foot-newsletter-copy">
+            <h2>Subscribe to our newsletter</h2>
+            <p class="foot-newsletter-sub">Weekly executive playbooks, new masterclasses, and faculty briefings.</p>
+          </div>
+          <form class="foot-newsletter-form" id="footNewsletterForm" novalidate>
+            <div class="foot-newsletter-row">
+              <label class="sr-only" for="footNewsletterEmail">Email address</label>
+              <input
+                id="footNewsletterEmail"
+                class="foot-newsletter-input"
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                inputmode="email"
+                required
+              >
+              <button class="foot-newsletter-btn" id="footNewsletterBtn" type="submit">Subscribe</button>
+            </div>
+            <p class="foot-newsletter-msg" id="footNewsletterMsg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
       </div>
-      <div>
-        <h4>Learn</h4>
-        <a href="#demo">Lesson preview</a>
-        <a href="#courses">Foundation recognition</a>
-        <a href="#pricing">Membership plans</a>
+
+      <div class="foot-directory">
+        <div class="foot-directory-grid">
+          <div class="foot-col">
+            <h3>Academy</h3>
+            <ul>
+              <li><a href="#hero">About Continuum</a></li>
+              <li><a href="#demo">Masterclass Teasers</a></li>
+              <li><a href="#courses">Foundation Recognition</a></li>
+              <li><a href="#brands">Strategic Partners</a></li>
+              <li><a href="#sponsor">Educator Sponsorship</a></li>
+              <li><a href="#pricing">Membership Tiers</a></li>
+              <li><a href="signup/index.html">Corporate Inquiries</a></li>
+            </ul>
+          </div>
+
+          <div class="foot-col">
+            <h3>Support</h3>
+            <ul>
+              <li><a href="login/index.html">Learner Support</a></li>
+              <li><a href="forgot-password/index.html">Account Recovery</a></li>
+              <li><a href="#pricing">Billing &amp; BIR 2307</a></li>
+              <li><a href="#sponsor">Sponsor a Professor</a></li>
+              <li><a href="#brands">Partner Ecosystem</a></li>
+              <li><a href="#demo">Featured Events</a></li>
+            </ul>
+          </div>
+
+          <div class="foot-col">
+            <h3>Curriculum</h3>
+            <ul>
+              <li><a href="library/index.html">All Masterclasses</a></li>
+              <li><a href="clips/index.html">Short-Form Clips</a></li>
+              <li><a href="watch/index.html">Episode Player</a></li>
+            </ul>
+          </div>
+
+          <div class="foot-col">
+            <h3>Platform</h3>
+            <ul>
+              <li><a href="home/index.html">Member Cockpit</a></li>
+              <li><a href="signup/index.html">Continuum Plus</a></li>
+              <li><a href="#pricing">Enterprise Teams</a></li>
+              <li><a href="profile/index.html">Learner Profile</a></li>
+            </ul>
+          </div>
+
+          <div class="foot-col">
+            <h3>Solutions</h3>
+            <ul>
+              <li><a href="#pricing">Executive Learning Hub</a></li>
+              <li><a href="#sponsor">Campus Enablement</a></li>
+              <li><a href="#demo">On-Demand Briefings</a></li>
+            </ul>
+          </div>
+        </div>
       </div>
-      <div>
-        <h4>Academy</h4>
-        <a href="#sponsor">Educator sponsorship</a>
-        <a href="#brands">Strategic partners</a>
-      </div>
-      <div>
-        <h4>Account</h4>
-        <a href="login/index.html">Member sign in</a>
-        <a href="signup/index.html">Create free account</a>
-        <button id="theme" class="theme-switch" type="button" aria-label="Switch color theme" aria-pressed="false">
-          <svg id="themeIcon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
-          </svg>
-          <span id="themeLabel">Light theme</span>
-        </button>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <p class="copy">© 2026 Continuum Academy Inc. All rights reserved.</p>
-      <div class="foot-links">
-        <a href="#hero">Back to top</a>
+
+      <div class="foot-bottom-wrap">
+        <div class="foot-bottom">
+          <div class="foot-bottom-left">
+            <a class="lg" href="#hero" aria-label="Continuum Academy home">
+              <img src="assets/images/logo.png" alt="Continuum Academy" referrerpolicy="no-referrer">
+            </a>
+
+            <div class="foot-locale" id="footLocaleWrap">
+              <button
+                type="button"
+                class="foot-locale-btn"
+                id="footLocaleBtn"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="footLocaleMenu"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <ellipse cx="12" cy="12" rx="4.2" ry="10"></ellipse>
+                  <path d="M2.6 9h18.8M2.6 15h18.8"></path>
+                </svg>
+                <span id="footLocaleLabel">English (PH)</span>
+                <span class="foot-locale-caret" aria-hidden="true">&#9662;</span>
+              </button>
+              <ul class="foot-locale-menu" id="footLocaleMenu" role="listbox" aria-label="Select language" hidden>
+                <li><button type="button" role="option" data-locale="English (PH)" aria-selected="true">English (PH)</button></li>
+                <li><button type="button" role="option" data-locale="English (UK)" aria-selected="false">English (UK)</button></li>
+                <li><button type="button" role="option" data-locale="English (US)" aria-selected="false">English (US)</button></li>
+                <li><button type="button" role="option" data-locale="Filipino" aria-selected="false">Filipino</button></li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="copy">&copy; 2026 Continuum Academy Inc. All rights reserved.</p>
+
+          <div class="foot-socials-wrap">
+            <div class="foot-socials" aria-label="Social channels">
+              <button type="button" class="foot-social-btn" data-social="Facebook" aria-label="Continuum Academy on Facebook">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                </svg>
+              </button>
+              <button type="button" class="foot-social-btn" data-social="LinkedIn" aria-label="Continuum Academy on LinkedIn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                  <rect x="2" y="9" width="4" height="12"></rect>
+                  <circle cx="4" cy="4" r="2"></circle>
+                </svg>
+              </button>
+              <button type="button" class="foot-social-btn" data-social="X" aria-label="Continuum Academy on X">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.736-8.835L1.254 2.25H8.08l4.259 5.622L18.244 2.25z"></path>
+                </svg>
+              </button>
+              <button type="button" class="foot-social-btn" data-social="Instagram" aria-label="Continuum Academy on Instagram">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+                </svg>
+              </button>
+            </div>
+            <span class="foot-social-toast" id="footSocialToast" role="status" aria-live="polite"></span>
+          </div>
+        </div>
       </div>
     </div>
   </footer>
 
   <button id="top" type="button" aria-label="Back to top">↑</button>
 
-  <script src="assets/js/auth-3d-logo.js?v=5"></script>
-  <script src="assets/js/pages/landing.js?v=18"></script>
+  <script src="assets/js/hologram-logo.js"></script>
+  <script src="assets/js/pages/landing.js?v=23"></script>
 </body>
 </html>

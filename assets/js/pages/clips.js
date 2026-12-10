@@ -1,6 +1,6 @@
-import { initPageChrome } from '../user-menu.js?v=7';
+import { initPageChrome } from '../app-chrome.js';
 import { clipVideos, listDisciplines } from '../store.js?v=4';
-import { videoCard, bindFavButtons, emptyState } from './member-ui.js';
+import { videoCard, bindFavButtons, emptyState } from './member-cards.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const session = await initPageChrome();

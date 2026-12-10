@@ -4,12 +4,12 @@
  * The catalogue, favourites, progress and the session all render
  * from the shipped mock data and localStorage - there is no backend. The session
  * is cached here so the chrome can paint synchronously, and access control is
- * enforced client-side by initPageChrome() in user-menu.js.
+ * enforced client-side by initPageChrome() in app-chrome.js.
  *
  * It exposes:
  *
  *   session       - the local frontend demo session (name/email/role)
- *   catalogue     - disciplines + videos (mock-data.js, overlaid with admin edits)
+ *   catalogue     - disciplines + videos (catalogue-data.js, overlaid with admin edits)
  *   favorites     - My List
  *   progress      - Continue Watching
  */
@@ -21,7 +21,7 @@ import {
   SEED_FAVORITES,
   SEED_PROGRESS,
   bySortOrder
-} from './mock-data.js';
+} from './catalogue-data.js';
 
 /* ------------------------------- storage -------------------------------- */
 

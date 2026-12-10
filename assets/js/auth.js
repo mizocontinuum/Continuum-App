@@ -585,6 +585,34 @@
     });
   }
 
+  function initAuthThemeToggle(btn) {
+    if (!btn) return;
+    const getEffectiveTheme = () => {
+      const explicit = document.documentElement.dataset.theme;
+      if (explicit === 'light' || explicit === 'dark') return explicit;
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    };
+    const syncIcon = () => {
+      const isLight = getEffectiveTheme() === 'light';
+      btn.setAttribute('aria-pressed', String(!isLight));
+      btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+      btn.setAttribute('title', isLight ? 'Dark mode' : 'Light mode');
+      btn.innerHTML = isLight
+        ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        m.setAttribute('content', isLight ? '#F8FAFC' : '#070B12');
+      });
+    };
+    syncIcon();
+    btn.addEventListener('click', () => {
+      const next = getEffectiveTheme() === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('continuum.theme', next); } catch (_) {}
+      syncIcon();
+    });
+  }
+
   function renderSharedAuthChrome() {
     try {
       const savedTheme = localStorage.getItem('continuum.theme');
@@ -594,34 +622,180 @@
     } catch (_) {}
 
     const container = document.querySelector('.login-container');
+    const portalGrid = document.querySelector('.auth-portal-grid');
     const card = document.querySelector('.login-card');
     if (!container || !card) return;
+
+    const isLogin = Boolean(document.getElementById('loginForm'));
+    const isSignup = Boolean(document.getElementById('signupForm'));
+
+    if (!document.querySelector('.auth-backdrop')) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'auth-backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+      document.body.insertBefore(backdrop, document.body.firstChild);
+    }
 
     if (!container.querySelector('.brand-header')) {
       const header = document.createElement('header');
       header.className = 'brand-header';
       header.innerHTML = `
-        <a href="../index.html" class="brand-link" aria-label="Continuum Academy Home">
-          <img src="../assets/images/logo.png" alt="Continuum Academy Inc." class="brand-logo-full">
+        <a href="../index.html" class="brand-link" aria-label="Continuum Academy, powered by Mansmith and Fielders, Inc.">
+          <img src="../assets/images/logo.png" alt="Continuum Academy Inc." class="brand-logo-full" referrerpolicy="no-referrer">
+          <span class="brand-logo-divider" aria-hidden="true"></span>
+          <span class="powered-badge">
+            <span class="powered-text">POWERED BY</span>
+            <img src="../public/assets/aistudio/image_869940db.png" alt="Mansmith and Fielders, Inc." class="ms-logo" referrerpolicy="no-referrer">
+          </span>
         </a>
-        <div class="powered-badge">
-          <span class="powered-text">Partnered with</span>
-          <img src="../assets/images/mansmith.png" alt="Mansmith and Fielders, Inc." class="ms-logo">
+        <div class="brand-header-actions">
+          <a href="../index.html" class="brand-nav-link brand-nav-home">Home</a>
+          <a href="../faq/index.html" class="brand-nav-link">FAQ</a>
+          <button type="button" class="auth-theme-toggle" aria-label="Switch theme"></button>
         </div>`;
       container.insertBefore(header, container.firstChild);
+      initAuthThemeToggle(header.querySelector('.auth-theme-toggle'));
+    }
+
+    // Wrap hero header vs form panel cleanly inside .login-card so mobile mirrors .hero-inner grid
+    if (!card.querySelector('.auth-card-hero')) {
+      const backLink = card.querySelector('.back-link');
+      const headline = card.querySelector('.headline');
+      const subheadline = card.querySelector('.subheadline');
+
+      let eyebrowText = 'Continuum Academy · Portal';
+      if (isLogin) {
+        eyebrowText = 'Continuum Academy · Sign In';
+      } else if (isSignup) {
+        eyebrowText = 'Continuum Academy · Sign Up';
+      } else if (document.getElementById('forgotForm')) {
+        eyebrowText = 'Continuum Academy · Recovery';
+      } else if (document.getElementById('resetForm')) {
+        eyebrowText = 'Continuum Academy · Security';
+      }
+
+      if (headline && !headline.querySelector('span')) {
+        const text = headline.textContent.trim();
+        const words = text.split(/\s+/);
+        if (words.length > 1) {
+          const lastWord = words.pop();
+          headline.innerHTML = `${words.join(' ')} <span>${lastWord}</span>`;
+        }
+      }
+
+      const heroBox = document.createElement('div');
+      heroBox.className = 'auth-card-hero';
+
+      const eyebrow = document.createElement('div');
+      eyebrow.className = 'hero-eyebrow';
+      eyebrow.innerHTML = `
+        <span class="hero-dot" aria-hidden="true"></span>
+        <span class="pill">${eyebrowText}</span>`;
+
+      if (backLink) heroBox.appendChild(backLink);
+      heroBox.appendChild(eyebrow);
+      if (headline) heroBox.appendChild(headline);
+
+      const formPanel = document.createElement('div');
+      formPanel.className = 'auth-form-panel';
+
+      if (isLogin || isSignup) {
+        const searchParams = new URLSearchParams(window.location.search);
+        const loginUrl = new URL('../login/index.html', window.location.href);
+        const signupUrl = new URL('../signup/index.html', window.location.href);
+        const redirectParam = searchParams.get('redirect');
+        const planParam = searchParams.get('plan');
+        if (redirectParam) {
+          loginUrl.searchParams.set('redirect', redirectParam);
+          signupUrl.searchParams.set('redirect', redirectParam);
+        }
+        if (planParam) {
+          signupUrl.searchParams.set('plan', planParam);
+        }
+
+        const tabs = document.createElement('nav');
+        tabs.className = 'auth-mode-tabs';
+        tabs.setAttribute('aria-label', 'Switch between Sign In and Create Account');
+        tabs.innerHTML = `
+          <a href="${loginUrl.pathname + loginUrl.search}" class="auth-mode-tab${isLogin ? ' is-active' : ''}"${isLogin ? ' aria-current="page"' : ''}>Sign in</a>
+          <a href="${signupUrl.pathname + signupUrl.search}" class="auth-mode-tab${isSignup ? ' is-active' : ''}"${isSignup ? ' aria-current="page"' : ''}>Create account</a>`;
+        formPanel.appendChild(tabs);
+
+        if (isSignup && planParam) {
+          const planMap = {
+            '6-months': { name: '6-Month Executive Access', meta: '₱3,888 · 60% introductory offer' },
+            '12-months': { name: '12-Month Executive Access', meta: '₱5,888 · Best value' },
+            'corporate': { name: 'Corporate Yearly', meta: '₱3,588 / seat / year' },
+            'educator-sponsor': { name: 'Educator Sponsorship', meta: '₱3,888 · 6 months faculty access' }
+          };
+          const selected = planMap[planParam];
+          if (selected) {
+            const planNotice = document.createElement('p');
+            planNotice.className = 'auth-plan-notice';
+            planNotice.innerHTML = `<span class="auth-plan-kicker">Selected plan</span> <span aria-hidden="true">·</span> <strong>${selected.name}</strong> <span aria-hidden="true">·</span> <span class="auth-plan-meta">${selected.meta}</span>`;
+            formPanel.appendChild(planNotice);
+          }
+        }
+      }
+
+      const remaining = Array.from(card.children).filter(
+        (el) => el !== heroBox && el !== subheadline
+      );
+      remaining.forEach((el) => formPanel.appendChild(el));
+
+      card.appendChild(heroBox);
+      if (subheadline) card.appendChild(subheadline);
+      card.appendChild(formPanel);
     }
 
     if (!container.querySelector('.auth-showcase-panel')) {
       const showcase = document.createElement('div');
       showcase.className = 'auth-showcase-panel';
+      const proofTitle = isSignup
+        ? 'Unlock executive learning built for teams on the move.'
+        : 'Resume your leadership and strategy tracks.';
       showcase.innerHTML = `
-        <div class="auth-spline-stage">
-          <canvas id="authSplineCanvas" class="auth-spline-canvas"></canvas>
-        </div>`;
-      if (card.parentNode === container) {
-        container.insertBefore(showcase, card);
+        <div class="auth-holo-shell">
+          <div class="auth-holo-ring" aria-hidden="true"></div>
+          <div class="auth-holo">
+            <canvas id="authSplineCanvas" class="auth-spline-canvas" width="600" height="600" aria-label="Interactive 3D Continuum Academy holographic emblem"></canvas>
+          </div>
+        </div>
+        <aside class="auth-editorial-proof" aria-label="Continuum Academy highlights">
+          <p class="auth-editorial-lead">${proofTitle}</p>
+          <dl class="auth-proof-metrics">
+            <div>
+              <dd>320+</dd>
+              <dt>Masterclasses</dt>
+            </div>
+            <div>
+              <dd>120+</dd>
+              <dt>Practitioner mentors</dt>
+            </div>
+            <div>
+              <dd>18</dd>
+              <dt>Business tracks</dt>
+            </div>
+          </dl>
+          <ul class="auth-proof-list">
+            <li>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>15-minute studio chapters built for immediate application</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Mansmith &amp; Fielders certified digital credentials</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Continuous desktop, tablet &amp; mobile playback</span>
+            </li>
+          </ul>
+        </aside>`;
+      if (portalGrid) {
+        portalGrid.appendChild(showcase);
       } else {
-        card.parentNode.insertBefore(showcase, card);
+        card.parentNode.appendChild(showcase);
       }
     }
 

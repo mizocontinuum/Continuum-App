@@ -22,7 +22,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../assets/css/auth.css?v=6">
+  <script>try{var t=localStorage.getItem('continuum.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/css/pages/auth.css?v=5">
 </head>
 
 <body>
@@ -36,7 +37,7 @@
     <!-- Side-by-Side Executive Portal Body -->
     <div class="auth-portal-grid">
 
-      <!-- Right Column: Main Login Card -->
+      <!-- Left Column: Main Signup Card -->
       <main class="login-card">
 
 
@@ -96,43 +97,46 @@
             </div>
           </div>
 
-          <div class="form-group">
-            <div class="form-label-row">
-              <label class="form-label" for="signupPassword">Password</label>
-              <span id="passStrengthLabel">Min. 8 characters</span>
+          <div class="signup-details signup-passwords">
+            <div class="form-group">
+              <div class="form-label-row">
+                <label class="form-label" for="signupPassword">Password</label>
+                <span id="passStrengthLabel">Min. 8 chars</span>
+              </div>
+              <div class="pw-wrap">
+                <input
+                  type="password"
+                  id="signupPassword"
+                  name="signupPassword"
+                  class="input-box"
+                  placeholder="Min. 8 characters"
+                  required
+                  minlength="8"
+                  autocomplete="new-password"
+                >
+                <button type="button" class="pw-toggle" id="toggleSignupPass" aria-label="Toggle password visibility">Show</button>
+              </div>
             </div>
-            <div class="pw-wrap">
-              <input
-                type="password"
-                id="signupPassword"
-                name="signupPassword"
-                class="input-box"
-                placeholder="At least 8 characters"
-                required
-                minlength="8"
-                autocomplete="new-password"
-              >
-              <button type="button" class="pw-toggle" id="toggleSignupPass" aria-label="Toggle password visibility">Show</button>
-            </div>
-            <div class="strength-track">
-              <div id="strengthBar" class="strength-fill"></div>
-            </div>
-          </div>
 
-          <div class="form-group">
-            <label class="form-label" for="confirmPassword">Confirm password</label>
-            <div class="pw-wrap">
-              <input
-                type="password"
-                id="confirmPassword"
-                name="confirmPassword"
-                class="input-box"
-                placeholder="Repeat your password"
-                required
-                minlength="8"
-                autocomplete="new-password"
-              >
-              <button type="button" class="pw-toggle" id="toggleConfirmPass" aria-label="Toggle confirm password visibility">Show</button>
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Confirm password</label>
+              <div class="pw-wrap">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  class="input-box"
+                  placeholder="Repeat password"
+                  required
+                  minlength="8"
+                  autocomplete="new-password"
+                >
+                <button type="button" class="pw-toggle" id="toggleConfirmPass" aria-label="Toggle confirm password visibility">Show</button>
+              </div>
+            </div>
+
+            <div class="strength-track strength-track-span">
+              <div id="strengthBar" class="strength-fill"></div>
             </div>
           </div>
 
@@ -147,7 +151,7 @@
 
           <button type="submit" class="btn-submit" id="signupSubmitBtn">
             <span>Create account</span>
-            <span class="arrow-icon" aria-hidden="true">→</span>
+            <svg class="btn-arrow-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
         </form>
 
@@ -167,8 +171,8 @@
   </div>
 
   <!-- Auth Shared Animations (Consistent & Zero-lag) -->
-<script src="../assets/js/auth-pages.js?v=7"></script>
-  <script src="../assets/js/auth-3d-logo.js?v=5"></script>
+<script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/hologram-logo.js"></script>
 
 
   <!-- Signup Script -->

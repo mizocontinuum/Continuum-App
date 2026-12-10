@@ -10,7 +10,7 @@ import {
   saveVideo,
   showToast
 } from '../store.js?v=4';
-import { initPageChrome } from '../user-menu.js?v=7';
+import { initPageChrome } from '../app-chrome.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const session = await initPageChrome();
