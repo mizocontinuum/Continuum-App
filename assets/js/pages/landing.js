@@ -207,7 +207,7 @@
   };
 
   document.querySelectorAll('.reveal').forEach(function(el, i){
-    el.style.transitionDelay = (i % 4) * 50 + 'ms';
+    el.style.transitionDelay = el.dataset.delay ? el.dataset.delay : ((i % 4) * 50 + 'ms');
     io.observe(el);
   });
   checkVisible();
@@ -259,41 +259,65 @@
     else desktopNav.addListener(handleNavBreakpoint);
   }
 
-  // Curriculum track filtering
-  var courseCount = document.getElementById('courseCount');
-  var tabs = document.querySelectorAll('#courses .tabs button');
-  function applyFilter(filterKey) {
-    var visible = 0;
-    document.querySelectorAll('#courses .card').forEach(function(card){
-      var hide = filterKey !== 'all' && card.dataset.cat !== filterKey;
-      card.classList.toggle('hide', hide);
-      if (!hide) visible++;
-    });
-    if (courseCount) {
-      courseCount.textContent = visible + (visible === 1 ? ' track' : ' tracks');
-    }
+  // Consistent section scroll positioning + active nav state
+  var siteNav = document.querySelector('.site-nav');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+  var trackedSections = navLinks.map(function(link){
+    var id = (link.getAttribute('href') || '').slice(1);
+    return { link: link, id: id, el: id ? document.getElementById(id) : null };
+  }).filter(function(item){ return !!item.el; });
+
+  function getNavOffset() {
+    return siteNav ? Math.ceil(siteNav.getBoundingClientRect().height) : 64;
   }
-  tabs.forEach(function(button){
-    button.addEventListener('click', function(){
-      tabs.forEach(function(item){
-        item.classList.toggle('on', item === button);
-        item.setAttribute('aria-pressed', String(item === button));
-      });
-      applyFilter(button.dataset.f);
+
+  function setActiveNavLink(targetId) {
+    navLinks.forEach(function(link){
+      var active = link.getAttribute('href') === '#' + targetId;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  var lockSpyUntil = 0;
+  document.querySelectorAll('a[href^="#"]').forEach(function(anchor){
+    anchor.addEventListener('click', function(event){
+      var href = anchor.getAttribute('href');
+      if (!href || href === '#') return;
+      var id = href.slice(1);
+      var target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      var top = id === 'hero'
+        ? 0
+        : Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - getNavOffset()));
+      lockSpyUntil = Date.now() + 700;
+      if (id !== 'hero') setActiveNavLink(id);
+      else setActiveNavLink('');
+      target.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+      window.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+      try { history.replaceState(null, '', '#' + id); } catch (e) {}
     });
   });
 
-  // FAQ accordion
-  document.querySelectorAll('.q button').forEach(function(button){
-    button.addEventListener('click', function(){
-      var item = button.parentElement;
-      var open = !item.classList.contains('open');
-      item.classList.toggle('open', open);
-      button.setAttribute('aria-expanded', String(open));
-      var answer = document.getElementById(button.getAttribute('aria-controls'));
-      if (answer) answer.setAttribute('aria-hidden', String(!open));
-    });
-  });
+  if (trackedSections.length) {
+    var spyRaf = 0;
+    var updateNavSpy = function(){
+      spyRaf = 0;
+      if (Date.now() < lockSpyUntil) return;
+      var marker = getNavOffset() + 36;
+      var currentId = '';
+      trackedSections.forEach(function(item){
+        if (item.el.getBoundingClientRect().top <= marker) currentId = item.id;
+      });
+      setActiveNavLink(currentId);
+    };
+    window.addEventListener('scroll', function(){
+      if (!spyRaf) spyRaf = requestAnimationFrame(updateNavSpy);
+    }, { passive: true });
+    updateNavSpy();
+  }
 
   // Monthly / Yearly billing toggle
   var sw = document.getElementById('sw');
@@ -381,336 +405,193 @@
   }
 })();
 
-// ---- Interactive Masterclass Workbench (#demo) ----
+// ---- Continuum Video Teaser Reels (#demo) ----
 (function(){
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var IMAGES = [
-    'src/assets/images/academy_masterclass_stage_1796872784815.jpg',
-    'src/assets/images/executive_strategy_session_1796872785322.jpg',
-    'src/assets/images/mentor_studio_keynote_1796872787927.jpg'
+  var stage = document.querySelector('.teaser-stage');
+  var bg = document.getElementById('teaserBg');
+  var tag = document.getElementById('teaserTag');
+  var stateEl = document.getElementById('teaserState');
+  var headline = document.getElementById('teaserHeadline');
+  var beatEl = document.getElementById('teaserBeat');
+  var playBtn = document.getElementById('teaserPlayBtn');
+  var prevBtn = document.getElementById('teaserPrev');
+  var nextBtn = document.getElementById('teaserNext');
+  var track = document.getElementById('teaserTrack');
+  var prog = document.getElementById('teaserProg');
+  var timeEl = document.getElementById('teaserTime');
+  var durEl = document.getElementById('teaserDur');
+  var items = Array.prototype.slice.call(document.querySelectorAll('.teaser-item'));
+  if (!stage || !bg || !headline || !beatEl || !playBtn || !track || !items.length) return;
+
+  var REELS = [
+    {
+      tag: 'Brand Film · 0:45',
+      dur: 45,
+      img: 'src/assets/images/academy_masterclass_stage_1796872784815.jpg',
+      headline: 'Philippine Business Education, Reimagined.',
+      beats: [
+        '320+ studio-produced masterclasses in strategy, marketing, and leadership.',
+        'Focused 15-minute chapters built for leaders on the move.',
+        'Watch anywhere—desktop, tablet, or mobile.'
+      ]
+    },
+    {
+      tag: 'Mansmith Series · 1:00',
+      dur: 60,
+      img: 'src/assets/images/executive_strategy_session_1796872785322.jpg',
+      headline: 'Where Studio Craft Meets Boardroom Rigor.',
+      beats: [
+        'Created in partnership with Mansmith and Fielders, Inc.',
+        'Real Philippine industry cases—zero generic textbook filler.',
+        'Earn verified digital credentials as you complete tracks.'
+      ]
+    },
+    {
+      tag: 'Commercial Growth · 0:38',
+      dur: 38,
+      img: 'src/assets/images/mentor_studio_keynote_1796872787927.jpg',
+      headline: 'Playbooks Built for Immediate Execution.',
+      beats: [
+        'Learn marketing positioning, pricing discipline, and consultative sales.',
+        'Download field worksheets your team can apply the same afternoon.',
+        'Join 120+ practitioner mentors across 18 business tracks.'
+      ]
+    },
+    {
+      tag: 'Faculty Access · 0:30',
+      dur: 30,
+      img: 'assets/images/masterclass-banner.jpg',
+      headline: 'Empowering Campuses & Corporate Teams.',
+      beats: [
+        'Bridge classroom theory with real corporate decision-making.',
+        'Track team watch hours, onboarding cohorts, and progress dashboards.',
+        'Start learning or sponsor a local business educator today.'
+      ]
+    }
   ];
-  var FALLBACK = {
-    Marketing: {
-      h: 222,
-      img: IMAGES[0],
-      l: [
-        ['Know your audience', 500, ['Build a simple customer profile', 'Speak your audience’s exact language']],
-        ['Craft an offer people want', 665, ['Turn features into concrete outcomes', 'Write a clear, testable value promise']],
-        ['Content that earns attention', 580, ['Lead with customer problems first', 'Repurpose one strong framework across channels']],
-        ['Measure what matters', 435, ['Pick three commercial metrics to track', 'Refine messaging weekly using buyer feedback']]
-      ]
-    },
-    Mindset: {
-      h: 38,
-      img: IMAGES[2],
-      l: [
-        ['Build a steady growth mindset', 390, ['Treat high-stakes projects as deliberate practice', 'Convert setbacks into structured feedback']],
-        ['Design habits that hold', 550, ['Start with focused fifteen-minute blocks', 'Protect deep work before noon']],
-        ['Retain what you study', 620, ['Apply active recall after every chapter', 'Brief your team to reinforce key models']]
-      ]
-    },
-    Sales: {
-      h: 204,
-      img: IMAGES[1],
-      l: [
-        ['Lead stronger discovery calls', 470, ['Ask diagnostic questions that clarify urgency', 'Listen for budget and decision criteria first']],
-        ['Navigate objections calmly', 530, ['Separate pricing concern from value gaps', 'Anchor proposals to measurable ROI']],
-        ['Follow up with precision', 410, ['Share tailored next steps within two hours', 'Build multi-stakeholder trust over time']]
-      ]
-    },
-    Leadership: {
-      h: 245,
-      img: IMAGES[2],
-      l: [
-        ['Lead teams with clarity', 480, ['Set quarterly outcomes everyone understands', 'Communicate trade-offs transparently']],
-        ['Give direct, useful feedback', 520, ['Stay specific, timely, and constructive', 'Turn review meetings into clear commitments']],
-        ['Delegate without friction', 600, ['Define ownership boundaries upfront', 'Celebrate measurable execution milestones']]
-      ]
-    }
-  };
 
-  var cat = 'Marketing', idx = 0, pos = 0, rate = 1.25, playing = !reduced, SIM = 14000, done = {}, D = FALLBACK, iv = null;
-  var $ = function(id){ return document.getElementById(id); };
-  var demoWrap = document.querySelector('.demo'), vs = $('vs'), vbg = $('vbg'), vtitle = $('vtitle'), vcat = $('vcat'), vspeedLabel = $('vspeedLabel'), vdur = $('vdur'), vtime = $('vtime'), vprog = $('vprog'), vpts = $('vpoints'), lessons = $('lessons'), vplay = $('vplay'), vtrack = $('vtrack'), chips = $('chips'), speedCtrl = $('speedCtrl');
-  if (!vs || !vtitle || !lessons || !vplay || !vtrack || !chips) return;
-
-  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function fmt(s){ var m = Math.floor(s / 60), x = Math.floor(s % 60); return m + ':' + (x < 10 ? '0' : '') + x; }
-
-  function buildData(){
-    var c = window.__continuumCatalogue;
-    if (c && c.disciplines && c.disciplines.length) {
-      var out = {};
-      c.disciplines.slice(0, 6).forEach(function(d, i){
-        var items = (c.videos || []).filter(function(v){ return v.discipline_id === d.id; }).slice(0, 4);
-        if (!items.length) return;
-        out[d.title || d.name || d.id] = {
-          h: 210 + ((i * 35) % 80),
-          img: IMAGES[i % IMAGES.length],
-          l: items.map(function(v){
-            var pts = (Array.isArray(v.outcomes) && v.outcomes.length ? v.outcomes : [v.summary || 'Practical executive masterclass']).slice(0, 2);
-            return [v.title, Math.max(60, (Number(v.minutes) || 12) * 60), pts];
-          })
-        };
-      });
-      if (Object.keys(out).length) return out;
-    }
-    return FALLBACK;
-  }
-
-  function list(){
-    lessons.innerHTML = D[cat].l.map(function(l, i){
-      return '<button type="button" class="lsn' + (i === idx ? ' on' : '') + (done[cat + i] ? ' done' : '') + '" data-i="' + i + '" aria-current="' + (i === idx) + '"><div class="no">' + (done[cat + i] ? '✓' : '0' + (i + 1)) + '</div><div><b>' + esc(l[0]) + '</b><small>' + fmt(l[1]) + ' min</small></div><span class="lsn-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>';
-    }).join('');
-  }
+  var idx = 0;
+  var pos = 0;
+  var beatIdx = 0;
+  var playing = !reduced;
+  var SIM = 12000;
+  var iv = null;
 
   var playSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>';
   var pauseSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
 
+  function fmt(sec){
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
   function syncPlay(){
-    vplay.innerHTML = playing ? pauseSvg : playSvg;
-    vplay.setAttribute('aria-label', playing ? 'Pause preview' : 'Play preview');
-    vplay.setAttribute('aria-pressed', String(playing));
-    if (demoWrap) demoWrap.classList.toggle('is-paused', !playing);
+    playBtn.innerHTML = playing ? pauseSvg : playSvg;
+    playBtn.setAttribute('aria-label', playing ? 'Pause teaser' : 'Play teaser');
+    playBtn.setAttribute('aria-pressed', String(playing));
+    if (stateEl) stateEl.textContent = playing ? 'Playing reel' : 'Paused';
+    stage.classList.toggle('is-paused', !playing);
+  }
+
+  function renderBeat(nextBeatIdx){
+    if (nextBeatIdx === beatIdx) return;
+    beatIdx = nextBeatIdx;
+    beatEl.style.animation = 'none';
+    void beatEl.offsetWidth;
+    beatEl.style.animation = '';
+    beatEl.textContent = REELS[idx].beats[beatIdx] || REELS[idx].beats[0];
   }
 
   function updateProgress(){
-    var percent = Math.round(pos * 100);
-    vprog.style.width = (pos * 100) + '%';
-    vtime.textContent = fmt(pos * D[cat].l[idx][1]);
-    vtrack.setAttribute('aria-valuenow', String(percent));
-    vtrack.setAttribute('aria-valuetext', fmt(pos * D[cat].l[idx][1]) + ' of ' + fmt(D[cat].l[idx][1]));
+    var r = REELS[idx];
+    var pct = Math.round(pos * 100);
+    if (prog) prog.style.width = (pos * 100) + '%';
+    if (timeEl) timeEl.textContent = fmt(pos * r.dur);
+    track.setAttribute('aria-valuenow', String(pct));
+    track.setAttribute('aria-valuetext', fmt(pos * r.dur) + ' of ' + fmt(r.dur));
+    var b = Math.min(r.beats.length - 1, Math.floor(pos * r.beats.length));
+    renderBeat(b);
   }
 
-  function load(i){
-    idx = i;
+  function loadReel(nextIdx){
+    idx = (nextIdx + REELS.length) % REELS.length;
+    var r = REELS[idx];
     pos = 0;
-    var l = D[cat].l[i];
-    vtitle.style.animation = 'none';
-    void vtitle.offsetWidth;
-    vtitle.style.animation = '';
-    vtitle.textContent = l[0];
-    vcat.textContent = cat;
-    vs.style.setProperty('--vh', D[cat].h);
-    if (vbg && D[cat].img) {
-      vbg.style.display = '';
-      vbg.src = D[cat].img;
-    }
-    vdur.textContent = fmt(l[1]);
-    vpts.innerHTML = l[2].map(function(p, k){
-      return '<li style="animation-delay:' + (k * 0.15 + 0.1) + 's">' + esc(p) + '</li>';
-    }).join('');
-    list();
+    beatIdx = -1;
+
+    bg.style.display = '';
+    bg.src = r.img;
+    if (tag) tag.textContent = r.tag;
+    if (durEl) durEl.textContent = fmt(r.dur);
+
+    headline.style.animation = 'none';
+    void headline.offsetWidth;
+    headline.style.animation = '';
+    headline.textContent = r.headline;
+
+    items.forEach(function(item, i){
+      var active = i === idx;
+      item.classList.toggle('on', active);
+      item.setAttribute('aria-current', String(active));
+    });
+
+    renderBeat(0);
     updateProgress();
   }
 
-  lessons.addEventListener('click', function(e){
-    var b = e.target.closest('.lsn');
-    if (b) {
-      load(+b.dataset.i);
+  function seekTo(v){
+    pos = Math.min(1, Math.max(0, v));
+    updateProgress();
+  }
+
+  items.forEach(function(item){
+    item.addEventListener('click', function(){
+      loadReel(Number(item.dataset.reel) || 0);
       playing = true;
       syncPlay();
-    }
+    });
   });
-  vplay.addEventListener('click', function(){
+
+  playBtn.addEventListener('click', function(){
     playing = !playing;
     syncPlay();
   });
 
-  function seekTo(value){
-    pos = Math.min(1, Math.max(0, value));
-    updateProgress();
-  }
-  vtrack.addEventListener('click', function(e){
-    var r = vtrack.getBoundingClientRect();
-    seekTo((e.clientX - r.left) / r.width);
+  if (prevBtn) prevBtn.addEventListener('click', function(){ loadReel(idx - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function(){ loadReel(idx + 1); });
+
+  track.addEventListener('click', function(e){
+    var rect = track.getBoundingClientRect();
+    seekTo((e.clientX - rect.left) / rect.width);
   });
-  vtrack.addEventListener('keydown', function(e){
+
+  track.addEventListener('keydown', function(e){
     var step = e.shiftKey ? 0.1 : 0.05;
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') seekTo(pos + step);
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') seekTo(pos - step);
-    else if (e.key === 'PageUp') seekTo(pos + 0.2);
-    else if (e.key === 'PageDown') seekTo(pos - 0.2);
     else if (e.key === 'Home') seekTo(0);
     else if (e.key === 'End') seekTo(1);
     else return;
     e.preventDefault();
   });
 
-  if (speedCtrl) {
-    speedCtrl.querySelectorAll('button').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        rate = Number(btn.dataset.speed) || 1;
-        speedCtrl.querySelectorAll('button').forEach(function(x){
-          x.classList.toggle('on', x === btn);
-          x.setAttribute('aria-pressed', String(x === btn));
-        });
-        if (vspeedLabel) vspeedLabel.textContent = rate.toFixed(rate === 1 ? 1 : 2).replace(/\.00$/, '.0') + '× · Captions on';
-      });
-    });
-  }
-
-  function tick(){
-    clearInterval(iv);
-    iv = setInterval(function(){
-      if (!playing) return;
-      pos += (100 / SIM) * rate;
-      if (pos >= 1) {
-        done[cat + idx] = 1;
-        load((idx + 1) % D[cat].l.length);
-      }
+  clearInterval(iv);
+  iv = setInterval(function(){
+    if (!playing) return;
+    pos += 100 / SIM;
+    if (pos >= 1) {
+      loadReel(idx + 1);
+    } else {
       updateProgress();
-    }, 100);
-  }
+    }
+  }, 100);
 
-  function boot(){
-    D = buildData();
-    done = {};
-    idx = 0;
-    pos = 0;
-    var names = Object.keys(D);
-    cat = names[0];
-    chips.innerHTML = names.map(function(n, i){
-      return '<button type="button"' + (i === 0 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(n) + '</button>';
-    }).join('');
-    chips.querySelectorAll('button').forEach(function(b){
-      b.addEventListener('click', function(){
-        chips.querySelectorAll('button').forEach(function(x){
-          x.classList.toggle('on', x === b);
-          x.setAttribute('aria-pressed', String(x === b));
-        });
-        cat = b.textContent;
-        load(0);
-      });
-    });
-    load(0);
-    syncPlay();
-    tick();
-  }
-
-  window.__continuumDemoBoot = boot;
-  boot();
+  loadReel(0);
+  syncPlay();
 })();
 
-// ---- Hero Studio Product Mockup (#heroMockup) ----
-(function(){
-  var mockup = document.getElementById('heroMockup');
-  if (!mockup) return;
-
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var chapters = [
-    {
-      headerMeta: 'Strategy · Ch. 01 of 03',
-      track: 'Business & Strategy',
-      kicker: 'Executive Advisor · 15 min chapter',
-      title: 'Positioning Against Price Wars',
-      photo: 'src/assets/images/academy_masterclass_stage_1796872784815.jpg',
-      duration: 900,
-      startPos: 0.34
-    },
-    {
-      headerMeta: 'Commercial · Ch. 02 of 03',
-      track: 'Commercial Growth',
-      kicker: 'Advisory Faculty · 12.5 min chapter',
-      title: 'Designing Margin-First Offers',
-      photo: 'src/assets/images/executive_strategy_session_1796872785322.jpg',
-      duration: 750,
-      startPos: 0.22
-    },
-    {
-      headerMeta: 'Leadership · Ch. 03 of 03',
-      track: 'Executive Leadership',
-      kicker: 'Practitioner Mentor · 14.75 min chapter',
-      title: 'Executive Decision Cadence',
-      photo: 'src/assets/images/mentor_studio_keynote_1796872787927.jpg',
-      duration: 885,
-      startPos: 0.48
-    }
-  ];
-
-  var headerMeta = document.getElementById('hmHeaderMeta');
-  var trackTag = document.getElementById('hmTrackTag');
-  var mentor = document.getElementById('hmMentor');
-  var title = document.getElementById('hmTitle');
-  var photo = document.getElementById('hmPhoto');
-  var timeEl = document.getElementById('hmTime');
-  var fill = document.getElementById('hmProgressFill');
-  var playBtn = document.getElementById('hmPlayBtn');
-  var rows = Array.prototype.slice.call(mockup.querySelectorAll('.hm-row'));
-  if (!rows.length || !playBtn || !fill || !timeEl) return;
-
-  var playSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>';
-  var pauseSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
-
-  var activeIdx = 0;
-  var progress = chapters[0].startPos;
-  var isPlaying = !reduced;
-
-  function fmtTime(sec) {
-    var m = Math.floor(sec / 60);
-    var s = Math.floor(sec % 60);
-    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-  }
-
-  function renderProgress() {
-    var dur = chapters[activeIdx].duration;
-    fill.style.width = (progress * 100).toFixed(1) + '%';
-    timeEl.textContent = fmtTime(progress * dur) + ' / ' + fmtTime(dur);
-  }
-
-  function renderPlayState() {
-    playBtn.innerHTML = isPlaying ? pauseSvg : playSvg;
-    playBtn.setAttribute('aria-label', isPlaying ? 'Pause mockup preview' : 'Play mockup preview');
-    playBtn.setAttribute('aria-pressed', String(isPlaying));
-  }
-
-  function selectChapter(idx) {
-    activeIdx = idx;
-    var item = chapters[idx];
-    progress = item.startPos;
-    if (headerMeta) headerMeta.textContent = item.headerMeta;
-    if (trackTag) trackTag.textContent = item.track;
-    if (mentor) mentor.textContent = item.kicker;
-    if (title) title.textContent = item.title;
-    if (photo && item.photo) {
-      photo.style.display = '';
-      photo.src = item.photo;
-    }
-    rows.forEach(function(row, i){
-      var on = i === idx;
-      row.classList.toggle('is-active', on);
-      row.setAttribute('aria-selected', String(on));
-    });
-    renderProgress();
-  }
-
-  rows.forEach(function(row){
-    row.addEventListener('click', function(){
-      var idx = Number(row.dataset.hmIdx) || 0;
-      selectChapter(idx);
-      isPlaying = true;
-      renderPlayState();
-    });
-  });
-
-  playBtn.addEventListener('click', function(){
-    isPlaying = !isPlaying;
-    renderPlayState();
-  });
-
-  renderPlayState();
-  renderProgress();
-
-  setInterval(function(){
-    if (!isPlaying) return;
-    progress += 0.008;
-    if (progress >= 1) {
-      selectChapter((activeIdx + 1) % chapters.length);
-      return;
-    }
-    renderProgress();
-  }, 200);
-})();
 
 // ---- Partnership panels ----
 (function(){
@@ -742,64 +623,4 @@
     });
   });
   act(document.querySelector('.pn.active') || ps[0]);
-})();
-
-// ---- Catalogue-driven courses + demo player ----
-(function(){
-  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  try {
-    var discs = JSON.parse(localStorage.getItem('continuum.catalogue.disciplines') || '[]');
-    var vids = JSON.parse(localStorage.getItem('continuum.catalogue.videos') || '[]');
-    if (!discs.length) return;
-
-    var coursesGrid = document.querySelector('#courses .courses-grid');
-    var tabs = document.querySelector('#courses .tabs');
-    var courseCount = document.getElementById('courseCount');
-    if (coursesGrid && tabs) {
-      tabs.innerHTML = '<button type="button" class="on" data-f="all" aria-pressed="true">All tracks</button>' +
-        discs.map(function(d, i){ return '<button type="button" data-f="d' + i + '" aria-pressed="false">' + esc(d.name || d.title || d.id) + '</button>'; }).join('');
-
-      var TRACK_THUMBS = [
-        'src/assets/images/track_digital_marketing_1796874553673.jpg',
-        'src/assets/images/track_sales_leadership_1796874554780.jpg',
-        'src/assets/images/track_design_brand_1796874555663.jpg',
-        'src/assets/images/track_data_analytics_1796874556357.jpg'
-      ];
-      coursesGrid.innerHTML = discs.map(function(d, i){
-        var items = vids.filter(function(v){ return v.discipline_id === d.id; });
-        var avg = items.length ? (items.reduce(function(s, v){ return s + (Number(v.rating) || 0); }, 0) / items.length).toFixed(1) : '';
-        var mins = items.reduce(function(s, v){ return s + (Number(v.minutes) || 0); }, 0);
-        return '<article class="card course-card reveal in" data-cat="d' + i + '">'
-          + '<div class="course-media"><img src="' + TRACK_THUMBS[i % TRACK_THUMBS.length] + '" alt="' + esc(d.title || d.name || '') + '" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'"></div>'
-          + '<div class="course-content">'
-          + '<div class="meta"><span>' + esc(d.name || d.title || '') + '</span><span aria-hidden="true">·</span><span>' + items.length + ' masterclass' + (items.length === 1 ? '' : 'es') + '</span>' + (mins ? '<span aria-hidden="true">·</span><span>' + mins + ' min</span>' : '') + (avg && Number(avg) > 0 ? '<span aria-hidden="true">·</span><span>' + avg + ' rating</span>' : '') + '</div>'
-          + '<h3>' + esc(d.title || d.name || d.id) + '</h3>'
-          + '<p>' + esc(d.blurb || d.goal || 'Executive masterclasses designed for practical leadership.') + '</p>'
-          + '<a class="card-link" href="home/index.html">Explore track <span aria-hidden="true">→</span></a>'
-          + '</div>'
-          + '</article>';
-      }).join('');
-
-      if (courseCount) courseCount.textContent = discs.length + (discs.length === 1 ? ' track' : ' tracks');
-
-      tabs.querySelectorAll('button').forEach(function(button){
-        button.addEventListener('click', function(){
-          tabs.querySelectorAll('button').forEach(function(item){
-            item.classList.toggle('on', item === button);
-            item.setAttribute('aria-pressed', String(item === button));
-          });
-          var visible = 0;
-          document.querySelectorAll('#courses .card').forEach(function(card){
-            var hide = button.dataset.f !== 'all' && card.dataset.cat !== button.dataset.f;
-            card.classList.toggle('hide', hide);
-            if (!hide) visible++;
-          });
-          if (courseCount) courseCount.textContent = visible + (visible === 1 ? ' track' : ' tracks');
-        });
-      });
-    }
-
-    window.__continuumCatalogue = { disciplines: discs, videos: vids };
-    if (typeof window.__continuumDemoBoot === 'function') window.__continuumDemoBoot();
-  } catch (e) {}
 })();

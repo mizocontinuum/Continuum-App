@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/pages/landing.css?v=16">
+  <link rel="stylesheet" href="assets/css/pages/landing.css?v=38">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -34,14 +34,18 @@
 
       <div class="nav-panel" id="primaryNav">
         <div class="nav-links">
-          <a href="#demo">Preview</a>
-          <a href="#courses">Curriculum</a>
-          <a href="#brands">Partnership</a>
+          <a href="#sponsor">Sponsor</a>
           <a href="#pricing">Membership</a>
-          <a href="#faq">FAQ</a>
+          <a href="#demo">Teasers</a>
+          <a href="#courses">Foundation</a>
+          <a href="#brands">Partners</a>
         </div>
         <div class="nav-actions">
-          <a class="btn nav-cta" href="login/index.html">Get started</a>
+          <a class="nav-signin" href="login/index.html">Sign in</a>
+          <a class="btn nav-cta" href="signup/index.html">
+            <span>Start free</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
         </div>
       </div>
     </div>
@@ -52,93 +56,33 @@
     <div class="hero-backdrop" aria-hidden="true"></div>
     <div class="hero-inner">
       <div class="hero-text">
-        <p class="hero-eyebrow"><span class="pill">Continuum Academy · Executive Masterclasses</span></p>
+        <p class="hero-eyebrow">
+          <span class="hero-dot" aria-hidden="true"></span>
+          <span class="pill">Continuum Academy · Executive Masterclasses</span>
+        </p>
         <h1>Learn without <span>limits</span>, built for teams on the move.</h1>
         <p class="hero-lead">Studio-produced masterclasses in strategy, marketing, sales, and leadership—concise fifteen-minute chapters designed for immediate workplace application.</p>
         <div class="cta">
-          <a class="btn" href="signup/index.html">
+          <a class="btn hero-btn-primary" href="signup/index.html">
             <span>Start learning free</span>
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
-          <a class="btn ghost" href="#demo">Watch lesson preview</a>
+          <a class="btn ghost hero-btn-ghost" href="#demo">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
+            <span>Watch teasers</span>
+          </a>
         </div>
         <div class="hero-partner-bar">
-          <span class="hero-partner-note">Produced in partnership with Mansmith and Fielders, Inc.</span>
+          <span class="hero-partner-label">In partnership with</span>
+          <img class="hero-partner-logo" src="assets/images/mansmith.png" alt="Mansmith and Fielders, Inc." referrerpolicy="no-referrer">
         </div>
       </div>
 
       <div class="hero-stage">
-        <div class="hero-mockup" id="heroMockup" aria-label="Continuum Academy learning studio preview">
-          <div class="hm-bar">
-            <span class="hm-brand">Continuum Studio</span>
-            <span class="hm-meta" id="hmHeaderMeta">Strategy · Ch. 01 of 03</span>
-          </div>
-
-          <div class="hm-screen">
-            <img
-              id="hmPhoto"
-              class="hm-photo"
-              src="src/assets/images/academy_masterclass_stage_1796872784815.jpg"
-              alt="Continuum Academy executive studio masterclass frame"
-              referrerpolicy="no-referrer"
-              onerror="this.style.display='none'"
-            >
-            <div class="hm-scrim" aria-hidden="true"></div>
-            <div class="hm-holo" aria-hidden="true">
-              <canvas id="authSplineCanvas" class="hero-holo-canvas"></canvas>
-            </div>
-
-            <div class="hm-screen-top">
-              <span id="hmTrackTag">Business &amp; Strategy</span>
-              <span id="hmSpeedTag">1.25× · Captions on</span>
-            </div>
-
-            <div class="hm-screen-bottom">
-              <div class="hm-lesson-info">
-                <span class="hm-kicker" id="hmMentor">Executive Advisor · 15 min chapter</span>
-                <p class="hm-title" id="hmTitle">Positioning Against Price Wars</p>
-              </div>
-              <button class="hm-play" id="hmPlayBtn" type="button" aria-label="Pause mockup preview" aria-pressed="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="hm-transport">
-            <div class="hm-progress" aria-hidden="true">
-              <span class="hm-progress-fill" id="hmProgressFill" style="width: 34%"></span>
-            </div>
-            <div class="hm-transport-row">
-              <span class="hm-time" id="hmTime">05:06 / 15:00</span>
-              <a class="hm-jump" href="#demo">Open full player <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-
-          <div class="hm-queue" role="tablist" aria-label="Sample masterclass chapters">
-            <button type="button" class="hm-row is-active" data-hm-idx="0" role="tab" aria-selected="true">
-              <span class="hm-no">01</span>
-              <span class="hm-row-text">
-                <strong>Positioning Against Price Wars</strong>
-                <span>Strategy &amp; Pricing · Worksheet included</span>
-              </span>
-              <span class="hm-dur">15:00</span>
-            </button>
-            <button type="button" class="hm-row" data-hm-idx="1" role="tab" aria-selected="false">
-              <span class="hm-no">02</span>
-              <span class="hm-row-text">
-                <strong>Designing Margin-First Offers</strong>
-                <span>Commercial Growth · Case study</span>
-              </span>
-              <span class="hm-dur">12:30</span>
-            </button>
-            <button type="button" class="hm-row" data-hm-idx="2" role="tab" aria-selected="false">
-              <span class="hm-no">03</span>
-              <span class="hm-row-text">
-                <strong>Executive Decision Cadence</strong>
-                <span>Leadership · Team playbook</span>
-              </span>
-              <span class="hm-dur">14:45</span>
-            </button>
+        <div class="hero-holo-shell">
+          <div class="hero-holo-ring" aria-hidden="true"></div>
+          <div class="hero-holo" aria-label="Continuum Academy 3D holographic emblem">
+            <canvas id="authSplineCanvas" class="hero-holo-canvas"></canvas>
           </div>
         </div>
       </div>
@@ -167,456 +111,499 @@
   </header>
 
   <main id="main">
-    <!-- Section 1: Flagship Interactive Studio & Curriculum Preview -->
+    <!-- Section 1: Full-Bleed Educator Sponsorship CTA Banner -->
+    <section id="sponsor" class="section-band sponsor-banner" aria-labelledby="sponsorHeading">
+      <div class="sponsor-bg" aria-hidden="true"></div>
+      <div class="sponsor-watermark" aria-hidden="true">
+        <img src="assets/images/logo.png" alt="" referrerpolicy="no-referrer">
+      </div>
+      <div class="sponsor-inner reveal">
+        <div class="sponsor-editorial">
+          <p class="sponsor-kicker">Educator Sponsorship</p>
+          <h2 id="sponsorHeading">Uplift Philippine Business Education</h2>
+          <p class="sponsor-copy">Bridge classroom theory and real corporate practice. Your sponsorship grants a local business educator 6 months of unlimited access to 320+ practitioner masterclasses.</p>
+        </div>
+        <div class="sponsor-actions">
+          <p class="sponsor-rate">
+            <strong class="sponsor-price">₱3,888</strong>
+            <span>/ 6 months · Full faculty access</span>
+          </p>
+          <a class="btn sponsor-cta" href="signup/index.html?plan=educator-sponsor">
+            <span>Sponsor an Educator</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <p class="sponsor-meta">Direct faculty nomination <span aria-hidden="true">·</span> Official receipt</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Cinematic Dotted-Grid Membership Pricing -->
+    <section id="pricing" class="section-band pricing-cinema" aria-labelledby="pricingHeading">
+      <div class="pricing-horizon" aria-hidden="true">
+        <div class="pricing-glow-blob"></div>
+        <div class="pricing-horizon-line"></div>
+      </div>
+
+      <div class="pricing-cinema-inner">
+        <header class="pricing-cinema-head">
+          <div class="reveal" data-delay="0ms">
+            <p class="pc-section-kicker">Introductory Pricing · Limited-Time Offers</p>
+            <h2 id="pricingHeading">Executive Membership<br>&amp; Corporate Access</h2>
+          </div>
+          <p class="pricing-cinema-sub reveal" data-delay="100ms">Transparent, high-ROI plans for business leaders, founders, and organizations. Review all introductory prices below with no surprises before you sign up.</p>
+        </header>
+
+        <div class="pricing-cinema-grid">
+          <article class="pc-card reveal" data-delay="200ms">
+            <div class="pc-dots" aria-hidden="true"></div>
+            <div class="pc-body">
+              <div class="pc-card-top">
+                <span class="pc-tier-meta">Individual Pass</span>
+                <span class="pc-term-meta">6 Months</span>
+              </div>
+              <h3 class="pc-title">6-Month Executive Access</h3>
+              <p class="pc-desc">Full, unlimited streaming across all executive business discipline tracks for 6 months.</p>
+
+              <div class="pc-price-box">
+                <div class="pc-price-row">
+                  <span class="pc-price">₱3,888</span>
+                  <del class="pc-price-old">₱9,776</del>
+                  <span class="pc-period">/ 6 months</span>
+                </div>
+                <div class="pc-price-foot">
+                  <span>₱648/mo equivalent</span>
+                  <span class="pc-save-note">60% off</span>
+                </div>
+              </div>
+
+              <div class="pc-divider" aria-hidden="true"></div>
+              <p class="pc-list-label">What's included</p>
+              <ul class="pc-features">
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Full unlimited access to all 18 Business Discipline tracks</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Complete masterclass video catalog in Full HD</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>On-demand desktop, tablet &amp; mobile access</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Continuous, ad-free executive video streaming</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Track completion &amp; watch progress in real time</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Mansmith &amp; Fielders certified digital credential</span>
+                </li>
+              </ul>
+              <a class="pc-btn pc-btn-dark" href="signup/index.html?plan=6-months">
+                <span>Get 6-Month Executive Access</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </a>
+              <p class="pc-footnote">Billed semi-annually <span aria-hidden="true">·</span> Cancel anytime</p>
+            </div>
+          </article>
+
+          <article class="pc-card pc-card-gold reveal" data-delay="300ms">
+            <div class="pc-dots" aria-hidden="true"></div>
+            <div class="pc-body">
+              <div class="pc-card-top">
+                <span class="pc-tier-meta">Annual Mastery · Best Value</span>
+                <span class="pc-term-meta">12 Months</span>
+              </div>
+              <h3 class="pc-title">12-Month Executive Access</h3>
+              <p class="pc-desc">The complete 1-year unlimited executive pass with all newly released masterclasses &amp; credentials.</p>
+
+              <div class="pc-price-box">
+                <div class="pc-price-row">
+                  <span class="pc-price">₱5,888</span>
+                  <del class="pc-price-old">₱13,776</del>
+                  <span class="pc-period">/ 12 months</span>
+                </div>
+                <div class="pc-price-foot">
+                  <span>₱491/mo equivalent</span>
+                  <span class="pc-save-note">Save ₱7,888</span>
+                </div>
+              </div>
+
+              <div class="pc-divider" aria-hidden="true"></div>
+              <p class="pc-list-label">Everything included</p>
+              <ul class="pc-features">
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>12 full months of uninterrupted video streaming</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Unrestricted access to all 18 Business Discipline tracks</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>All newly released masterclasses &amp; curriculum additions</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Unlimited replays on mobile, tablet, and desktop</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Mansmith certified credentials for completed tracks</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Priority learner support &amp; annual alumni badge</span>
+                </li>
+              </ul>
+              <a class="pc-btn pc-btn-gold" href="signup/index.html?plan=12-months">
+                <span>Select 12-Month Executive Access</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </a>
+              <p class="pc-footnote">Billed annually <span aria-hidden="true">·</span> Best investment</p>
+            </div>
+          </article>
+
+          <article class="pc-card pc-card-blue reveal" data-delay="400ms">
+            <div class="pc-dots" aria-hidden="true"></div>
+            <div class="pc-body">
+              <div class="pc-card-top">
+                <span class="pc-tier-meta">Organizations &amp; Teams · 40% Off</span>
+                <span class="pc-term-meta">Per Seat / Year</span>
+              </div>
+              <h3 class="pc-title">Corporate Yearly</h3>
+              <p class="pc-desc">Empower your management and departmental teams with scalable enterprise learning.</p>
+
+              <div class="pc-price-box">
+                <div class="pc-price-row">
+                  <span class="pc-price">₱3,588</span>
+                  <del class="pc-price-old">₱5,888</del>
+                  <span class="pc-period">/ user / year</span>
+                </div>
+                <div class="pc-price-foot">
+                  <span>Corporate volume rate</span>
+                  <span class="pc-save-note">39% off</span>
+                </div>
+              </div>
+
+              <div class="pc-divider" aria-hidden="true"></div>
+              <p class="pc-list-label">Corporate enterprise features</p>
+              <ul class="pc-features">
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Full annual access across all disciplines for each seat</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Dedicated Corporate Admin dashboard &amp; seat management</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Team watch-hour &amp; skill completion analytics</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Automated company invite codes &amp; employee onboarding</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Centralized corporate invoicing &amp; official receipts</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <span>Dedicated Mansmith corporate account manager</span>
+                </li>
+              </ul>
+              <a class="pc-btn pc-btn-blue" href="signup/index.html?plan=corporate">
+                <span>Inquire for Corporate Team</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </a>
+              <p class="pc-footnote">Custom invoice &amp; BIR 2307 supported <span aria-hidden="true">·</span> Min. 5 seats</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Continuum Video Teaser & Brand Ad Reels -->
     <section id="demo" class="section-band">
       <div class="section-split-head reveal">
         <div>
-          <p class="section-kicker">Interactive preview</p>
-          <h2>Experience a masterclass before you join</h2>
+          <p class="section-kicker">Continuum reels</p>
+          <h2>Watch Continuum in action</h2>
         </div>
-        <p class="sub">Switch disciplines, adjust playback speed, and scrub through live chapters—just as members do inside the studio.</p>
+        <p class="sub">Preview our flagship brand films and campaign teasers—see how studio production and Mansmith advisory meet inside every track.</p>
       </div>
 
-      <div class="workbench reveal">
-        <div class="workbench-bar">
-          <div class="chips" id="chips" role="tablist" aria-label="Select discipline to preview">
-            <button type="button" class="on" aria-pressed="true">Marketing</button>
-            <button type="button" aria-pressed="false">Mindset</button>
-            <button type="button" aria-pressed="false">Sales</button>
-            <button type="button" aria-pressed="false">Leadership</button>
-          </div>
-          <div class="speed-group" id="speedCtrl" role="group" aria-label="Playback speed">
-            <span class="speed-label">Speed</span>
-            <button type="button" data-speed="1" aria-pressed="false">1.0×</button>
-            <button type="button" class="on" data-speed="1.25" aria-pressed="true">1.25×</button>
-            <button type="button" data-speed="1.5" aria-pressed="false">1.5×</button>
-          </div>
-        </div>
-
-        <div class="demo">
-          <div class="vplayer">
-            <div class="vscreen" id="vs">
-              <img
-                id="vbg"
-                class="vscreen-bg"
-                src="src/assets/images/academy_masterclass_stage_1796872784815.jpg"
-                alt=""
-                aria-hidden="true"
-                referrerpolicy="no-referrer"
-                onerror="this.style.display='none'"
-              >
-              <div class="vscreen-scrim" aria-hidden="true"></div>
-              <div class="vscreen-top">
-                <span class="vbadge" id="vcat">Marketing</span>
-                <span class="vspeed" id="vspeedLabel">1.25× · Captions on</span>
-              </div>
-              <div class="vscene">
-                <div class="vtitle" id="vtitle">Know your audience</div>
-              </div>
-              <button class="vplay" id="vplay" type="button" aria-label="Pause preview" aria-pressed="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
-              </button>
+      <div class="teaser-stage reveal">
+        <div class="teaser-player">
+          <div class="teaser-screen" id="teaserScreen">
+            <img
+              id="teaserBg"
+              class="teaser-screen-bg"
+              src="src/assets/images/academy_masterclass_stage_1796872784815.jpg"
+              alt="Continuum Academy teaser preview"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+            >
+            <div class="teaser-scrim" aria-hidden="true"></div>
+            <div class="teaser-top">
+              <span class="teaser-tag" id="teaserTag">Brand Film · 0:45</span>
+              <span class="teaser-state" id="teaserState">Playing reel</span>
             </div>
-
-            <div class="vbar">
-              <div class="vtrack" id="vtrack" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <i id="vprog"></i>
-              </div>
-              <div class="vmeta">
-                <span id="vtime">0:00</span>
-                <span id="vdur">0:00</span>
-              </div>
+            <div class="teaser-center">
+              <h3 class="teaser-headline" id="teaserHeadline">Philippine Business Education, Reimagined.</h3>
+              <p class="teaser-beat" id="teaserBeat">320+ studio-produced masterclasses in strategy, marketing, and leadership.</p>
             </div>
-
-            <div class="vlearn">
-              <h4>Key outcomes in this chapter</h4>
-              <ul id="vpoints"></ul>
-            </div>
+            <button class="teaser-play-fab" id="teaserPlayBtn" type="button" aria-label="Pause teaser" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+            </button>
           </div>
 
-          <div class="plist">
-            <div class="plist-head">
-              <h3>Chapters in this track</h3>
-              <span class="plist-sub">Click any chapter to inspect</span>
+          <div class="teaser-controls">
+            <div class="teaser-track" id="teaserTrack" role="slider" tabindex="0" aria-label="Teaser playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <i id="teaserProg"></i>
             </div>
-            <div id="lessons"></div>
-            <ol class="pillars-list" aria-label="Platform capabilities">
-              <li>
-                <span class="pillar-num">01.</span>
-                <div>
-                  <strong>Focused video chapters</strong>
-                  <span>Variable speed, closed captions, and instant chapter jumping.</span>
-                </div>
-              </li>
-              <li>
-                <span class="pillar-num">02.</span>
-                <div>
-                  <strong>Practitioner field worksheets</strong>
-                  <span>Every playbook includes templates you can apply the same afternoon.</span>
-                </div>
-              </li>
-              <li>
-                <span class="pillar-num">03.</span>
-                <div>
-                  <strong>Desktop-to-mobile continuity</strong>
-                  <span>Your exact playback position stays saved in this browser.</span>
-                </div>
-              </li>
-            </ol>
+            <div class="teaser-bar-row">
+              <div class="teaser-time-meta">
+                <span id="teaserTime">0:00</span>
+                <span aria-hidden="true">/</span>
+                <span id="teaserDur">0:45</span>
+              </div>
+              <div class="teaser-nav-btns">
+                <button type="button" class="teaser-icon-btn" id="teaserPrev" aria-label="Previous teaser">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="teaser-icon-btn" id="teaserNext" aria-label="Next teaser">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <a class="teaser-cta-link" href="signup/index.html">Watch full library <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
           </div>
         </div>
+
+        <aside class="teaser-queue" aria-label="Continuum promo reels">
+          <div class="teaser-queue-head">
+            <h3>Promo reels</h3>
+            <span>4 teasers</span>
+          </div>
+          <div class="teaser-list" id="teaserList">
+            <button type="button" class="teaser-item on" data-reel="0" aria-current="true">
+              <div class="teaser-thumb">
+                <img src="src/assets/images/academy_masterclass_stage_1796872784815.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+                <span class="teaser-len">0:45</span>
+              </div>
+              <div class="teaser-info">
+                <span class="teaser-cat">Brand Film</span>
+                <strong>Learn Without Limits</strong>
+                <small>Studio-produced executive craft for teams on the move.</small>
+              </div>
+            </button>
+
+            <button type="button" class="teaser-item" data-reel="1" aria-current="false">
+              <div class="teaser-thumb">
+                <img src="src/assets/images/executive_strategy_session_1796872785322.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+                <span class="teaser-len">1:00</span>
+              </div>
+              <div class="teaser-info">
+                <span class="teaser-cat">Mansmith Series</span>
+                <strong>Boardroom Strategy Rigor</strong>
+                <small>Battle-tested local case studies in 15-minute chapters.</small>
+              </div>
+            </button>
+
+            <button type="button" class="teaser-item" data-reel="2" aria-current="false">
+              <div class="teaser-thumb">
+                <img src="src/assets/images/mentor_studio_keynote_1796872787927.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+                <span class="teaser-len">0:38</span>
+              </div>
+              <div class="teaser-info">
+                <span class="teaser-cat">Commercial Growth</span>
+                <strong>Marketing, Sales &amp; Leadership</strong>
+                <small>Actionable playbooks built for immediate workplace impact.</small>
+              </div>
+            </button>
+
+            <button type="button" class="teaser-item" data-reel="3" aria-current="false">
+              <div class="teaser-thumb">
+                <img src="assets/images/masterclass-banner.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+                <span class="teaser-len">0:30</span>
+              </div>
+              <div class="teaser-info">
+                <span class="teaser-cat">Faculty Access</span>
+                <strong>Uplift Business Educators</strong>
+                <small>Empowering campuses and corporate cohorts nationwide.</small>
+              </div>
+            </button>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- Section 2: Bento Disciplines + Filterable Curriculum Grid -->
-    <section id="courses" class="section-band">
-      <div class="section-split-head reveal">
-        <div>
-          <p class="section-kicker">Curriculum</p>
-          <h2>Explore every learning track</h2>
-        </div>
-        <p class="sub">Two flagship executive series and focused capability tracks across business, strategy, design, and analytics.</p>
-      </div>
-
-      <div class="bento-featured reveal" aria-label="Featured executive series">
-        <a class="bento-card bento-photo bento-primary" href="signup/index.html?track=strategy">
-          <img
-            src="src/assets/images/executive_strategy_session_1796872785322.jpg"
-            alt="Business leaders reviewing strategy architecture"
-            referrerpolicy="no-referrer"
-            onerror="this.style.display='none'"
-          >
-          <div class="bento-scrim" aria-hidden="true"></div>
-          <div class="bento-body">
-            <span class="bento-meta">Business &amp; Strategy · 48 masterclasses</span>
-            <h3>Competitive Strategy &amp; Commercial Growth</h3>
-            <p>Market positioning, pricing discipline, and revenue playbooks led by senior advisors.</p>
-            <span class="bento-cta">Explore series <span aria-hidden="true">→</span></span>
-          </div>
-        </a>
-
-        <a class="bento-card bento-photo" href="signup/index.html?track=leadership">
-          <img
-            src="src/assets/images/mentor_studio_keynote_1796872787927.jpg"
-            alt="Executive mentor delivering a studio masterclass"
-            referrerpolicy="no-referrer"
-            onerror="this.style.display='none'"
-          >
-          <div class="bento-scrim" aria-hidden="true"></div>
-          <div class="bento-body">
-            <span class="bento-meta">Executive Leadership · 36 masterclasses</span>
-            <h3>Decision Making &amp; Organizational Clarity</h3>
-            <p>Lead teams through complexity with crisp communication and durable operating rhythms.</p>
-            <span class="bento-cta">Explore series <span aria-hidden="true">→</span></span>
-          </div>
-        </a>
-      </div>
-
-      <div class="curriculum-toolbar reveal">
-        <div class="tabs" role="tablist" aria-label="Filter courses by category">
-          <button type="button" class="on" data-f="all" aria-pressed="true">All tracks</button>
-          <button type="button" data-f="biz" aria-pressed="false">Business &amp; Marketing</button>
-          <button type="button" data-f="design" aria-pressed="false">Design &amp; Brand</button>
-          <button type="button" data-f="data" aria-pressed="false">Data &amp; Analytics</button>
-          <button type="button" data-f="dev" aria-pressed="false">Product &amp; Systems</button>
-        </div>
-        <span class="curriculum-count" id="courseCount">6 tracks</span>
-      </div>
-
-      <div class="grid courses-grid">
-        <article class="card course-card reveal" data-cat="biz">
-          <div class="course-media">
-            <img
-              src="src/assets/images/track_digital_marketing_1796874553673.jpg"
-              alt="Marketing strategy desk with notebook and planning layout"
-              referrerpolicy="no-referrer"
-              onerror="this.style.display='none'"
-            >
-          </div>
-          <div class="course-content">
-            <div class="meta"><span>Business</span><span aria-hidden="true">·</span><span>8 hrs</span><span aria-hidden="true">·</span><span>4.9 rating</span></div>
-            <h3>Digital Marketing Strategy</h3>
-            <p>Position your offer clearly and reach high-intent buyers with measurable campaign systems.</p>
-            <a class="card-link" href="signup/index.html?track=marketing">Explore track <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-
-        <article class="card course-card reveal" data-cat="biz">
-          <div class="course-media">
-            <img
-              src="src/assets/images/track_sales_leadership_1796874554780.jpg"
-              alt="Executive leadership roundtable discussion"
-              referrerpolicy="no-referrer"
-              onerror="this.style.display='none'"
-            >
-          </div>
-          <div class="course-content">
-            <div class="meta"><span>Leadership</span><span aria-hidden="true">·</span><span>10 hrs</span><span aria-hidden="true">·</span><span>4.9 rating</span></div>
-            <h3>Consultative Sales Execution</h3>
-            <p>Lead discovery conversations, handle pricing objections calmly, and build durable pipeline.</p>
-            <a class="card-link" href="signup/index.html?track=sales">Explore track <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-
-        <article class="card course-card reveal" data-cat="design">
-          <div class="course-media">
-            <img
-              src="src/assets/images/track_design_brand_1796874555663.jpg"
-              alt="Design studio layout grid and tactile color swatches"
-              referrerpolicy="no-referrer"
-              onerror="this.style.display='none'"
-            >
-          </div>
-          <div class="course-content">
-            <div class="meta"><span>Design</span><span aria-hidden="true">·</span><span>9 hrs</span><span aria-hidden="true">·</span><span>4.8 rating</span></div>
-            <h3>UI/UX Fundamentals</h3>
-            <p>Craft clear visual hierarchies, accessible layouts, and intuitive product flows.</p>
-            <a class="card-link" href="signup/index.html?track=design">Explore track <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-
-        <article class="card course-card reveal" data-cat="data">
-          <div class="course-media">
-            <img
-              src="src/assets/images/track_data_analytics_1796874556357.jpg"
-              alt="Modern executive analytics workspace at dusk"
-              referrerpolicy="no-referrer"
-              onerror="this.style.display='none'"
-            >
-          </div>
-          <div class="course-content">
-            <div class="meta"><span>Data</span><span aria-hidden="true">·</span><span>14 hrs</span><span aria-hidden="true">·</span><span>4.9 rating</span></div>
-            <h3>Applied Data Analysis</h3>
-            <p>Turn messy operational spreadsheets into crisp executive decisions using real datasets.</p>
-            <a class="card-link" href="signup/index.html?track=data">Explore track <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-
-        <article class="card course-card reveal" data-cat="dev">
-          <div class="course-media course-artwork course-artwork-systems" aria-hidden="true">
-            <svg viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="28" y="24" width="264" height="132" rx="10" stroke="rgba(147,197,253,0.28)" stroke-width="1"/>
-              <line x1="28" y1="54" x2="292" y2="54" stroke="rgba(147,197,253,0.2)" stroke-width="1"/>
-              <rect x="44" y="36" width="46" height="8" rx="4" fill="rgba(59,130,246,0.55)"/>
-              <rect x="44" y="70" width="96" height="68" rx="6" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.38)" stroke-width="1"/>
-              <rect x="154" y="70" width="122" height="28" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(147,197,253,0.22)" stroke-width="1"/>
-              <rect x="154" y="108" width="56" height="30" rx="6" fill="rgba(212,166,42,0.16)" stroke="rgba(212,166,42,0.45)" stroke-width="1"/>
-              <rect x="220" y="108" width="56" height="30" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(147,197,253,0.22)" stroke-width="1"/>
+    <!-- Section 4: Philanthropic Recognition (Josiah & Carolina Go Foundation) -->
+    <section id="courses" class="section-band recognition-section" aria-labelledby="recognitionHeading">
+      <div class="recognition-glow" aria-hidden="true"></div>
+      <div class="recognition-shell">
+        <div class="recognition-topbar reveal">
+          <p class="recognition-kicker">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             </svg>
-          </div>
-          <div class="course-content">
-            <div class="meta"><span>Product &amp; Systems</span><span aria-hidden="true">·</span><span>12 hrs</span><span aria-hidden="true">·</span><span>4.9 rating</span></div>
-            <h3>Web Architecture Foundations</h3>
-            <p>Move from core web structure and styling to shipping dependable, responsive interfaces.</p>
-            <a class="card-link" href="signup/index.html?track=web">Explore track <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
+            <span>Philanthropic Recognition</span>
+          </p>
 
-        <article class="card course-card reveal" data-cat="design">
-          <div class="course-media course-artwork course-artwork-brand" aria-hidden="true">
-            <svg viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="116" cy="90" r="54" stroke="rgba(212,166,42,0.42)" stroke-width="1.2"/>
-              <circle cx="116" cy="90" r="34" stroke="rgba(147,197,253,0.3)" stroke-width="1"/>
-              <rect x="148" y="36" width="112" height="108" rx="8" stroke="rgba(147,197,253,0.28)" stroke-width="1"/>
-              <line x1="148" y1="90" x2="260" y2="90" stroke="rgba(147,197,253,0.2)" stroke-width="1"/>
-              <line x1="204" y1="36" x2="204" y2="144" stroke="rgba(147,197,253,0.2)" stroke-width="1"/>
-              <circle cx="204" cy="90" r="14" fill="rgba(59,130,246,0.25)" stroke="rgba(59,130,246,0.6)" stroke-width="1.2"/>
-            </svg>
+          <div class="recognition-cobrand" aria-label="Continuum Academy Inc., powered by Mansmith and Fielders, Inc.">
+            <img class="recognition-logo-continuum" src="assets/images/logo.png" alt="Continuum Academy Inc." referrerpolicy="no-referrer">
+            <span class="recognition-divider" aria-hidden="true"></span>
+            <span class="recognition-powered">Powered by</span>
+            <img class="recognition-logo-mansmith" src="assets/images/mansmith.png" alt="Mansmith and Fielders, Inc." referrerpolicy="no-referrer">
           </div>
-          <div class="course-content">
-            <div class="meta"><span>Design</span><span aria-hidden="true">·</span><span>7 hrs</span><span aria-hidden="true">·</span><span>4.7 rating</span></div>
-            <h3>Brand Identity Systems</h3>
-            <p>Establish typography, color discipline, and editorial direction that scale across teams.</p>
-            <a class="card-link" href="signup/index.html?track=brand">Explore track <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Section 3: Partnership & Practitioner Proof (Claim-to-Proof Adjacent) -->
-    <section id="brands" class="section-band">
-      <div class="section-split-head reveal">
-        <div>
-          <p class="section-kicker">Partnership &amp; outcomes</p>
-          <h2>Where studio craft meets field experience</h2>
-        </div>
-        <p class="sub">Continuum Academy and Mansmith and Fielders combine structured executive production with decades of real advisory rigor.</p>
-      </div>
-
-      <div class="partnership-stage reveal">
-        <div class="banner" id="bn">
-          <img
-            src="assets/images/masterclass-banner.jpg"
-            alt="Continuum Academy Inc. and Mansmith and Fielders, Inc. masterclass production"
-            referrerpolicy="no-referrer"
-            onerror="this.style.display='none'"
-          >
-          <span class="cap2">Continuum Academy Inc. · Mansmith and Fielders, Inc.</span>
         </div>
 
-        <div class="panels" role="region" aria-label="Partner organizations">
-          <div class="pn active" role="button" tabindex="0" aria-expanded="true">
-            <div class="pn-head">
-              <div class="pn-logo pn-logo-continuum">
-                <img src="assets/images/logo.png" alt="Continuum Academy Inc." referrerpolicy="no-referrer">
+        <div class="recognition-rule" aria-hidden="true"></div>
+
+        <div class="recognition-grid">
+          <div class="recognition-copy reveal">
+            <h2 id="recognitionHeading">Thank you for powering <span>free teacher training.</span></h2>
+
+            <p class="recognition-lead">Continuum Academy Inc. is proud to recognize the <strong>Josiah and Carolina Go Foundation Inc.</strong> for funding critical platform developments.</p>
+
+            <p class="recognition-body">This initiative provides free, specialized training for full-time marketing and entrepreneurship teachers and professors nationwide in the Philippines, directly benefiting the broader business and academic communities.</p>
+
+            <div class="recognition-pillars" aria-label="Grant impact highlights">
+              <div class="recognition-pillar">
+                <span class="pillar-icon pillar-icon-gold" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                  </svg>
+                </span>
+                <span class="pillar-label">Free Nationwide Teacher Training</span>
               </div>
-              <span class="num">01</span>
-            </div>
-            <div class="pbody">
-              <h3>Continuum Academy Inc.</h3>
-              <p>Concise video masterclasses in marketing, mindset, sales, and organizational leadership built for daily momentum.</p>
-              <div class="more">
-                <ul>
-                  <li>Structured, distraction-free video chapters</li>
-                  <li>Seamless desktop and mobile web playback</li>
-                  <li>Self-paced progression saved on your device</li>
-                </ul>
+
+              <div class="recognition-pillar">
+                <span class="pillar-icon pillar-icon-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                </span>
+                <span class="pillar-label">Education Impact Grant</span>
               </div>
             </div>
           </div>
 
-          <div class="pn" role="button" tabindex="0" aria-expanded="false">
-            <div class="pn-head">
-              <div class="pn-logo pn-logo-mansmith">
-                <img src="assets/images/mansmith.png" alt="Mansmith and Fielders, Inc." referrerpolicy="no-referrer">
+          <div class="recognition-portrait reveal" data-delay="0.1">
+            <figure class="founder-card">
+              <div class="founder-stage">
+                <img
+                  src="assets/images/josiah-carolina-go.png"
+                  alt="Josiah and Carolina 'Chiqui' Escareal-Go, Founders of Josiah and Carolina Go Foundation, Inc."
+                  referrerpolicy="no-referrer"
+                >
+                <div class="founder-scrim" aria-hidden="true"></div>
               </div>
-              <span class="num">02</span>
-            </div>
-            <div class="pbody">
-              <h3>Mansmith and Fielders, Inc.</h3>
-              <p>Decades of applied market strategy and boardroom consulting experience brought directly into every curriculum module.</p>
-              <div class="more">
-                <ul>
-                  <li>Battle-tested regional industry case studies</li>
-                  <li>Frameworks from active executive advisors</li>
-                  <li>Actionable playbooks built for immediate team use</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Adjacent Learner Proof -->
-      <div class="reviews-wrap" id="reviews">
-        <div class="reviews-head reveal">
-          <h3>Trusted by focused operators and teams</h3>
-          <span>96% learner satisfaction across 50,000+ completed sessions</span>
-        </div>
-        <div class="grid reviews-grid">
-          <article class="card review-card reveal">
-            <div class="review-top">
-              <span class="review-rating">5.0 / 5.0 · Product &amp; Systems</span>
-              <svg class="quote-mark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V7Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V7Z"/></svg>
-            </div>
-            <p>“I moved from zero technical background to shipping our internal prototype in four weeks. Twelve-minute chapters made daily consistency effortless.”</p>
-            <div class="who">Maria Santos<span>Product Builder · Manila</span></div>
-          </article>
-          <article class="card review-card reveal">
-            <div class="review-top">
-              <span class="review-rating">5.0 / 5.0 · Marketing Strategy</span>
-              <svg class="quote-mark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V7Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V7Z"/></svg>
-            </div>
-            <p>“The responsive player lets me complete an entire positioning module on my morning commute and walk our team through the worksheet before noon.”</p>
-            <div class="who">Daniel Reyes<span>Marketing Lead · Cebu</span></div>
-          </article>
-          <article class="card review-card reveal">
-            <div class="review-top">
-              <span class="review-rating">5.0 / 5.0 · Data &amp; Analytics</span>
-              <svg class="quote-mark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V7Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V7Z"/></svg>
-            </div>
-            <p>“No filler—just sharp regional case studies and decision frameworks we applied directly during our quarterly commercial planning review.”</p>
-            <div class="who">Aira Lim<span>Data Analyst · Makati</span></div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 4: Membership Plans & Editorial FAQ -->
-    <section id="pricing" class="section-band">
-      <div class="pricing-head reveal">
-        <div>
-          <p class="section-kicker">Membership</p>
-          <h2>Simple, transparent plans</h2>
-          <p class="sub">Start on the free starter tier with zero commitment and upgrade whenever your team is ready.</p>
-        </div>
-        <div class="toggle" role="group" aria-label="Billing interval">
-          <span class="toggle-label active" id="lblMonthly">Monthly</span>
-          <button class="sw" id="sw" type="button" role="switch" aria-checked="false" aria-label="Toggle yearly billing"></button>
-          <span class="toggle-label" id="lblYearly">Yearly · Save 25%</span>
-        </div>
-      </div>
-
-      <div class="grid pricing-grid">
-        <div class="card plan reveal">
-          <span class="tag">Starter</span>
-          <h3>Free</h3>
-          <div class="price" data-m="$0" data-y="$0">$0<small>/mo</small></div>
-          <ul>
-            <li>10 starter masterclasses</li>
-            <li>Community discussions</li>
-            <li>Responsive web playback</li>
-          </ul>
-          <a class="btn ghost" href="signup/index.html?plan=free">Start free</a>
-        </div>
-
-        <div class="card plan feat reveal">
-          <span class="tag">Most popular</span>
-          <h3>Pro</h3>
-          <div class="price" data-m="$12" data-y="$9">$12<small>/mo</small></div>
-          <ul>
-            <li>Full 320+ course library</li>
-            <li>New executive modules weekly</li>
-            <li>Downloadable field worksheets</li>
-            <li>Mentor Q&amp;A sessions</li>
-          </ul>
-          <a class="btn" href="signup/index.html?plan=pro">Choose Pro</a>
-        </div>
-
-        <div class="card plan reveal">
-          <span class="tag">Organization</span>
-          <h3>Teams</h3>
-          <div class="price" data-m="$29" data-y="$22">$29<small>/mo</small></div>
-          <ul>
-            <li>Everything in Pro</li>
-            <li>Team progress dashboards</li>
-            <li>Curated onboarding tracks</li>
-            <li>Priority partner support</li>
-          </ul>
-          <a class="btn ghost" href="signup/index.html?plan=teams">Choose Teams</a>
-        </div>
-      </div>
-
-      <div id="faq" class="faq-block">
-        <div class="faq-layout">
-          <div class="faq-intro reveal">
-            <p class="section-kicker">Questions</p>
-            <h2>Everything to know before starting</h2>
-            <p class="sub">Clear answers on membership tiers, mobile continuity, and curriculum depth.</p>
-          </div>
-          <div class="faq">
-            <div class="q reveal">
-              <button type="button" aria-expanded="false" aria-controls="faqAnswer1">Is there a free plan?</button>
-              <p id="faqAnswer1" aria-hidden="true">Yes. You can start with our Free tier and explore 10 starter masterclasses with no credit card required.</p>
-            </div>
-            <div class="q reveal">
-              <button type="button" aria-expanded="false" aria-controls="faqAnswer2">Can I learn on my phone?</button>
-              <p id="faqAnswer2" aria-hidden="true">Yes. Every page, playlist, and video scrubber adapts cleanly to mobile screens, and your preview progress stays saved in your browser.</p>
-            </div>
-            <div class="q reveal">
-              <button type="button" aria-expanded="false" aria-controls="faqAnswer3">What subjects are covered?</button>
-              <p id="faqAnswer3" aria-hidden="true">Marketing, competitive strategy, sales execution, leadership, data analysis, and product design—taught in focused 15-minute chapters.</p>
-            </div>
-            <div class="q reveal">
-              <button type="button" aria-expanded="false" aria-controls="faqAnswer4">How does billing work in this preview?</button>
-              <p id="faqAnswer4" aria-hidden="true">This environment runs as an interactive preview; no live payment subscription is charged when creating an account.</p>
-            </div>
+              <figcaption class="founder-caption">
+                <span class="founder-eyebrow">Founding Benefactors</span>
+                <strong class="founder-name">Josiah &amp; Carolina &ldquo;Chiqui&rdquo; Escareal-Go</strong>
+                <span class="founder-role">Founders of Josiah and Carolina Go Foundation, Inc.</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 5: Conversion Banner -->
+    <!-- Section 5: Official 2026 Strategic Partners -->
+    <section id="brands" class="section-band partners-section" aria-labelledby="partnersHeading">
+      <div class="partners-shell">
+        <header class="partners-header reveal">
+          <p class="partners-eyebrow">Official 2026 Strategic Partners</p>
+          <h2 id="partnersHeading">Supported by Industry Leaders</h2>
+        </header>
+
+        <!-- Tier 1: Founding Grantor -->
+        <div class="partners-tier partners-tier-grantor reveal">
+          <h3 class="partners-tier-label label-grantor"><span>Founding Grantor</span></h3>
+          <div class="partners-grantor-row">
+            <div class="partner-tile partner-tile-grantor">
+              <img src="assets/images/partners/josiah-carolina-go-foundation.png" alt="Josiah &amp; Carolina Go Foundation" referrerpolicy="no-referrer">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tier 2: Year-Long Platinum Partners -->
+        <div class="partners-tier partners-tier-platinum reveal">
+          <h3 class="partners-tier-label label-platinum"><span>Year-Long Platinum Partners</span></h3>
+          <div class="partners-platinum-grid">
+            <div class="partner-tile">
+              <img src="assets/images/partners/bayad.png" alt="Bayad" referrerpolicy="no-referrer">
+            </div>
+            <div class="partner-tile">
+              <img src="assets/images/partners/dona-elena.png" alt="Doña Elena" referrerpolicy="no-referrer">
+            </div>
+            <div class="partner-tile">
+              <img src="assets/images/partners/gardenia.png" alt="Gardenia" referrerpolicy="no-referrer">
+            </div>
+            <div class="partner-tile">
+              <img src="assets/images/partners/gcash.png" alt="GCash" referrerpolicy="no-referrer">
+            </div>
+            <div class="partner-tile">
+              <img src="assets/images/partners/unitrade.png" alt="Unitrade Merchandise, Inc." referrerpolicy="no-referrer">
+            </div>
+            <div class="partner-tile">
+              <img src="assets/images/partners/nutriasia.png" alt="NutriAsia" referrerpolicy="no-referrer">
+            </div>
+            <div class="partner-tile">
+              <img src="assets/images/partners/orocan.png" alt="Orocan" referrerpolicy="no-referrer">
+            </div>
+            <div class="partner-tile">
+              <img src="assets/images/partners/shakeys.png" alt="Shakey's Pizza Parlor" referrerpolicy="no-referrer">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tier 3: Institutional & Print Media Partners -->
+        <div class="partners-dual-row reveal">
+          <div class="partners-subtier">
+            <h3 class="partners-tier-label label-institutional"><span>Institutional Partners</span></h3>
+            <div class="partners-pair-grid">
+              <div class="partner-tile partner-tile-wide">
+                <img src="assets/images/partners/abenson.png" alt="Abenson" referrerpolicy="no-referrer">
+              </div>
+              <div class="partner-tile partner-tile-wide">
+                <img src="assets/images/partners/waters.png" alt="Waters Philippines" referrerpolicy="no-referrer">
+              </div>
+            </div>
+          </div>
+
+          <div class="partners-subtier">
+            <h3 class="partners-tier-label label-media"><span>Print Media Partners</span></h3>
+            <div class="partners-pair-grid">
+              <div class="partner-tile partner-tile-wide">
+                <img src="assets/images/partners/inquirer-print.png" alt="Philippine Daily Inquirer" referrerpolicy="no-referrer">
+              </div>
+              <div class="partner-tile partner-tile-wide">
+                <img src="assets/images/partners/inquirer-net.png" alt="INQUIRER.net" referrerpolicy="no-referrer">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="partners-footnote reveal">
+          <p>Pre-operating funding generously provided by the Josiah and Carolina Go Foundation Inc. to empower educators and develop the country&rsquo;s next market masters.</p>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Section 6: Conversion Banner -->
     <section id="join" class="join-band">
       <div class="final reveal">
         <p class="final-kicker">Start today</p>
@@ -640,14 +627,13 @@
       <div>
         <h4>Learn</h4>
         <a href="#demo">Lesson preview</a>
-        <a href="#courses">Curriculum tracks</a>
+        <a href="#courses">Foundation recognition</a>
         <a href="#pricing">Membership plans</a>
       </div>
       <div>
         <h4>Academy</h4>
-        <a href="#brands">Mansmith partnership</a>
-        <a href="#reviews">Learner perspectives</a>
-        <a href="#faq">Questions &amp; FAQ</a>
+        <a href="#sponsor">Educator sponsorship</a>
+        <a href="#brands">Strategic partners</a>
       </div>
       <div>
         <h4>Account</h4>
@@ -673,6 +659,6 @@
   <button id="top" type="button" aria-label="Back to top">↑</button>
 
   <script src="assets/js/auth-3d-logo.js?v=5"></script>
-  <script src="assets/js/pages/landing.js?v=12"></script>
+  <script src="assets/js/pages/landing.js?v=18"></script>
 </body>
 </html>
