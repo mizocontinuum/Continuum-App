@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../assets/css/pages/admin.css?v=9">
+  <link rel="stylesheet" href="../assets/css/pages/admin.css?v=14">
 </head>
 <body class="admin-body">
   <div class="toast-msg" id="adminToast" role="status" aria-live="polite"></div>
@@ -40,9 +40,15 @@
           <span>Masterclasses</span>
           <span class="nav-count" id="navVideoCount">0</span>
         </a>
-        <a class="admin-nav-link" href="#series">
+        <a class="admin-nav-link" href="#collections">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
-          <span>Series</span>
+          <span>Categories &amp; Series</span>
+          <span class="nav-count" id="navCollectionsCount">0</span>
+        </a>
+        <a class="admin-nav-link" href="#users">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <span>Learners</span>
+          <span class="nav-count" id="navUserCount">0</span>
         </a>
         <a class="admin-nav-link" href="#activity">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"></path><path d="m7 14 4-4 4 3 6-7"></path></svg>
@@ -65,8 +71,12 @@
         <span>Frontend preview<br><strong>Changes stay on this device</strong></span>
       </div>
       <button class="admin-nav-link" type="button" id="resetAdminDataBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path></svg>
+        <span>Clear All Content</span>
+      </button>
+      <button class="admin-nav-link" type="button" id="loadSampleDataBtn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
-        <span>Reset Demo Data</span>
+        <span>Load Sample Data</span>
       </button>
       <a class="admin-nav-link exit-link" href="../home/">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"></path></svg>
@@ -119,9 +129,9 @@
             <div class="stat-foot"><span class="stat-foot-dot"></span> Masterclasses in catalogue</div>
           </article>
           <article class="stat-card">
-<div class="stat-top"><span class="stat-icon royal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span><span class="stat-caption">DISCIPLINES</span></div>
+<div class="stat-top"><span class="stat-icon royal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span><span class="stat-caption">CATEGORIES</span></div>
             <div class="stat-value" id="statDisciplines">0</div>
-            <div class="stat-foot">Learning paths available</div>
+            <div class="stat-foot"><span id="statSeriesFoot">0 series</span></div>
           </article>
           <article class="stat-card">
             <div class="stat-top"><span class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"></path></svg></span><span class="stat-caption">FEATURED</span></div>
@@ -141,9 +151,9 @@
         </section>
 
         <section class="pipeline-strip" aria-label="Content pipeline">
-          <a class="pipe-node" href="#series">
+          <a class="pipe-node" href="#collections">
             <span class="pipe-node-num">1</span>
-            <span class="pipe-node-copy"><strong id="pipeSeries">0</strong><small>Series</small></span>
+            <span class="pipe-node-copy"><strong id="pipeCollections">0</strong><small id="pipeCollectionsLabel">Categories &amp; Series</small></span>
           </a>
           <span class="pipe-arrow" aria-hidden="true">→</span>
           <a class="pipe-node" href="#masterclasses">
@@ -174,8 +184,9 @@
             </div>
             <p class="spotlight-copy">Shape the learning experience by keeping your catalogue clear, current, and easy to explore.</p>
             <div class="quick-links">
-              <a href="#masterclasses"><span class="quick-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg></span><span><strong>Manage masterclasses</strong><small>Review and edit your content</small></span><span class="quick-arrow">↗</span></a>
-              <a href="#disciplines"><span class="quick-link-icon electric-bg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span><span><strong>Explore disciplines</strong><small>See how the catalogue is organized</small></span><span class="quick-arrow">↗</span></a>
+              <a href="#masterclasses" data-nav-jump="masterclasses"><span class="quick-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg></span><span><strong>Manage masterclasses</strong><small>Review, paginate, and edit your content</small></span><span class="quick-arrow">↗</span></a>
+              <a href="#collections" data-nav-jump="collections"><span class="quick-link-icon electric-bg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span><span><strong>Categories &amp; Series</strong><small>Manage movie categories, series &amp; episodes in one view</small></span><span class="quick-arrow">↗</span></a>
+              <a href="#users" data-nav-jump="users"><span class="quick-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></span><span><strong>Learners &amp; access</strong><small>Manage member roles, plans, and progress</small></span><span class="quick-arrow">↗</span></a>
             </div>
           </article>
         
@@ -212,36 +223,154 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
               <input id="contentSearch" type="search" placeholder="Search masterclasses..." aria-label="Search masterclasses">
             </label>
-            <label class="filter-select-wrap">
-              <span class="sr-only">Filter by discipline</span>
-              <select id="disciplineFilter" aria-label="Filter by discipline"><option value="">All disciplines</option></select>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
-            </label>
+            <div class="toolbar-filters">
+              <label class="filter-select-wrap">
+                <span class="sr-only">Filter by category</span>
+                <select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+              </label>
+              <label class="filter-select-wrap">
+                <span class="sr-only">Filter by series</span>
+                <select id="disciplineFilter" aria-label="Filter by series"><option value="">All series</option></select>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+              </label>
+              <label class="filter-select-wrap">
+                <span class="sr-only">Filter by status</span>
+                <select id="statusFilter" aria-label="Filter by status">
+                  <option value="">All statuses</option>
+                  <option value="movie">Movies (Standalone)</option>
+                  <option value="episode">Series Episodes</option>
+                  <option value="coming-soon">Coming Soon (Locked)</option>
+                  <option value="top10">Top 10 Ranked</option>
+                  <option value="featured">Featured</option>
+                  <option value="clip">Quick highlight</option>
+                  <option value="playable">Playback ready</option>
+                  <option value="no-video">Missing video</option>
+                </select>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+              </label>
+            </div>
           </div>
           <div class="table-scroll">
             <table class="content-table">
-              <thead><tr><th scope="col">MASTERCLASS</th><th scope="col">DISCIPLINE</th><th scope="col">LENGTH</th><th scope="col">STATUS</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th scope="col">MASTERCLASS</th><th scope="col">CATEGORY / SERIES</th><th scope="col">LENGTH</th><th scope="col">PLAYBACK</th><th scope="col">STATUS</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
               <tbody id="contentRows"></tbody>
             </table>
           </div>
           <p class="table-empty" id="tableEmpty" hidden>No masterclasses match your search.</p>
-          <div class="table-footer"><span id="tableSummary">Showing 0 items</span><span class="local-only-label"><span></span> Saved in this browser</span></div>
+          <div class="table-footer">
+            <span id="tableSummary">Showing 0 items</span>
+            <div class="table-pager" id="tablePager">
+              <button type="button" class="pager-btn" id="prevPageBtn">Previous</button>
+              <span class="pager-status" id="pageStatus">Page 1 of 1</span>
+              <button type="button" class="pager-btn" id="nextPageBtn">Next</button>
+              <button type="button" class="pager-btn" id="showAllBtn">Show all</button>
+            </div>
+          </div>
+
+          <div class="top10-admin-box" id="top10AdminSection">
+            <div class="top10-admin-head">
+              <div>
+                <p class="panel-kicker">HOME CURATION · ADMIN CONTROLLED</p>
+                <h3>Top 10 Movies Lineup (#1 – #10)</h3>
+                <p class="top10-admin-sub">Choose which uploaded videos appear in the student Home Top 10 row and in what exact rank order.</p>
+              </div>
+              <button type="button" class="pager-btn" id="clearTop10Btn">Clear all ranks</button>
+            </div>
+            <div class="top10-slots-grid" id="top10SlotsGrid"></div>
+          </div>
         </section>
 
-        <section class="panel discipline-panel" id="series">
-          <div class="panel-heading">
-            <div><p class="panel-kicker">LEARNING PATHS</p><h2>Series</h2></div>
-            <button class="button-secondary" type="button" id="toggleDisciplineFormBtn">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add series
-            </button>
+        <section class="panel collections-panel" id="collections">
+          <div class="panel-heading collections-top-heading">
+            <div>
+              <p class="panel-kicker">ORGANIZE CATALOGUE</p>
+              <h2>Categories &amp; Series <span class="heading-count" id="collectionsTotalCount">0</span></h2>
+            </div>
+            <div class="collections-header-actions">
+              <div class="collections-tabs" role="tablist" aria-label="Filter collections view">
+                <button type="button" class="collections-tab-btn is-active" role="tab" aria-selected="true" data-collections-tab="all">All</button>
+                <button type="button" class="collections-tab-btn" role="tab" aria-selected="false" data-collections-tab="categories">Categories</button>
+                <button type="button" class="collections-tab-btn" role="tab" aria-selected="false" data-collections-tab="series">Series</button>
+              </div>
+              <button class="button-secondary" type="button" id="newCategoryBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add category
+              </button>
+              <button class="button-secondary" type="button" id="newSeriesBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add series
+              </button>
+            </div>
           </div>
-          <form id="disciplineForm" class="table-toolbar" hidden>
-            <label class="search-field">
-              <input id="disciplineNameInput" type="text" required maxlength="80" placeholder="New series name (e.g. Leadership &amp; Strategy)">
-            </label>
-            <button class="button-primary" type="submit">Save series</button>
-          </form>
-          <div class="discipline-grid" id="disciplineGrid"></div>
+
+          <div class="collections-subblock" id="categoriesBlock">
+            <div class="collections-subhead">
+              <div>
+                <p class="panel-kicker">MOVIE CATEGORIES</p>
+                <h3>Categories <span class="heading-count" id="categoriesCount">0</span></h3>
+              </div>
+            </div>
+            <div class="discipline-grid" id="categoryGrid"></div>
+          </div>
+
+          <div class="collections-subblock" id="seriesBlock">
+            <div class="collections-subhead">
+              <div>
+                <p class="panel-kicker">EPISODIC SERIES</p>
+                <h3>Series <span class="heading-count" id="seriesCount">0</span></h3>
+              </div>
+            </div>
+            <div class="discipline-grid" id="disciplineGrid"></div>
+          </div>
+        </section>
+
+        <section class="users-view" id="users">
+          <div class="panel users-panel">
+            <div class="panel-heading content-heading">
+              <div><p class="panel-kicker">DIRECTORY &amp; ROLES</p><h2>Learners &amp; Access <span class="heading-count" id="usersCount">0</span></h2></div>
+              <button class="button-secondary" type="button" id="newUserBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add learner
+              </button>
+            </div>
+
+            <div class="user-kpis" id="userKpis"></div>
+
+            <div class="table-toolbar">
+              <label class="search-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                <input id="userSearch" type="search" placeholder="Search name, email, or organization..." aria-label="Search learners">
+              </label>
+              <label class="filter-select-wrap">
+                <span class="sr-only">Filter by role</span>
+                <select id="userRoleFilter" aria-label="Filter by role">
+                  <option value="">All roles</option>
+                  <option value="admin">Admins</option>
+                  <option value="member">Members</option>
+                </select>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+              </label>
+            </div>
+
+            <div class="table-scroll">
+              <table class="content-table">
+                <thead><tr><th scope="col">ACCOUNT</th><th scope="col">ROLE</th><th scope="col">ORGANIZATION</th><th scope="col">PLAN</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="userRows"></tbody>
+              </table>
+            </div>
+            <p class="table-empty" id="userEmpty" hidden>No accounts match your filter.</p>
+            <div class="table-footer">
+              <span id="userSummary">Showing 0 accounts</span>
+              <span class="local-only-label"><span></span> Synced with Sign-in &amp; Signup</span>
+            </div>
+          </div>
+
+          <div class="panel learner-progress-panel">
+            <div class="panel-heading">
+              <div><p class="panel-kicker">COMPLETION &amp; CERTIFICATES</p><h2>Current Device Activity</h2></div>
+              <span class="live-data-tag">LIVE</span>
+            </div>
+            <p class="spotlight-copy">Tracks masterclasses watched, saved to My List, and completed on this workspace.</p>
+            <div class="learner-activity-grid" id="learnerProgressRows"></div>
+          </div>
         </section>
 
         <section class="admin-section" id="cms" aria-labelledby="cmsTitle">
@@ -273,6 +402,16 @@
                 <label class="cms-label">
                   ACCENT COLOR
                   <input type="color" id="cmsAccent" value="#0a6cf0" class="cms-color">
+                </label>
+              </div>
+              <div class="cms-two-col">
+                <label class="cms-label">
+                  SPONSORSHIP HEADING
+                  <input type="text" id="cmsSponsorHead" placeholder="Uplift Philippine Business Education" class="cms-input">
+                </label>
+                <label class="cms-label">
+                  PRICING HEADING
+                  <input type="text" id="cmsPricingHead" placeholder="Executive Membership & Corporate Access" class="cms-input">
                 </label>
               </div>
               <div class="cms-actions">
@@ -308,28 +447,223 @@
       <input type="hidden" id="videoId" name="id">
       <label class="editor-field"><span>Title <b>*</b></span><input id="videoTitle" name="title" type="text" required maxlength="120" placeholder="e.g. Building a Brand That Lasts"></label>
       <div class="editor-two-col">
-        <label class="editor-field"><span>Series <b>*</b></span><select id="videoSeries" name="series_id" required></select></label>
-        <label class="editor-field"><span>Discipline <b>*</b></span><input id="videoDiscipline" name="discipline" type="text" required maxlength="60" placeholder="e.g. Web Development, UI/UX"></label>
+        <label class="editor-field">
+          <span>Content Format <b>*</b></span>
+          <select id="videoContentType" name="content_type">
+            <option value="movie">Movie / Standalone</option>
+            <option value="series_episode">Series Episode (Ep 1, 2, 3...)</option>
+          </select>
+        </label>
+        <label class="editor-field"><span>Category</span><select id="videoCategory" name="category_id"></select></label>
       </div>
       <div class="editor-two-col">
-        <label class="editor-field"><span>Speaker</span><input id="videoSpeaker" name="speaker" type="text" maxlength="80" placeholder="Executive Faculty"></label>
+        <label class="editor-field" id="seriesSelectWrap"><span>Series <b id="seriesRequiredMark" hidden>*</b></span><select id="videoSeries" name="series_id"></select></label>
+        <label class="editor-field"><span>Category Pivot Label</span><input id="videoDiscipline" name="discipline" type="text" maxlength="60" placeholder="Auto-uses selected Category"></label>
+      </div>
+      <div class="editor-two-col" id="episodeFieldsRow" hidden>
+        <label class="editor-field"><span>Season #</span><input id="videoSeasonNumber" name="season_number" type="number" min="1" max="99" value="1"></label>
+        <label class="editor-field">
+          <div class="field-inline-head">
+            <span>Episode # (Ep)</span>
+            <small class="field-hint" id="episodeSuggestionHint"></small>
+          </div>
+          <input id="videoEpisodeNumber" name="episode_number" type="number" min="1" max="999" value="1">
+        </label>
+      </div>
+      <label class="editor-field">
+        <span>Top 10 Movies Rank</span>
+        <select id="videoTop10Rank" name="top10_rank">
+          <option value="">Not in Top 10</option>
+          <option value="1">#1 in Top 10</option>
+          <option value="2">#2 in Top 10</option>
+          <option value="3">#3 in Top 10</option>
+          <option value="4">#4 in Top 10</option>
+          <option value="5">#5 in Top 10</option>
+          <option value="6">#6 in Top 10</option>
+          <option value="7">#7 in Top 10</option>
+          <option value="8">#8 in Top 10</option>
+          <option value="9">#9 in Top 10</option>
+          <option value="10">#10 in Top 10</option>
+        </select>
+      </label>
+      <div class="editor-two-col">
+        <label class="editor-field"><span>Speaker / Director</span><input id="videoSpeaker" name="speaker" type="text" maxlength="80" placeholder="Executive Faculty"></label>
         <label class="editor-field"><span>Duration (minutes)</span><input id="videoMinutes" name="minutes" type="number" min="1" max="999" value="30"></label>
       </div>
       <div class="editor-two-col">
-        <label class="editor-field"><span>Tag / Category</span><input id="videoTag" name="tag" type="text" maxlength="60" placeholder="e.g. Masterclass, Workshop, Webinar"></label>
-        <label class="editor-field"><span>&nbsp;</span></label>
+        <label class="editor-field"><span>Tag / Sub-genre</span><input id="videoTag" name="tag" type="text" maxlength="60" placeholder="e.g. Strategy, Workshop"></label>
+        <label class="editor-field"><span>Highlight Badge</span><input id="videoHighlight" name="highlight" type="text" maxlength="40" placeholder="e.g. 1m Highlight, Playbook"></label>
       </div>
-      <label class="editor-field"><span>Upload Video (.mp4)</span><input id="videoFile" type="file" accept="video/*"><input id="videoUrl" name="video_url" type="hidden"></label>
+      <div class="editor-field">
+        <div class="field-inline-head">
+          <span>Video URL or Local Path</span>
+          <div class="field-inline-actions">
+            <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/ogg,video/x-matroska,.mp4,.webm,.mov,.m4v,.ogg,.mkv" hidden>
+            <button type="button" class="field-preset-btn" id="uploadVideoFileBtn">Upload video file</button>
+            <button type="button" class="field-preset-btn" id="useSampleVideoBtn">Use sample clip</button>
+          </div>
+        </div>
+        <input id="videoUrl" name="video_url" type="text" placeholder="assets/video/test-clip.mp4 or https://...">
+        <p class="upload-status" id="uploadVideoStatus" hidden></p>
+      </div>
+      <div class="editor-two-col">
+        <label class="editor-field"><span>Thumbnail URL</span><input id="videoThumbnail" name="thumbnail_url" type="text" placeholder="assets/images/tracks/design-brand.jpg or https://..."></label>
+        <label class="editor-field"><span>Sort Order</span><input id="videoSortOrder" name="sort_order" type="number" min="1" max="999" value="1"></label>
+      </div>
+
+      <div class="editor-subbox">
+        <div class="field-inline-head">
+          <span class="subbox-title">COMING SOON &amp; RELEASE DEADLINE</span>
+        </div>
+        <label class="editor-check"><input id="videoComingSoon" name="coming_soon" type="checkbox"><span>Lock as Coming Soon until scheduled release deadline</span></label>
+        <div class="editor-field" id="releaseAtWrap" hidden>
+          <span>Release Date &amp; Time (auto-unlocks once deadline passes)</span>
+          <input id="videoReleaseAt" name="release_at" type="datetime-local">
+        </div>
+      </div>
+
+      <div class="editor-subbox">
+        <div class="field-inline-head">
+          <span class="subbox-title">AI TRAILER &amp; HIGHLIGHT STUDIO</span>
+          <button type="button" class="field-preset-btn ai-gen-btn" id="aiGenerateTrailerBtn">✨ AI Generate Highlights</button>
+        </div>
+        <p class="subbox-note">Generate timestamped trailer highlights with AI from your video details and preview frames, then edit or add clips manually below.</p>
+        <label class="editor-field"><span>Custom Trailer / Teaser Video URL (optional override)</span><input id="videoTrailer" name="trailer_url" type="text" placeholder="Leave blank to play highlight slices from main video"></label>
+        <div class="editor-two-col">
+          <label class="editor-field"><span>AI / Trailer Tagline</span><input id="videoTrailerTagline" type="text" maxlength="100" placeholder="e.g. One decision changes everything"></label>
+          <label class="editor-field"><span>AI Teaser Blurb</span><input id="videoTrailerTeaser" type="text" maxlength="200" placeholder="Short hook for trailer preview"></label>
+        </div>
+        <div class="trailer-clips-head">
+          <span>Highlight Clips</span>
+          <button type="button" class="pager-btn" id="addTrailerClipBtn">+ Add clip</button>
+        </div>
+        <div class="trailer-clips-list" id="trailerClipsList"></div>
+      </div>
+
       <label class="editor-field"><span>Short description</span><textarea id="videoSummary" name="summary" rows="3" maxlength="500" placeholder="What will learners take away?"></textarea></label>
+      <label class="editor-field"><span>Key Outcomes (comma-separated)</span><input id="videoOutcomes" name="outcomes" type="text" placeholder="e.g. Validate demand, Ship v1, Lead teams"></label>
       <div class="editor-checks">
-        <label class="editor-check"><input id="videoFeatured" name="featured" type="checkbox"><span>Feature this masterclass on the academy</span></label>
+        <label class="editor-check"><input id="videoFeatured" name="featured" type="checkbox"><span>Feature this title on the academy hero</span></label>
         <label class="editor-check"><input id="videoClip" name="is_clip" type="checkbox"><span>Mark as a quick highlight clip</span></label>
       </div>
       <div class="dialog-actions"><button class="button-secondary" id="cancelEditor" type="button">Cancel</button><button class="button-primary" type="submit">Save masterclass</button></div>
     </form>
   </dialog>
 
+  <dialog class="editor-dialog" id="episodesModal" aria-labelledby="episodesModalTitle">
+    <div class="editor-form">
+      <div class="dialog-heading">
+        <div><p class="panel-kicker">SERIES EPISODE MANAGER</p><h2 id="episodesModalTitle">Series Episodes</h2></div>
+        <button class="dialog-close" id="closeEpisodesModal" type="button" aria-label="Close episodes manager">×</button>
+      </div>
+      <p class="subbox-note" id="episodesModalSubtitle">Manage episode numbers (Ep 1, 2, 3...) and add new episodes directly into this series.</p>
+      <div class="episodes-manager-list" id="episodesManagerList"></div>
+      <div class="dialog-actions">
+        <button class="button-secondary" id="closeEpisodesBtn" type="button">Close</button>
+        <button class="button-primary" id="addEpisodeFromSeriesBtn" type="button">+ Add Next Episode</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="editor-dialog" id="categoryVideosModal" aria-labelledby="categoryVideosModalTitle">
+    <div class="editor-form">
+      <div class="dialog-heading">
+        <div><p class="panel-kicker">CATEGORY CONTENT MANAGER</p><h2 id="categoryVideosModalTitle">Category Videos</h2></div>
+        <button class="dialog-close" id="closeCategoryVideosModal" type="button" aria-label="Close category manager">×</button>
+      </div>
+      <p class="subbox-note" id="categoryVideosModalSubtitle">Manage movies and videos assigned to this category, or add a new movie directly.</p>
+      <div class="episodes-manager-list" id="categoryVideosManagerList"></div>
+      <div class="dialog-actions">
+        <button class="button-secondary" id="closeCategoryVideosBtn" type="button">Close</button>
+        <button class="button-primary" id="addMovieFromCategoryBtn" type="button">+ Add Movie to Category</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="editor-dialog" id="categoryEditor" aria-labelledby="categoryEditorTitle">
+    <form id="categoryForm" class="editor-form">
+      <div class="dialog-heading">
+        <div><p class="panel-kicker">MOVIE CATEGORIES</p><h2 id="categoryEditorTitle">New category</h2></div>
+        <button class="dialog-close" id="closeCategoryEditor" type="button" aria-label="Close category editor">×</button>
+      </div>
+      <input type="hidden" id="categoryId">
+      <label class="editor-field"><span>Category Title <b>*</b></span><input id="categoryTitleInput" type="text" required maxlength="80" placeholder="e.g. Action, Strategy, Leadership"></label>
+      <div class="editor-two-col">
+        <label class="editor-field"><span>Subtitle / Goal Label</span><input id="categoryGoalInput" type="text" maxlength="60" placeholder="e.g. Executive Movies"></label>
+        <label class="editor-field"><span>Display Order</span><input id="categoryOrderInput" type="number" min="1" max="99" value="1"></label>
+      </div>
+      <label class="editor-field"><span>Description</span><textarea id="categoryBlurbInput" rows="3" maxlength="320" placeholder="What kinds of movies belong in this category?"></textarea></label>
+      <div class="dialog-actions">
+        <button class="button-secondary" id="cancelCategoryEditor" type="button">Cancel</button>
+        <button class="button-primary" type="submit">Save category</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="editor-dialog" id="seriesEditor" aria-labelledby="seriesEditorTitle">
+    <form id="seriesForm" class="editor-form">
+      <div class="dialog-heading">
+        <div><p class="panel-kicker">EPISODIC SERIES</p><h2 id="seriesEditorTitle">New series</h2></div>
+        <button class="dialog-close" id="closeSeriesEditor" type="button" aria-label="Close series editor">×</button>
+      </div>
+      <input type="hidden" id="seriesId">
+      <label class="editor-field"><span>Series Title <b>*</b></span><input id="seriesTitleInput" type="text" required maxlength="80" placeholder="e.g. Leadership &amp; Culture"></label>
+      <div class="editor-two-col">
+        <label class="editor-field"><span>Goal Label</span><input id="seriesGoalInput" type="text" maxlength="60" placeholder="e.g. Lead with clarity"></label>
+        <label class="editor-field"><span>Display Order</span><input id="seriesOrderInput" type="number" min="1" max="99" value="1"></label>
+      </div>
+      <label class="editor-field"><span>Description</span><textarea id="seriesBlurbInput" rows="3" maxlength="320" placeholder="What does this series cover?"></textarea></label>
+      <div class="dialog-actions">
+        <button class="button-secondary" id="cancelSeriesEditor" type="button">Cancel</button>
+        <button class="button-primary" type="submit">Save series</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="editor-dialog" id="userEditor" aria-labelledby="userEditorTitle">
+    <form id="userForm" class="editor-form">
+      <div class="dialog-heading">
+        <div><p class="panel-kicker">DIRECTORY &amp; ROLES</p><h2 id="userEditorTitle">Add learner</h2></div>
+        <button class="dialog-close" id="closeUserEditor" type="button" aria-label="Close learner editor">×</button>
+      </div>
+      <input type="hidden" id="userIdInput">
+      <div class="editor-two-col">
+        <label class="editor-field"><span>Full Name <b>*</b></span><input id="userNameInput" type="text" required maxlength="80" placeholder="e.g. Maria Santos"></label>
+        <label class="editor-field"><span>Email <b>*</b></span><input id="userEmailInput" type="email" required maxlength="120" placeholder="name@company.com"></label>
+      </div>
+      <div class="editor-two-col">
+        <label class="editor-field">
+          <span>Account Role <b>*</b></span>
+          <select id="userRoleInput">
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+        <label class="editor-field">
+          <span>Access Plan</span>
+          <select id="userPlanInput">
+            <option value="">Free Trial / Standard</option>
+            <option value="6-months">6-Month Executive Access</option>
+            <option value="12-months">12-Month Executive Access</option>
+            <option value="corporate">Corporate Yearly</option>
+            <option value="educator-sponsor">Educator Sponsorship</option>
+            <option value="admin">Admin Studio</option>
+          </select>
+        </label>
+      </div>
+      <div class="editor-two-col">
+        <label class="editor-field"><span>Job Role</span><input id="userJobInput" type="text" maxlength="80" placeholder="e.g. Marketing Director"></label>
+        <label class="editor-field"><span>Organization</span><input id="userOrgInput" type="text" maxlength="80" placeholder="Company or School"></label>
+      </div>
+      <label class="editor-field" id="userPasswordWrap"><span>Password <b id="userPasswordReq">*</b></span><input id="userPasswordInput" type="password" minlength="8" placeholder="Min. 8 characters (leave blank to keep existing)"></label>
+      <div class="dialog-actions">
+        <button class="button-secondary" id="cancelUserEditor" type="button">Cancel</button>
+        <button class="button-primary" type="submit">Save account</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="../assets/js/hologram-logo.js"></script>
-  <script type="module" src="../assets/js/pages/admin.js?v=8"></script>
+  <script type="module" src="../assets/js/pages/admin.js?v=13"></script>
 </body>
 </html>

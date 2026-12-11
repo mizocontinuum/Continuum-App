@@ -6,10 +6,14 @@
     var h1 = document.querySelector(".hero-text h1");
     var sub = document.querySelector(".hero-text .hero-lead, .hero-text > p:not(.hero-eyebrow)");
     var cta1 = document.querySelector(".hero-text .cta .btn:not(.ghost)");
+    var sponsorHeading = document.getElementById("sponsorHeading");
+    var pricingHeading = document.getElementById("pricingHeading");
     if (pill && cms.pill) pill.textContent = cms.pill;
     if (h1 && cms.headline) h1.textContent = cms.headline;
     if (sub && cms.sub) sub.textContent = cms.sub;
     if (cta1 && cms.cta1) cta1.textContent = cms.cta1;
+    if (sponsorHeading && cms.sponsorHead) sponsorHeading.textContent = cms.sponsorHead;
+    if (pricingHeading && cms.pricingHead) pricingHeading.textContent = cms.pricingHead;
     if (cms.accent) document.documentElement.style.setProperty("--accent", cms.accent);
   }
   try { applyCms(JSON.parse(localStorage.getItem("continuum_cms_landing") || "null")); } catch (e) {}

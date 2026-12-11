@@ -91,16 +91,44 @@ async function initHome() {
   };
 
   // State Persistence
+  function syncStoreProgress(videoId, sec, totalSecs, completed) {
+    if (!videoId) return;
+    try {
+      const map = JSON.parse(localStorage.getItem("continuum.progress") || "{}");
+      map[videoId] = {
+        position: Math.max(0, Math.floor(sec)),
+        duration: Math.max(0, Math.floor(totalSecs)),
+        completed: Boolean(completed),
+        updated_at: new Date().toISOString(),
+      };
+      localStorage.setItem("continuum.progress", JSON.stringify(map));
+    } catch (e) {}
+  }
+
   function save() {
     if (!o || o.key === null) return;
     const k = o.key || o.title;
     const L = rd();
-    const i = L.findIndex((x) => x.title === k);
+    const i = L.findIndex((x) => x.title === k || (o.videoId && x.videoId === o.videoId));
+    const isFinished = total > 0 && t >= total * 0.92;
 
-    if (t >= 10 && t < total * 0.95) {
-      const e = { title: k, sec: Math.floor(t), total: Math.floor(total), at: Date.now() };
+    if (t >= 2 && !isFinished) {
+      const e = {
+        title: k,
+        displayTitle: o.title,
+        videoId: o.videoId || null,
+        sec: Math.floor(t),
+        total: Math.floor(total),
+        at: Date.now(),
+      };
       if (i >= 0) L[i] = e;
       else L.push(e);
+      syncStoreProgress(o.videoId, t, total, false);
+    } else if (isFinished) {
+      if (i >= 0) L.splice(i, 1);
+      addUniq(DK, o.title);
+      if (k !== o.title) addUniq(DK, k);
+      syncStoreProgress(o.videoId, total, total, true);
     } else if (i >= 0) {
       L.splice(i, 1);
     }
@@ -145,14 +173,21 @@ async function initHome() {
       clearInterval(timer);
       timer = setInterval(() => {
         t += 0.25 * speed;
-        if (t >= total) {
+        const limit = o.endSec && o.endSec > 0 ? Math.min(total, o.endSec) : total;
+        if (t >= limit) {
+          if (o.endSec && o.endSec > 0) {
+            pause();
+            t = o.start != null ? o.start : 0;
+            paint();
+            return;
+          }
           t = total;
           paint();
           end();
           return;
         }
         paint();
-        if (++tick % 40 === 0) save();
+        if (++tick % 20 === 0) save();
       }, 250);
     }
   }
@@ -194,13 +229,16 @@ async function initHome() {
     clearInterval(timer);
     o = opts;
 
-    if (opts.key !== null) addUniq(HK, opts.title);
+    if (opts.key !== null) {
+      addUniq(HK, opts.title);
+      if (opts.key && opts.key !== opts.title) addUniq(HK, opts.key);
+    }
     total = opts.total || dur(opts.dur);
 
     const key = opts.key || opts.title;
-    const sv = rd().find((x) => x.title === key);
+    const sv = rd().find((x) => x.title === key || (opts.videoId && x.videoId === opts.videoId));
     t = opts.start != null ? opts.start : opts.key === null || !sv ? 0 : sv.sec;
-    if (t >= total - 5) t = 0;
+    if (opts.key !== null && t >= total - 3) t = 0;
 
     speed = 1;
     $("npSpeed").textContent = "1x";
@@ -208,6 +246,7 @@ async function initHome() {
     $("npSub").textContent = opts.sub || "";
     art.style.background = opts.bg || "#071225";
     $("npNext").hidden = !opts.next;
+    $("npDemo").textContent = "DEMO PLAYBACK";
     $("npDemo").hidden = !!opts.video;
     v.hidden = !opts.video;
 
@@ -235,7 +274,11 @@ async function initHome() {
       const n = o.next;
       open(n);
     } else {
-      if (o && o.key !== null) addUniq(DK, o.title);
+      if (o && o.key !== null) {
+        addUniq(DK, o.title);
+        if (o.key && o.key !== o.title) addUniq(DK, o.key);
+        syncStoreProgress(o.videoId, total, total, true);
+      }
       close();
     }
   }
@@ -263,6 +306,11 @@ async function initHome() {
     try {
       cb && cb();
     } catch (e) {}
+    try {
+      const iframe = document.getElementById("f");
+      iframe?.contentWindow?.refreshCW?.();
+      iframe?.contentWindow?.refresh?.();
+    } catch (e) {}
   }
 
   function fs() {
@@ -276,17 +324,49 @@ async function initHome() {
   // Media Listeners
   v.addEventListener("loadedmetadata", () => {
     if (v.duration && isFinite(v.duration)) total = v.duration;
-    if (t > 0) v.currentTime = t;
+    if (o && o.start != null && o.start > 0 && o.start < total) {
+      t = o.start;
+    }
+    if (t > 0 && t < total) v.currentTime = t;
     paint();
   });
   v.addEventListener("timeupdate", () => {
     t = v.currentTime;
+    if (o && o.endSec && o.endSec > 0 && t >= Math.min(total, o.endSec)) {
+      pause();
+      t = o.start != null ? o.start : 0;
+      v.currentTime = t;
+      paint();
+      return;
+    }
     paint();
-    if (++tick % 20 === 0) save();
+    if (++tick % 12 === 0) save();
   });
+  v.addEventListener("canplay", () => spin(false));
   v.addEventListener("waiting", () => spin(true));
   v.addEventListener("playing", () => spin(false));
   v.addEventListener("ended", end);
+  v.addEventListener("error", () => {
+    spin(false);
+    if (!o) return;
+    v.hidden = true;
+    $("npDemo").hidden = false;
+    $("npDemo").textContent = "VIDEO UNAVAILABLE · PREVIEW MODE";
+    o.video = "";
+    if (!playing) return;
+    clearInterval(timer);
+    timer = setInterval(() => {
+      t += 0.25 * speed;
+      if (t >= total) {
+        t = total;
+        paint();
+        end();
+        return;
+      }
+      paint();
+      if (++tick % 20 === 0) save();
+    }, 250);
+  });
 
   // Control Listeners
   $("npPlay").onclick = toggle;
@@ -576,13 +656,27 @@ function clear() {
       s.id = "shellpad";
       d.head.appendChild(s);
     }
-    const h = nav ? Math.ceil(nav.getBoundingClientRect().height) : 64;
-    s.textContent = `:root{--navh:${h}px}.hero,.stage{padding-top:${h + 20}px!important}`;
+    const navBottom = nav
+      ? Math.max(
+          Math.ceil(nav.offsetTop + nav.offsetHeight),
+          Math.ceil(nav.getBoundingClientRect().bottom)
+        )
+      : 76;
+    const h = navBottom > 0 ? navBottom : 76;
+    const padTop = h + (innerWidth <= 700 ? 16 : 24);
+    s.textContent =
+      `:root{--navh:${h}px;--padtop:${padTop}px}` +
+      `.hero,.stage,.wrap{padding-top:${padTop}px!important}` +
+      `.stage .info{padding-top:clamp(16px,4vh,44px)}`;
   } catch (e) {}
 }
 
 f.addEventListener("load", clear);
 addEventListener("resize", clear);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(clear);
+if (nav && typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(clear).observe(nav);
+}
 
 // Injection Stylesheet: Base UI
 const UI = `
@@ -624,7 +718,7 @@ h1,.title,.sheet h2,.ban h2{font-family:var(--display);font-weight:600;text-tran
 .browse:hover{filter:brightness(1.15)}.browse:active{transform:scale(.97)}
 .empty .browse{pointer-events:auto}
 @media(max-width:700px){input,select{font-size:16px!important}}
-.stage.is-empty .empty{position:relative;grid-column:1/-1;grid-row:1/-1;min-height:100vh;padding:88px 5vw 96px}
+.stage.is-empty .empty{position:relative;grid-column:1/-1;grid-row:1/-1;min-height:calc(100vh - var(--padtop,96px) - 4vh);padding:24px 5vw 48px}
 .modal,.md{padding-top:calc(var(--navh,64px) + 8px);padding-bottom:max(16px,3vh)}
 .sheet,.panel{max-height:calc(100vh - var(--navh,64px) - 28px)}
 @media(max-width:720px){.sheet .poster{aspect-ratio:16/8}}
@@ -652,27 +746,28 @@ f.addEventListener("load", () => {
   } catch (e) {}
 });
 
-// Injection Stylesheet: Mobile Layout
+// Injection Stylesheet: Mobile Layout (scoped to <= 700px)
 const MOB = `html{-webkit-tap-highlight-color:transparent}
-.hero{grid-template-rows:auto 1fr auto;padding-left:24px;padding-right:24px;padding-bottom:24px}
-.hero::before{background:linear-gradient(180deg,rgba(3,8,14,.1) 0%,rgba(3,8,14,.5) 45%,rgba(3,8,14,.95) 88%)}
+@media(max-width:700px){
+.hero{grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100svh;padding-left:20px;padding-right:20px;padding-bottom:28px}
+.hero::before{background:linear-gradient(180deg,rgba(3,8,14,.18) 0%,rgba(3,8,14,.58) 45%,rgba(3,8,14,.95) 88%)}
 .hero::after{height:70px}
-.content{align-self:end;gap:.85rem}
+.content{align-self:end;gap:.85rem;padding:8px 0}
 .title{font-size:clamp(2.4rem,11vw,3.4rem)}
 .desc{font-size:.9375rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .meta{font-size:.8125rem}
 .actions{width:100%;flex-wrap:nowrap;gap:.7rem}
-.watch{flex:1;justify-content:center;gap:.5rem;min-height:48px;padding:0 14px;border-radius:10px;background:var(--red);font-size:.9375rem;box-shadow:0 8px 22px rgba(0,127,255,.35)}
-.watch br{display:none}
-.watch .play{width:22px;height:22px;background:none;box-shadow:none}
-.watch .play svg{width:20px;height:20px}
-.list-btn{flex:1;min-height:48px;border-radius:10px;font-size:.9375rem}
-.trailers{margin-top:16px}
+.watch{flex:1;justify-content:center;gap:.5rem;min-height:46px;padding:0 14px;border-radius:10px;background:#fff;color:#03080E;font-size:.9375rem;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.watch .play{width:18px;height:18px;background:none;box-shadow:none}
+.watch .play svg{width:16px;height:16px;fill:#03080E}
+.list-btn{flex:1;min-height:46px;border-radius:10px;font-size:.9375rem}
+.hero-arrow{display:none!important}
+.trailers{padding:18px 20px 8px}
 .trailers h2{font-size:1.25rem}
-.thumbs{overflow-x:auto;gap:.75rem;margin:0 -24px .7rem;padding:12px 24px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.thumbs{overflow-x:auto;gap:.75rem;margin:0 -20px .7rem;padding:12px 20px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .thumbs::-webkit-scrollbar,.cat-row::-webkit-scrollbar,.top-row::-webkit-scrollbar{display:none}
 .thumb{flex:0 0 min(32vw,140px);width:min(32vw,140px);scroll-snap-align:start}
-.cw,.top10,.categories,.more-movies{padding-left:24px;padding-right:24px}
+.cw,.top10,.categories,.more-movies{padding-left:20px;padding-right:20px}
 .top10{padding-top:32px}
 .categories{padding-top:36px}
 .categories h2,.cw h2,.top10 h2{font-size:1.5rem}
@@ -685,7 +780,8 @@ const MOB = `html{-webkit-tap-highlight-color:transparent}
 .more-movies{padding-bottom:40px}
 .pv-bar{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #pvTime{min-width:0}
-.toast{bottom:16px}`;
+.toast{bottom:16px}
+}`;
 
 f.addEventListener("load", () => {
   try {

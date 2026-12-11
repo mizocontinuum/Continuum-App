@@ -1,55 +1,67 @@
 /**
- * Static admin dashboard preview.
- * Catalogue edits are stored in this browser through the local mock store.
+ * Continuum Academy - Admin Studio Controller
+ * Full local catalogue, series, learner directory, and visual CMS management.
  */
 import {
+  assetUrl,
+  clearAllContent,
+  deleteCategory,
+  deleteDiscipline,
+  deleteUserRecord,
   deleteVideo,
+  formatReleaseLabel,
+  getFavoriteIds,
+  getProgressMap,
+  isComingSoon,
+  listCategories,
   listDisciplines,
+  listUsers,
   listVideos,
-  resetLocalData,
+  loadSampleData,
+  saveCategory,
+  saveDiscipline,
+  saveUserRecord,
   saveVideo,
-  showToast
-} from '../store.js?v=4';
+  setTop10Slot,
+  showToast,
+  watchLink
+} from '../store.js?v=6';
 import { initPageChrome } from '../app-chrome.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const session = await initPageChrome();
   if (!session || session.role !== 'admin') return;
 
-  const toggleDiscBtn = document.getElementById('toggleDisciplineFormBtn');
-  const discForm = document.getElementById('disciplineForm');
-  const discNameIn = document.getElementById('disciplineNameInput');
-  if (toggleDiscBtn && discForm) {
-    toggleDiscBtn.addEventListener('click', () => {
-      discForm.hidden = !discForm.hidden;
-      if (!discForm.hidden) discNameIn?.focus();
-    });
-    discForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = (discNameIn?.value || '').trim();
-      if (!name) return;
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `series-${Date.now()}`;
-      try {
-        // Local only - save to localStorage
-        const disciplines = listDisciplines();
-        disciplines.push({ id: slug, name, slug, sort_order: 0 });
-        localStorage.setItem('continuum.catalogue.disciplines', JSON.stringify(disciplines));
-        if (discNameIn) discNameIn.value = '';
-        discForm.hidden = true;
-        showToast(`Series "${name}" added.`);
-        window.location.reload();
-      } catch (err) {
-        showToast(err.message || 'Failed to add series', true);
-      }
-    });
-  }
-
+  /* ── Navigation & Section Routing ──────────────────────────────────────── */
   const navLinks = Array.from(document.querySelectorAll('.admin-nav .admin-nav-link[href^="#"]'));
   const viewIds = navLinks.map((a) => a.getAttribute('href').slice(1));
   const breadcrumb = document.querySelector('.breadcrumb strong');
+  const categoriesBlock = document.getElementById('categoriesBlock');
+  const seriesBlock = document.getElementById('seriesBlock');
+  const collectionTabBtns = Array.from(document.querySelectorAll('[data-collections-tab]'));
+
+  function setCollectionsTab(tab = 'all') {
+    const mode = ['all', 'categories', 'series'].includes(tab) ? tab : 'all';
+    if (categoriesBlock) categoriesBlock.hidden = mode === 'series';
+    if (seriesBlock) seriesBlock.hidden = mode === 'categories';
+    collectionTabBtns.forEach((btn) => {
+      const active = btn.dataset.collectionsTab === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+  }
+
+  collectionTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setCollectionsTab(btn.dataset.collectionsTab));
+  });
 
   function switchAdminView(targetId) {
-    const id = viewIds.includes(targetId) ? targetId : viewIds[0];
+    let resolvedId = targetId;
+    if (targetId === 'categories' || targetId === 'series') {
+      resolvedId = 'collections';
+      setCollectionsTab(targetId);
+    }
+    const id = viewIds.includes(resolvedId) ? resolvedId : viewIds[0];
     viewIds.forEach((vid) => {
       const sec = document.getElementById(vid);
       if (sec) sec.classList.toggle('admin-view-hidden', vid !== id);
@@ -66,29 +78,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.title = `${label} · Continuum Admin`;
   }
 
+  function navigateToView(id) {
+    window.history.replaceState(null, '', '#' + id);
+    switchAdminView(id);
+  }
+
   navLinks.forEach((a) => {
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      const id = a.getAttribute('href').slice(1);
-      window.history.replaceState(null, '', '#' + id);
-      switchAdminView(id);
+      navigateToView(a.getAttribute('href').slice(1));
     });
   });
+
+  document.querySelectorAll('.pipe-node[href^="#"], [data-nav-jump]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = link.dataset.navJump || link.getAttribute('href').slice(1);
+      navigateToView(id);
+    });
+  });
+
   window.addEventListener('hashchange', () => {
     switchAdminView(window.location.hash ? window.location.hash.slice(1) : viewIds[0]);
   });
   switchAdminView(window.location.hash ? window.location.hash.slice(1) : viewIds[0]);
 
-  // Pipeline strip shortcuts jump between workspace views like the sidebar does.
-  document.querySelectorAll('.pipe-node[href^="#"]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const id = link.getAttribute('href').slice(1);
-      window.history.replaceState(null, '', '#' + id);
-      switchAdminView(id);
-    });
-  });
-
+  /* ── Visual CMS ────────────────────────────────────────────────────────── */
   const cmsForm = document.getElementById('cmsForm');
   if (cmsForm) {
     const pillIn = document.getElementById('cmsPill');
@@ -96,6 +111,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const subIn = document.getElementById('cmsSub');
     const ctaIn = document.getElementById('cmsCta1');
     const accIn = document.getElementById('cmsAccent');
+    const sponsorIn = document.getElementById('cmsSponsorHead');
+    const pricingIn = document.getElementById('cmsPricingHead');
     const prevPill = document.getElementById('cmsPrevPill');
     const prevHead = document.getElementById('cmsPrevHead');
     const prevSub = document.getElementById('cmsPrevSub');
@@ -106,19 +123,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       headline: 'Learn without limits, from anywhere.',
       sub: 'Interactive lessons, expert mentors and a community that keeps you moving. Study on your phone, your laptop, or both.',
       cta1: 'Start learning free',
-      accent: '#0a6cf0'
-    };
-
-    const loadCms = async () => {
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem('continuum_cms_landing') || '{}'); } catch (e) {}
-      const d = { ...defaults, ...(saved && typeof saved === 'object' ? saved : {}) };
-      pillIn.value = d.pill;
-      headIn.value = d.headline;
-      subIn.value = d.sub;
-      ctaIn.value = d.cta1;
-      accIn.value = d.accent;
-      syncPreview();
+      accent: '#0a6cf0',
+      sponsorHead: 'Uplift Philippine Business Education',
+      pricingHead: 'Executive Membership & Corporate Access'
     };
 
     const syncPreview = () => {
@@ -130,24 +137,42 @@ document.addEventListener('DOMContentLoaded', async () => {
       prevBtn.style.background = accIn.value;
     };
 
-    [pillIn, headIn, subIn, ctaIn, accIn].forEach((el) => el.addEventListener('input', syncPreview));
+    const loadCms = () => {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('continuum_cms_landing') || '{}'); } catch (_) {}
+      const d = { ...defaults, ...(saved && typeof saved === 'object' ? saved : {}) };
+      pillIn.value = d.pill;
+      headIn.value = d.headline;
+      subIn.value = d.sub;
+      ctaIn.value = d.cta1;
+      accIn.value = d.accent;
+      if (sponsorIn) sponsorIn.value = d.sponsorHead;
+      if (pricingIn) pricingIn.value = d.pricingHead;
+      syncPreview();
+    };
 
-    cmsForm.addEventListener('submit', async (e) => {
+    [pillIn, headIn, subIn, ctaIn, accIn, sponsorIn, pricingIn]
+      .filter(Boolean)
+      .forEach((el) => el.addEventListener('input', syncPreview));
+
+    cmsForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const payload = {
         pill: pillIn.value.trim() || defaults.pill,
         headline: headIn.value.trim() || defaults.headline,
         sub: subIn.value.trim() || defaults.sub,
         cta1: ctaIn.value.trim() || defaults.cta1,
-        accent: accIn.value
+        accent: accIn.value,
+        sponsorHead: sponsorIn?.value.trim() || defaults.sponsorHead,
+        pricingHead: pricingIn?.value.trim() || defaults.pricingHead
       };
-      try { localStorage.setItem('continuum_cms_landing', JSON.stringify(payload)); } catch (err) {}
+      try { localStorage.setItem('continuum_cms_landing', JSON.stringify(payload)); } catch (_) {}
       showToast('Published! Landing page updated.');
     });
 
     const cmsReset = document.getElementById('cmsResetBtn');
     if (cmsReset) {
-      cmsReset.addEventListener('click', async () => {
+      cmsReset.addEventListener('click', () => {
         localStorage.removeItem('continuum_cms_landing');
         loadCms();
         showToast('CMS reset to default.');
@@ -156,7 +181,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadCms();
   }
 
-  // Holographic drifting starlight background
+  /* ── Ambient Starlight Canvas ──────────────────────────────────────────── */
   if (!document.getElementById('adminStars')) {
     const c = document.createElement('canvas');
     c.id = 'adminStars';
@@ -201,44 +226,156 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  /* ── Clear / Sample Catalogue Controls ─────────────────────────────────── */
   const resetBtn = document.getElementById('resetAdminDataBtn');
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      if (!window.confirm('Reset catalogue and learner demo data on this device? Account and CMS edits will be kept.')) return;
-      resetLocalData();
-      showToast('Demo data reset! Reloading...');
-      setTimeout(() => window.location.reload(), 600);
+      if (!window.confirm('Clear all series, masterclasses, and watch history on this device? Accounts and CMS edits will be kept.')) return;
+      clearAllContent();
+      currentPage = 1;
+      render();
+      showToast('All content cleared! You can now add fresh test data.');
     });
   }
 
+  const loadSampleBtn = document.getElementById('loadSampleDataBtn');
+  if (loadSampleBtn) {
+    loadSampleBtn.addEventListener('click', () => {
+      if (!window.confirm('Load the built-in sample series and masterclasses? This replaces your current catalogue.')) return;
+      loadSampleData();
+      currentPage = 1;
+      render();
+      showToast('Sample catalogue loaded!');
+    });
+  }
+
+  /* ── Shared DOM Helpers & References ───────────────────────────────────── */
   const contentRows = document.getElementById('contentRows');
+  const categoryGrid = document.getElementById('categoryGrid');
   const disciplineGrid = document.getElementById('disciplineGrid');
   const disciplineChart = document.getElementById('disciplineChart');
+  const categoryFilter = document.getElementById('categoryFilter');
   const disciplineFilter = document.getElementById('disciplineFilter');
-  const videoDiscipline = document.getElementById('videoDiscipline');
+  const statusFilter = document.getElementById('statusFilter');
   const searchInput = document.getElementById('contentSearch');
   const emptyState = document.getElementById('tableEmpty');
+  const prevPageBtn = document.getElementById('prevPageBtn');
+  const nextPageBtn = document.getElementById('nextPageBtn');
+  const showAllBtn = document.getElementById('showAllBtn');
+  const pageStatus = document.getElementById('pageStatus');
+
   const videoEditor = document.getElementById('videoEditor');
   const videoForm = document.getElementById('videoForm');
+  const episodeFieldsRow = document.getElementById('episodeFieldsRow');
+  const seriesRequiredMark = document.getElementById('seriesRequiredMark');
+  const episodeSuggestionHint = document.getElementById('episodeSuggestionHint');
+  const releaseAtWrap = document.getElementById('releaseAtWrap');
+  const trailerClipsList = document.getElementById('trailerClipsList');
+  const addTrailerClipBtn = document.getElementById('addTrailerClipBtn');
+  const aiGenerateTrailerBtn = document.getElementById('aiGenerateTrailerBtn');
+  const top10SlotsGrid = document.getElementById('top10SlotsGrid');
+  const clearTop10Btn = document.getElementById('clearTop10Btn');
+  const episodesModal = document.getElementById('episodesModal');
+  const episodesManagerList = document.getElementById('episodesManagerList');
+  const episodesModalTitle = document.getElementById('episodesModalTitle');
+  const episodesModalSubtitle = document.getElementById('episodesModalSubtitle');
+  const addEpisodeFromSeriesBtn = document.getElementById('addEpisodeFromSeriesBtn');
+
+  const categoryVideosModal = document.getElementById('categoryVideosModal');
+  const categoryVideosManagerList = document.getElementById('categoryVideosManagerList');
+  const categoryVideosModalTitle = document.getElementById('categoryVideosModalTitle');
+  const categoryVideosModalSubtitle = document.getElementById('categoryVideosModalSubtitle');
+  const addMovieFromCategoryBtn = document.getElementById('addMovieFromCategoryBtn');
 
   const fields = {
     id: document.getElementById('videoId'),
     title: document.getElementById('videoTitle'),
+    contentType: document.getElementById('videoContentType'),
+    category: document.getElementById('videoCategory'),
     series: document.getElementById('videoSeries'),
+    seasonNumber: document.getElementById('videoSeasonNumber'),
+    episodeNumber: document.getElementById('videoEpisodeNumber'),
     discipline: document.getElementById('videoDiscipline'),
+    top10Rank: document.getElementById('videoTop10Rank'),
     speaker: document.getElementById('videoSpeaker'),
     minutes: document.getElementById('videoMinutes'),
     tag: document.getElementById('videoTag'),
+    highlight: document.getElementById('videoHighlight'),
     videoUrl: document.getElementById('videoUrl'),
+    thumbnail: document.getElementById('videoThumbnail'),
+    sortOrder: document.getElementById('videoSortOrder'),
+    comingSoon: document.getElementById('videoComingSoon'),
+    releaseAt: document.getElementById('videoReleaseAt'),
+    trailer: document.getElementById('videoTrailer'),
+    trailerTagline: document.getElementById('videoTrailerTagline'),
+    trailerTeaser: document.getElementById('videoTrailerTeaser'),
     summary: document.getElementById('videoSummary'),
+    outcomes: document.getElementById('videoOutcomes'),
     featured: document.getElementById('videoFeatured'),
     clip: document.getElementById('videoClip')
   };
 
+  let currentTrailerClips = [];
+  let currentAiMeta = null;
+  let activeManagedSeriesId = null;
+  let activeManagedCategoryId = null;
+
+  const categoryEditor = document.getElementById('categoryEditor');
+  const categoryForm = document.getElementById('categoryForm');
+  const categoryFields = {
+    id: document.getElementById('categoryId'),
+    title: document.getElementById('categoryTitleInput'),
+    goal: document.getElementById('categoryGoalInput'),
+    order: document.getElementById('categoryOrderInput'),
+    blurb: document.getElementById('categoryBlurbInput')
+  };
+
+  const seriesEditor = document.getElementById('seriesEditor');
+  const seriesForm = document.getElementById('seriesForm');
+  const seriesFields = {
+    id: document.getElementById('seriesId'),
+    title: document.getElementById('seriesTitleInput'),
+    goal: document.getElementById('seriesGoalInput'),
+    order: document.getElementById('seriesOrderInput'),
+    blurb: document.getElementById('seriesBlurbInput')
+  };
+
+  const userRows = document.getElementById('userRows');
+  const userSearch = document.getElementById('userSearch');
+  const userRoleFilter = document.getElementById('userRoleFilter');
+  const userEmpty = document.getElementById('userEmpty');
+  const userEditor = document.getElementById('userEditor');
+  const userForm = document.getElementById('userForm');
+  const userFields = {
+    id: document.getElementById('userIdInput'),
+    name: document.getElementById('userNameInput'),
+    email: document.getElementById('userEmailInput'),
+    role: document.getElementById('userRoleInput'),
+    plan: document.getElementById('userPlanInput'),
+    job: document.getElementById('userJobInput'),
+    org: document.getElementById('userOrgInput'),
+    password: document.getElementById('userPasswordInput')
+  };
+
+  const PAGE_SIZE = 10;
+  let currentPage = 1;
+  let showAllRows = false;
+
   const iconMarkup = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg>',
+    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"></path></svg>',
     edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>',
-    delete: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>'
+    delete: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>',
+    watch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path></svg>'
+  };
+
+  const PLAN_LABELS = {
+    '': 'Free Trial',
+    '6-months': '6-Month Pass',
+    '12-months': '12-Month Pass',
+    'corporate': 'Corporate Yearly',
+    'educator-sponsor': 'Educator Sponsor',
+    'admin': 'Admin Studio'
   };
 
   function node(tag, className, text) {
@@ -249,7 +386,38 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function getDisciplineName(id) {
-    return listDisciplines().find((item) => item.id === id)?.title || 'Unassigned';
+    return listDisciplines().find((item) => item.id === id)?.title || '';
+  }
+
+  function getCategoryName(video) {
+    if (!video) return 'Unassigned';
+    if (typeof video === 'string') {
+      return listCategories().find((c) => c.id === video)?.title || getDisciplineName(video) || 'Unassigned';
+    }
+    const cats = listCategories();
+    const byCatId = video.category_id && cats.find((c) => c.id === video.category_id)?.title;
+    return byCatId || video.discipline || video.category || getDisciplineName(video.series_id || video.discipline_id) || 'Unassigned';
+  }
+
+  function refreshCategoryOptions() {
+    const categories = listCategories();
+    const selectedFilter = categoryFilter?.value || '';
+    const selectedEditor = fields.category?.value || '';
+
+    categoryFilter?.replaceChildren(new Option('All categories', ''));
+    fields.category?.replaceChildren(new Option('No category / Optional', ''));
+
+    categories.forEach((cat) => {
+      categoryFilter?.add(new Option(cat.title, cat.id));
+      fields.category?.add(new Option(cat.title, cat.id));
+    });
+
+    if (categoryFilter) {
+      categoryFilter.value = categories.some((c) => c.id === selectedFilter) ? selectedFilter : '';
+    }
+    if (fields.category) {
+      fields.category.value = categories.some((c) => c.id === selectedEditor) ? selectedEditor : '';
+    }
   }
 
   function refreshDisciplineOptions() {
@@ -258,7 +426,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const selectedEditor = fields.series?.value;
 
     disciplineFilter.replaceChildren(new Option('All series', ''));
-    fields.series?.replaceChildren(new Option('Choose a series', ''));
+    fields.series?.replaceChildren(new Option('No series (Standalone)', ''));
 
     disciplines.forEach((discipline) => {
       disciplineFilter.add(new Option(discipline.title, discipline.id));
@@ -269,31 +437,45 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (fields.series) fields.series.value = disciplines.some((item) => item.id === selectedEditor) ? selectedEditor : '';
   }
 
-  function renderStats(videos, disciplines) {
+  function renderStats(videos, disciplines, users, categories) {
     const playable = videos.filter((video) => video.video_url).length;
+    const totalCollections = categories.length + disciplines.length;
     document.getElementById('statVideos').textContent = String(videos.length);
-    document.getElementById('statDisciplines').textContent = String(disciplines.length);
+    document.getElementById('statDisciplines').textContent = String(categories.length);
+    const seriesFoot = document.getElementById('statSeriesFoot');
+    if (seriesFoot) seriesFoot.textContent = `${disciplines.length} series`;
     document.getElementById('statFeatured').textContent = String(videos.filter((video) => video.featured).length);
     document.getElementById('statClips').textContent = String(videos.filter((video) => video.is_clip).length);
     document.getElementById('statPlayback').textContent = String(playable);
     document.getElementById('contentCount').textContent = String(videos.length);
     document.getElementById('navVideoCount').textContent = String(videos.length);
-    document.getElementById('pipeSeries').textContent = String(disciplines.length);
+    const navCollections = document.getElementById('navCollectionsCount');
+    if (navCollections) navCollections.textContent = String(totalCollections);
+    const totalCollEl = document.getElementById('collectionsTotalCount');
+    if (totalCollEl) totalCollEl.textContent = String(totalCollections);
+    document.getElementById('navUserCount').textContent = String(users.length);
+    const catsCountEl = document.getElementById('categoriesCount');
+    if (catsCountEl) catsCountEl.textContent = String(categories.length);
+    const seriesCountEl = document.getElementById('seriesCount');
+    if (seriesCountEl) seriesCountEl.textContent = String(disciplines.length);
+    document.getElementById('usersCount').textContent = String(users.length);
+    const pipeCollections = document.getElementById('pipeCollections');
+    if (pipeCollections) pipeCollections.textContent = String(totalCollections);
+    const pipeCollectionsLabel = document.getElementById('pipeCollectionsLabel');
+    if (pipeCollectionsLabel) pipeCollectionsLabel.textContent = `${categories.length} cats · ${disciplines.length} series`;
     document.getElementById('pipeVideos').textContent = String(videos.length);
     document.getElementById('pipeLive').textContent = String(videos.length);
   }
 
-  /* Member-facing surfaces: where catalogue content shows up for members. */
-  function renderSurfaces(videos, disciplines) {
+  function renderSurfaces(videos, disciplines, categories) {
     const list = document.getElementById('surfaceList');
     if (!list) return;
-    const clips = videos.filter((video) => video.is_clip).length;
     const playable = videos.filter((video) => video.video_url).length;
     const surfaces = [
-      { label: 'Home feed', desc: 'Hero carousel + a row per series', href: '../home/', count: videos.length },
-      { label: 'Movies', desc: 'Full catalogue grid with filters', href: '../home/#movies', count: videos.length },
-      { label: 'Series', desc: 'Browse by learning path', href: '../home/#series', count: disciplines.length },
-      { label: 'Clips', desc: 'Short highlight reels', href: '../clips/', count: clips },
+      { label: 'Home feed', desc: 'Hero carousel + Category & Top 10 rows', href: '../home/', count: videos.length },
+      { label: 'Movies', desc: 'All videos pivoted by Category', href: '../home/#movies', count: categories.length },
+      { label: 'Series', desc: 'Episodic series & Ep 1, 2, 3 playback', href: '../home/#series', count: disciplines.length },
+      { label: 'Library', desc: 'Watch history, paused & completed', href: '../home/#cartoons', count: videos.length },
       { label: 'Watch', desc: 'Player for videos with a file attached', href: '../watch/', count: playable }
     ];
     list.replaceChildren(...surfaces.map((surface) => {
@@ -310,17 +492,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     }));
   }
 
-  /* Catalogue health: real coverage metrics with progress bars. */
-  function renderHealth(videos, disciplines) {
+  function renderHealth(videos, disciplines, categories) {
     const wrap = document.getElementById('healthRows');
-    if (!wrap || !videos.length) return;
+    if (!wrap) return;
+    if (!videos.length) {
+      wrap.replaceChildren(node('p', 'chart-empty', 'Add masterclasses to measure catalogue readiness.'));
+      return;
+    }
     const total = videos.length;
+    const categoryIds = new Set(categories.map((c) => c.id));
     const disciplineIds = new Set(disciplines.map((d) => d.id));
     const rows = [
       { label: 'Playback ready', desc: 'Has a video file or URL attached', value: videos.filter((v) => v.video_url).length },
-      { label: 'Assigned to a series', desc: 'Linked to a discipline below', value: videos.filter((v) => disciplineIds.has(v.series_id || v.discipline_id)).length },
+      { label: 'Assigned to a Category or Series', desc: 'Organized for student browsing', value: videos.filter((v) => categoryIds.has(v.category_id) || disciplineIds.has(v.series_id || v.discipline_id)).length },
       { label: 'Featured on Home', desc: 'Pinned for members to discover', value: videos.filter((v) => v.featured).length },
-      { label: 'Quick clips', desc: 'Shown on the Clips page', value: videos.filter((v) => v.is_clip).length }
+      { label: 'Top 10 curated', desc: 'Assigned to Home Top #1–#10', value: videos.filter((v) => Number(v.top10_rank) >= 1 && Number(v.top10_rank) <= 10).length }
     ];
     wrap.replaceChildren(...rows.map((row) => {
       const pct = Math.round((row.value / total) * 100);
@@ -337,20 +523,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     }));
   }
 
-  function renderChart(videos, disciplines) {
+  function renderChart(videos, disciplines, categories) {
     disciplineChart.replaceChildren();
-    if (!disciplines.length) {
-      disciplineChart.append(node('p', 'chart-empty', 'Add a discipline to see a catalogue breakdown.'));
+    const groups = categories.length ? categories : disciplines;
+    if (!groups.length) {
+      disciplineChart.append(node('p', 'chart-empty', 'Add a category or series to see a catalogue breakdown.'));
       return;
     }
 
-    const counts = disciplines
-      .map((discipline) => ({
-        ...discipline,
-        count: videos.filter((video) => video.discipline_id === discipline.id).length
+    const counts = groups
+      .map((item) => ({
+        ...item,
+        count: videos.filter((v) => (
+          categories.length
+            ? (v.category_id === item.id || (!v.category_id && v.discipline_id === item.id))
+            : ((v.series_id || v.discipline_id) === item.id)
+        )).length
       }))
       .sort((a, b) => b.count - a.count || a.sort_order - b.sort_order)
-      .slice(0, 6);
+      .slice(0, 7);
     const max = Math.max(1, ...counts.map((item) => item.count));
 
     counts.forEach((item) => {
@@ -365,29 +556,168 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  function renderDisciplines(videos, disciplines) {
-    disciplineGrid.replaceChildren();
-    disciplines.forEach((discipline) => {
-      const count = videos.filter((video) => video.discipline_id === discipline.id).length;
+  /* ── Categories Grid (Full CRUD + Category Videos Manager) ────────────── */
+  function getCategoryVideos(categoryId, videos = listVideos()) {
+    return videos
+      .filter((v) => v.category_id === categoryId || (!v.category_id && v.discipline_id === categoryId))
+      .sort((a, b) => (Number(a.sort_order) || 999) - (Number(b.sort_order) || 999));
+  }
+
+  function renderCategories(videos, categories) {
+    if (!categoryGrid) return;
+    categoryGrid.replaceChildren();
+    categories.forEach((cat) => {
+      const attached = getCategoryVideos(cat.id, videos);
+      const count = attached.length;
+      const epCount = attached.filter((v) => v.content_type === 'series_episode').length;
+      const movieCount = count - epCount;
       const card = node('article', 'discipline-card');
-      const symbol = node('span', 'discipline-symbol', (discipline.title || '?').trim().charAt(0).toUpperCase());
+
+      const top = node('div', 'discipline-card-top');
+      const symbol = node('span', 'discipline-symbol', (cat.title || '?').trim().charAt(0).toUpperCase());
       symbol.setAttribute('aria-hidden', 'true');
       const copy = node('span', 'discipline-card-copy');
+      const parts = [];
+      if (movieCount) parts.push(`${movieCount} ${movieCount === 1 ? 'movie' : 'movies'}`);
+      if (epCount) parts.push(`${epCount} ${epCount === 1 ? 'episode' : 'episodes'}`);
+      if (!parts.length) parts.push('0 videos');
       copy.append(
-        node('strong', '', discipline.title),
-        node('span', '', `${count} ${count === 1 ? 'masterclass' : 'masterclasses'}`)
+        node('strong', '', cat.title || cat.name || 'Untitled Category'),
+        node('span', '', `${parts.join(' · ')} · ${cat.goal || 'Movie Category'}`)
       );
-      card.append(symbol, copy);
-      disciplineGrid.append(card);
+      top.append(symbol, copy);
+
+      const blurb = node('p', 'discipline-blurb', cat.blurb || 'No description added yet.');
+      const meta = node('div', 'discipline-card-meta');
+
+      const leftBtns = node('div', 'discipline-card-actions');
+      const manageBtn = node('button', 'series-card-btn', `Videos (${count})`);
+      manageBtn.type = 'button';
+      manageBtn.dataset.categoryAction = 'videos';
+      manageBtn.dataset.id = cat.id;
+
+      const addMovieBtn = node('button', 'series-card-btn', '+ Movie');
+      addMovieBtn.type = 'button';
+      addMovieBtn.dataset.categoryAction = 'add-movie';
+      addMovieBtn.dataset.id = cat.id;
+      leftBtns.append(manageBtn, addMovieBtn);
+
+      const actions = node('div', 'discipline-card-actions');
+      const editBtn = node('button', 'row-action');
+      editBtn.type = 'button';
+      editBtn.setAttribute('aria-label', `Edit ${cat.title}`);
+      editBtn.dataset.categoryAction = 'edit';
+      editBtn.dataset.id = cat.id;
+      editBtn.innerHTML = iconMarkup.edit;
+
+      const delBtn = node('button', 'row-action is-danger');
+      delBtn.type = 'button';
+      delBtn.setAttribute('aria-label', `Delete ${cat.title}`);
+      delBtn.dataset.categoryAction = 'delete';
+      delBtn.dataset.id = cat.id;
+      delBtn.innerHTML = iconMarkup.delete;
+
+      actions.append(editBtn, delBtn);
+      meta.append(leftBtns, actions);
+
+      card.append(top, blurb, meta);
+      categoryGrid.append(card);
     });
-    if (!disciplines.length) {
-      disciplineGrid.append(node('p', 'chart-empty', 'No disciplines in the local catalogue yet.'));
+    if (!categories.length) {
+      categoryGrid.append(node('p', 'chart-empty', 'No categories yet. Click "+ Add category" to create movie categories.'));
     }
   }
 
-  function createAction(label, action, id, icon) {
-    const button = node('button', 'row-action');
+  /* ── Series Grid (Full CRUD + Episode Manager) ─────────────────────────── */
+  function getSeriesVideos(seriesId, videos = listVideos()) {
+    return videos
+      .filter((v) => v.series_id === seriesId || (v.discipline_id === seriesId && !v.category_id) || (v.discipline_id === seriesId && v.content_type === 'series_episode'))
+      .sort((a, b) => {
+        const sa = Number(a.season_number) || 1;
+        const sb = Number(b.season_number) || 1;
+        if (sa !== sb) return sa - sb;
+        const ea = Number(a.episode_number) || Number(a.sort_order) || 999;
+        const eb = Number(b.episode_number) || Number(b.sort_order) || 999;
+        return ea - eb;
+      });
+  }
+
+  function getNextEpisodeNumber(seriesId, videos = listVideos()) {
+    const eps = getSeriesVideos(seriesId, videos).filter((v) => v.content_type === 'series_episode' || v.episode_number);
+    const maxEp = eps.reduce((m, v) => Math.max(m, Number(v.episode_number) || 0), 0);
+    return maxEp + 1;
+  }
+
+  function renderDisciplines(videos, disciplines) {
+    disciplineGrid.replaceChildren();
+    disciplines.forEach((discipline) => {
+      const attached = getSeriesVideos(discipline.id, videos);
+      const count = attached.length;
+      const epCount = attached.filter((v) => v.content_type === 'series_episode').length;
+      const movieCount = count - epCount;
+      const nextEp = getNextEpisodeNumber(discipline.id, videos);
+      const card = node('article', 'discipline-card');
+
+      const top = node('div', 'discipline-card-top');
+      const symbol = node('span', 'discipline-symbol', (discipline.title || '?').trim().charAt(0).toUpperCase());
+      symbol.setAttribute('aria-hidden', 'true');
+      const copy = node('span', 'discipline-card-copy');
+      const parts = [];
+      if (epCount) parts.push(`${epCount} ${epCount === 1 ? 'episode' : 'episodes'}`);
+      if (movieCount) parts.push(`${movieCount} ${movieCount === 1 ? 'movie' : 'movies'}`);
+      if (!parts.length) parts.push('0 videos');
+      copy.append(
+        node('strong', '', discipline.title || discipline.name || 'Untitled Series'),
+        node('span', '', `${parts.join(' · ')} · ${discipline.goal || 'Category & Series'}`)
+      );
+      top.append(symbol, copy);
+
+      const blurb = node('p', 'discipline-blurb', discipline.blurb || 'No description added yet.');
+      const meta = node('div', 'discipline-card-meta');
+
+      const leftBtns = node('div', 'discipline-card-actions');
+      const manageEpsBtn = node('button', 'series-card-btn', `Episodes (${epCount})`);
+      manageEpsBtn.type = 'button';
+      manageEpsBtn.dataset.seriesAction = 'episodes';
+      manageEpsBtn.dataset.id = discipline.id;
+
+      const addEpBtn = node('button', 'series-card-btn', `+ Ep ${nextEp}`);
+      addEpBtn.type = 'button';
+      addEpBtn.dataset.seriesAction = 'add-episode';
+      addEpBtn.dataset.id = discipline.id;
+      leftBtns.append(manageEpsBtn, addEpBtn);
+
+      const actions = node('div', 'discipline-card-actions');
+      const editBtn = node('button', 'row-action');
+      editBtn.type = 'button';
+      editBtn.setAttribute('aria-label', `Edit ${discipline.title}`);
+      editBtn.dataset.seriesAction = 'edit';
+      editBtn.dataset.id = discipline.id;
+      editBtn.innerHTML = iconMarkup.edit;
+
+      const delBtn = node('button', 'row-action is-danger');
+      delBtn.type = 'button';
+      delBtn.setAttribute('aria-label', `Delete ${discipline.title}`);
+      delBtn.dataset.seriesAction = 'delete';
+      delBtn.dataset.id = discipline.id;
+      delBtn.innerHTML = iconMarkup.delete;
+
+      actions.append(editBtn, delBtn);
+      meta.append(leftBtns, actions);
+
+      card.append(top, blurb, meta);
+      disciplineGrid.append(card);
+    });
+    if (!disciplines.length) {
+      disciplineGrid.append(node('p', 'chart-empty', 'No categories or series in the catalogue yet.'));
+    }
+  }
+
+  /* ── Masterclasses Table with Filter & Pagination ──────────────────────── */
+  function createAction(label, action, id, icon, extraClass = '') {
+    const button = node('button', `row-action${extraClass ? ' ' + extraClass : ''}`);
     button.type = 'button';
+    button.title = label;
     button.setAttribute('aria-label', `${label} masterclass`);
     button.dataset.action = action;
     button.dataset.id = id;
@@ -397,127 +727,760 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderTable(videos) {
     const query = searchInput.value.trim().toLowerCase();
+    const catId = categoryFilter?.value || '';
     const disciplineId = disciplineFilter.value;
+    const statusVal = statusFilter?.value || '';
+
     const filtered = videos.filter((video) => {
-      const matchesQuery = !query || `${video.title} ${video.speaker} ${video.tag}`.toLowerCase().includes(query);
-      return matchesQuery && (!disciplineId || video.discipline_id === disciplineId);
+      const hay = `${video.title} ${video.speaker} ${video.tag} ${video.discipline || ''}`.toLowerCase();
+      if (query && !hay.includes(query)) return false;
+      if (catId && !(video.category_id === catId || (!video.category_id && video.discipline_id === catId))) return false;
+      if (disciplineId && !((video.series_id === disciplineId) || (video.discipline_id === disciplineId && !video.category_id))) return false;
+      if (statusVal === 'movie' && video.content_type === 'series_episode') return false;
+      if (statusVal === 'episode' && video.content_type !== 'series_episode') return false;
+      if (statusVal === 'coming-soon' && !isComingSoon(video)) return false;
+      if (statusVal === 'top10' && !(Number(video.top10_rank) >= 1 && Number(video.top10_rank) <= 10)) return false;
+      if (statusVal === 'featured' && !video.featured) return false;
+      if (statusVal === 'clip' && !video.is_clip) return false;
+      if (statusVal === 'playable' && !video.video_url) return false;
+      if (statusVal === 'no-video' && video.video_url) return false;
+      return true;
     });
 
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = showAllRows ? 0 : (currentPage - 1) * PAGE_SIZE;
+    const pageItems = showAllRows ? filtered : filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
     contentRows.replaceChildren();
-    filtered.slice(0, 8).forEach((video) => {
+    pageItems.forEach((video) => {
       const row = document.createElement('tr');
       const titleCell = document.createElement('td');
       const titleWrap = node('div', 'masterclass-cell');
       const art = node('span', 'masterclass-art');
-      art.innerHTML = iconMarkup.play;
+      if (video.thumbnail_url) {
+        const img = document.createElement('img');
+        img.src = assetUrl(video.thumbnail_url);
+        img.alt = '';
+        art.append(img);
+      } else {
+        art.innerHTML = iconMarkup.play;
+      }
       art.setAttribute('aria-hidden', 'true');
       const info = node('span', 'masterclass-info');
+      const epPrefix =
+        video.content_type === 'series_episode'
+          ? `S${video.season_number || 1}:E${video.episode_number || 1} · `
+          : '';
       info.append(
-        node('strong', '', video.title),
+        node('strong', '', `${epPrefix}${video.title}`),
         node('span', '', video.speaker || 'Executive Faculty')
       );
       titleWrap.append(art, info);
       titleCell.append(titleWrap);
 
-      const disciplineCell = node('td', 'discipline-cell', video.discipline || getDisciplineName(video.series_id || video.discipline_id));
+      const catLabel = getCategoryName(video);
+      const serName = getDisciplineName(video.series_id || (video.content_type === 'series_episode' ? video.discipline_id : ''));
+      const combinedLabel = serName && serName !== catLabel ? `${catLabel} · ${serName}` : catLabel;
+      const disciplineCell = node('td', 'discipline-cell', combinedLabel);
       const lengthCell = node('td', '', `${Number(video.minutes) || 0} min`);
+
+      const playbackCell = document.createElement('td');
+      const playbackPill = node(
+        'span',
+        `playback-pill${video.video_url ? '' : ' is-missing'}`,
+        video.video_url ? 'Video ready' : 'No video URL'
+      );
+      playbackCell.append(playbackPill);
+
       const statusCell = document.createElement('td');
-      const badge = node('span', `status-badge${video.featured ? ' featured' : ''}`);
-      badge.append(node('span'), document.createTextNode(video.featured ? 'Featured' : video.is_clip ? 'Highlight' : 'In catalogue'));
-      statusCell.append(badge);
+      const stack = node('div', 'status-stack');
+      if (isComingSoon(video)) {
+        stack.append(node('span', 'status-badge is-soon', `Soon · ${formatReleaseLabel(video.release_at)}`));
+      } else if (video.coming_soon && video.release_at) {
+        stack.append(node('span', 'status-badge featured', 'Unlocked'));
+      }
+      if (Number(video.top10_rank) >= 1 && Number(video.top10_rank) <= 10) {
+        stack.append(node('span', 'status-badge is-top10', `Top #${video.top10_rank}`));
+      }
+      if (video.content_type === 'series_episode') {
+        stack.append(node('span', 'status-badge is-ep', `Ep ${video.episode_number || 1}`));
+      }
+      if (!stack.children.length) {
+        const badge = node('span', `status-badge${video.featured ? ' featured' : ''}`);
+        badge.append(node('span'), document.createTextNode(video.featured ? 'Featured' : video.is_clip ? 'Highlight' : 'Live'));
+        stack.append(badge);
+      }
+      statusCell.append(stack);
+
       const actionsCell = document.createElement('td');
       const actions = node('span', 'row-actions');
+
+      const previewLink = node('a', 'row-action');
+      previewLink.href = watchLink(video.id);
+      previewLink.target = '_blank';
+      previewLink.rel = 'noopener';
+      previewLink.title = 'Open player';
+      previewLink.setAttribute('aria-label', `Preview ${video.title}`);
+      previewLink.innerHTML = iconMarkup.watch;
+
       actions.append(
+        previewLink,
+        createAction(video.featured ? 'Unfeature' : 'Feature', 'toggle-featured', video.id, 'star', video.featured ? 'is-starred' : ''),
         createAction('Edit', 'edit', video.id, 'edit'),
-        createAction('Delete', 'delete', video.id, 'delete')
+        createAction('Delete', 'delete', video.id, 'delete', 'is-danger')
       );
       actionsCell.append(actions);
-      row.append(titleCell, disciplineCell, lengthCell, statusCell, actionsCell);
+      row.append(titleCell, disciplineCell, lengthCell, playbackCell, statusCell, actionsCell);
       contentRows.append(row);
     });
 
     emptyState.hidden = filtered.length > 0;
-    const shown = Math.min(filtered.length, 8);
-    document.getElementById('tableSummary').textContent = filtered.length > shown
-      ? `Showing ${shown} of ${filtered.length} matching items`
-      : `Showing ${shown} of ${videos.length} items`;
+    const rangeStart = filtered.length ? startIdx + 1 : 0;
+    const rangeEnd = showAllRows ? filtered.length : Math.min(startIdx + PAGE_SIZE, filtered.length);
+    document.getElementById('tableSummary').textContent = filtered.length
+      ? `Showing ${rangeStart}–${rangeEnd} of ${filtered.length} matching items`
+      : `Showing 0 of ${videos.length} items`;
+
+    if (pageStatus) pageStatus.textContent = showAllRows ? `All (${filtered.length})` : `Page ${currentPage} of ${totalPages}`;
+    if (prevPageBtn) prevPageBtn.disabled = showAllRows || currentPage <= 1;
+    if (nextPageBtn) nextPageBtn.disabled = showAllRows || currentPage >= totalPages;
+    if (showAllBtn) {
+      showAllBtn.classList.toggle('is-active', showAllRows);
+      showAllBtn.textContent = showAllRows ? 'Paginate (10)' : 'Show all';
+    }
+  }
+
+  function renderTop10Slots(videos) {
+    if (!top10SlotsGrid) return;
+    top10SlotsGrid.replaceChildren();
+    for (let rank = 1; rank <= 10; rank++) {
+      const card = node('div', 'top10-slot-card');
+      const badge = node('span', 'top10-slot-num', `#${rank}`);
+      const sel = document.createElement('select');
+      sel.className = 'top10-slot-select';
+      sel.setAttribute('aria-label', `Top 10 slot ${rank}`);
+      sel.add(new Option('— Empty slot —', ''));
+      const currentHolder = videos.find((v) => Number(v.top10_rank) === rank);
+      videos.forEach((v) => {
+        const soonMark = isComingSoon(v) ? ' [Coming Soon]' : '';
+        const cat = getCategoryName(v);
+        sel.add(new Option(`${v.title} (${cat})${soonMark}`, v.id));
+      });
+      sel.value = currentHolder ? currentHolder.id : '';
+      sel.addEventListener('change', () => {
+        setTop10Slot(rank, sel.value || null);
+        render();
+        showToast(sel.value ? `Top #${rank} updated.` : `Top #${rank} cleared.`);
+      });
+      card.append(badge, sel);
+      top10SlotsGrid.append(card);
+    }
+  }
+
+  /* ── Learners & Activity Directory ─────────────────────────────────────── */
+  function renderUsers(users) {
+    const query = (userSearch?.value || '').trim().toLowerCase();
+    const roleVal = userRoleFilter?.value || '';
+
+    const kpiWrap = document.getElementById('userKpis');
+    if (kpiWrap) {
+      const admins = users.filter((u) => u.role === 'admin').length;
+      const members = users.filter((u) => u.role !== 'admin').length;
+      const paidPlans = users.filter((u) => u.plan && u.plan !== 'admin').length;
+      const progressEntries = Object.values(getProgressMap());
+      const completedCount = progressEntries.filter((e) => e?.completed).length;
+      const kpis = [
+        { label: 'TOTAL ACCOUNTS', val: users.length },
+        { label: 'ADMINS', val: admins },
+        { label: 'MEMBERS & PAID PLANS', val: `${members} (${paidPlans} paid)` },
+        { label: 'COMPLETED LESSONS', val: completedCount }
+      ];
+      kpiWrap.replaceChildren(...kpis.map((k) => {
+        const box = node('div', 'user-kpi');
+        box.append(node('small', '', k.label), node('strong', '', String(k.val)));
+        return box;
+      }));
+    }
+
+    const filtered = users.filter((u) => {
+      const hay = `${u.name || ''} ${u.email || ''} ${u.organization || ''} ${u.job_role || ''}`.toLowerCase();
+      if (query && !hay.includes(query)) return false;
+      if (roleVal && u.role !== roleVal) return false;
+      return true;
+    });
+
+    if (userRows) {
+      userRows.replaceChildren();
+      filtered.forEach((user) => {
+        const row = document.createElement('tr');
+        const accountCell = document.createElement('td');
+        const info = node('div', 'masterclass-info');
+        info.append(
+          node('strong', '', user.name || 'Unnamed'),
+          node('span', '', `${user.email}${user.builtIn ? ' · Demo account' : ''}`)
+        );
+        accountCell.append(info);
+
+        const roleCell = document.createElement('td');
+        roleCell.append(node('span', `role-pill${user.role === 'admin' ? ' is-admin' : ''}`, user.role === 'admin' ? 'Admin' : 'Member'));
+
+        const orgCell = node('td', 'discipline-cell', user.organization || user.job_role || '—');
+
+        const planCell = document.createElement('td');
+        planCell.append(node('span', 'plan-pill', PLAN_LABELS[user.plan || ''] || user.plan || 'Standard'));
+
+        const actionsCell = document.createElement('td');
+        const actions = node('span', 'row-actions');
+
+        const editBtn = node('button', 'row-action');
+        editBtn.type = 'button';
+        editBtn.title = 'Edit account';
+        editBtn.setAttribute('aria-label', `Edit ${user.name}`);
+        editBtn.dataset.userAction = 'edit';
+        editBtn.dataset.email = user.email;
+        editBtn.innerHTML = iconMarkup.edit;
+        actions.append(editBtn);
+
+        if (!user.builtIn) {
+          const delBtn = node('button', 'row-action is-danger');
+          delBtn.type = 'button';
+          delBtn.title = 'Remove account';
+          delBtn.setAttribute('aria-label', `Remove ${user.name}`);
+          delBtn.dataset.userAction = 'delete';
+          delBtn.dataset.email = user.email;
+          delBtn.innerHTML = iconMarkup.delete;
+          actions.append(delBtn);
+        }
+
+        actionsCell.append(actions);
+        row.append(accountCell, roleCell, orgCell, planCell, actionsCell);
+        userRows.append(row);
+      });
+    }
+
+    if (userEmpty) userEmpty.hidden = filtered.length > 0;
+    const summary = document.getElementById('userSummary');
+    if (summary) summary.textContent = `Showing ${filtered.length} of ${users.length} accounts`;
+  }
+
+  function renderLearnerActivity(videos) {
+    const wrap = document.getElementById('learnerProgressRows');
+    if (!wrap) return;
+    const progress = getProgressMap();
+    const favs = new Set(getFavoriteIds());
+    const entries = Object.entries(progress);
+
+    if (!entries.length && !favs.size) {
+      wrap.replaceChildren(node('p', 'chart-empty', 'No watch history or saved masterclasses recorded on this device yet.'));
+      return;
+    }
+
+    const cards = entries
+      .sort((a, b) => new Date(b[1]?.updated_at || 0) - new Date(a[1]?.updated_at || 0))
+      .slice(0, 8)
+      .map(([videoId, entry]) => {
+        const video = videos.find((v) => v.id === videoId);
+        if (!video) return null;
+        const card = node('article', 'activity-card');
+        const head = node('div', 'activity-card-head');
+        head.append(
+          node('strong', '', video.title),
+          node('span', `status-badge${entry.completed ? ' featured' : ''}`, entry.completed ? 'Completed' : 'In progress')
+        );
+        const minsWatched = Math.floor((Number(entry.position) || 0) / 60);
+        const pct = entry.completed
+          ? 100
+          : Math.min(99, Math.round(((Number(entry.position) || 0) / Math.max(60, (Number(video.minutes) || 30) * 60)) * 100));
+        const track = node('div', 'health-track');
+        const fill = node('div', 'health-fill');
+        fill.style.width = `${Math.max(6, pct)}%`;
+        track.append(fill);
+        const meta = node('div', 'activity-card-meta');
+        meta.append(
+          node('span', '', `${minsWatched} / ${video.minutes} min (${pct}%)`),
+          node('span', '', favs.has(video.id) ? 'Saved in My List' : video.speaker || 'Faculty')
+        );
+        card.append(head, track, meta);
+        return card;
+      })
+      .filter(Boolean);
+
+    wrap.replaceChildren(...(cards.length ? cards : [node('p', 'chart-empty', 'No active learner sessions yet.')]));
   }
 
   function render() {
+    const categories = listCategories();
     const disciplines = listDisciplines();
     const videos = listVideos();
+    const users = listUsers();
+    refreshCategoryOptions();
     refreshDisciplineOptions();
-    renderStats(videos, disciplines);
-    renderChart(videos, disciplines);
+    renderStats(videos, disciplines, users, categories);
+    renderChart(videos, disciplines, categories);
+    renderCategories(videos, categories);
     renderDisciplines(videos, disciplines);
-    renderSurfaces(videos, disciplines);
-    renderHealth(videos, disciplines);
+    renderSurfaces(videos, disciplines, categories);
+    renderHealth(videos, disciplines, categories);
     renderTable(videos);
+    renderTop10Slots(videos);
+    renderUsers(users);
+    renderLearnerActivity(videos);
+    if (episodesModal?.open && activeManagedSeriesId) {
+      renderEpisodesModal(activeManagedSeriesId);
+    }
+    if (categoryVideosModal?.open && activeManagedCategoryId) {
+      renderCategoryVideosModal(activeManagedCategoryId);
+    }
   }
 
-  function openEditor(video = null) {
+  /* ── Masterclass Modal, AI Trailer Studio & Episode Controls ───────────── */
+  function syncEditorVisibility() {
+    const isEpisode = fields.contentType?.value === 'series_episode';
+    if (episodeFieldsRow) episodeFieldsRow.hidden = !isEpisode;
+    if (seriesRequiredMark) seriesRequiredMark.hidden = !isEpisode;
+    if (releaseAtWrap) releaseAtWrap.hidden = !fields.comingSoon?.checked;
+    if (isEpisode && episodeSuggestionHint && fields.series?.value) {
+      const nextEp = getNextEpisodeNumber(fields.series.value);
+      episodeSuggestionHint.textContent = `Next: Ep ${nextEp}`;
+    } else if (episodeSuggestionHint) {
+      episodeSuggestionHint.textContent = '';
+    }
+  }
+
+  function renderTrailerClips() {
+    if (!trailerClipsList) return;
+    trailerClipsList.replaceChildren();
+    if (!currentTrailerClips.length) {
+      trailerClipsList.append(node('p', 'subbox-note', 'No highlight clips yet. Click "AI Generate Highlights" or "+ Add clip".'));
+      return;
+    }
+    currentTrailerClips.forEach((clip, idx) => {
+      const row = node('div', 'trailer-clip-row');
+
+      const nameIn = document.createElement('input');
+      nameIn.type = 'text';
+      nameIn.placeholder = 'Clip name';
+      nameIn.value = clip.name || '';
+      nameIn.addEventListener('input', () => { currentTrailerClips[idx].name = nameIn.value; });
+
+      const startIn = document.createElement('input');
+      startIn.type = 'number';
+      startIn.min = '0';
+      startIn.placeholder = 'Start s';
+      startIn.title = 'Start second';
+      startIn.value = String(clip.startSec ?? 0);
+      startIn.addEventListener('input', () => { currentTrailerClips[idx].startSec = Math.max(0, Number(startIn.value) || 0); });
+
+      const endIn = document.createElement('input');
+      endIn.type = 'number';
+      endIn.min = '1';
+      endIn.placeholder = 'End s';
+      endIn.title = 'End second';
+      endIn.value = String(clip.endSec ?? 15);
+      endIn.addEventListener('input', () => { currentTrailerClips[idx].endSec = Math.max(0, Number(endIn.value) || 0); });
+
+      const noteIn = document.createElement('input');
+      noteIn.type = 'text';
+      noteIn.placeholder = 'Highlight note / hook';
+      noteIn.value = clip.note || '';
+      noteIn.addEventListener('input', () => { currentTrailerClips[idx].note = noteIn.value; });
+
+      const rmBtn = node('button', 'clip-remove-btn', '×');
+      rmBtn.type = 'button';
+      rmBtn.setAttribute('aria-label', 'Remove highlight clip');
+      rmBtn.addEventListener('click', () => {
+        currentTrailerClips.splice(idx, 1);
+        renderTrailerClips();
+      });
+
+      row.append(nameIn, startIn, endIn, noteIn, rmBtn);
+      trailerClipsList.append(row);
+    });
+  }
+
+  async function sampleVideoMetadataAndFrames(rawUrl) {
+    const resolved = rawUrl ? assetUrl(rawUrl) : '';
+    if (!resolved) return { durationSeconds: 0, frames: [] };
+    return new Promise((resolve) => {
+      const vid = document.createElement('video');
+      vid.crossOrigin = 'anonymous';
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+
+      let done = false;
+      const finish = (result) => {
+        if (done) return;
+        done = true;
+        vid.removeAttribute('src');
+        vid.load();
+        resolve(result);
+      };
+
+      const timer = setTimeout(() => finish({ durationSeconds: 0, frames: [] }), 4500);
+
+      vid.addEventListener('error', () => {
+        clearTimeout(timer);
+        finish({ durationSeconds: 0, frames: [] });
+      });
+
+      vid.addEventListener('loadedmetadata', async () => {
+        const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? Math.floor(vid.duration) : 0;
+        if (!dur) {
+          clearTimeout(timer);
+          finish({ durationSeconds: 0, frames: [] });
+          return;
+        }
+        const marks = [0.15, 0.5, 0.8].map((r) => Math.max(0.2, Math.min(dur - 0.2, dur * r)));
+        const frames = [];
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+
+        for (const sec of marks) {
+          try {
+            await new Promise((resSeek) => {
+              const onSeek = () => { vid.removeEventListener('seeked', onSeek); resSeek(); };
+              vid.addEventListener('seeked', onSeek);
+              vid.currentTime = sec;
+              setTimeout(resSeek, 900);
+            });
+            ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+            frames.push(canvas.toDataURL('image/jpeg', 0.65));
+          } catch (_) {
+            // Tainted cross-origin video or unsupported frame read -> skip frames gracefully
+          }
+        }
+        clearTimeout(timer);
+        finish({ durationSeconds: dur, frames });
+      });
+
+      vid.src = resolved;
+    });
+  }
+
+  function openEditor(video = null, preset = null) {
+    refreshCategoryOptions();
     refreshDisciplineOptions();
     videoForm.reset();
+    const contentType = preset?.contentType || video?.content_type || 'movie';
+    const defaultCategoryId =
+      preset?.categoryId ||
+      video?.category_id ||
+      (video && !video.series_id && listCategories().some((c) => c.id === video.discipline_id) ? video.discipline_id : '') ||
+      listCategories()[0]?.id ||
+      '';
+    const defaultSeriesId =
+      preset?.seriesId ||
+      video?.series_id ||
+      (contentType === 'series_episode' ? (video?.discipline_id || listDisciplines()[0]?.id || '') : '');
+
     fields.id.value = video?.id || '';
     fields.title.value = video?.title || '';
-    fields.series.value = video?.series_id || video?.discipline_id || listDisciplines()[0]?.id || '';
-    fields.discipline.value = video?.discipline || video?.tag || '';
+    if (fields.contentType) fields.contentType.value = contentType;
+    if (fields.category) fields.category.value = defaultCategoryId;
+    fields.series.value = defaultSeriesId;
+    if (fields.seasonNumber) fields.seasonNumber.value = String(video?.season_number || preset?.seasonNumber || 1);
+    if (fields.episodeNumber) {
+      fields.episodeNumber.value = String(
+        video?.episode_number || preset?.episodeNumber || (defaultSeriesId ? getNextEpisodeNumber(defaultSeriesId) : 1)
+      );
+    }
+    const matchedAutoName =
+      listCategories().find((c) => c.id === defaultCategoryId)?.title ||
+      listDisciplines().find((d) => d.id === defaultSeriesId)?.title ||
+      '';
+    fields.discipline.value = video?.discipline && video.discipline !== matchedAutoName ? video.discipline : '';
+    if (fields.top10Rank) fields.top10Rank.value = video?.top10_rank ? String(video.top10_rank) : '';
     fields.speaker.value = video?.speaker || '';
     fields.minutes.value = String(video?.minutes || 30);
     fields.tag.value = video?.tag || '';
+    fields.highlight.value = video?.highlight || '';
     fields.videoUrl.value = video?.video_url || '';
+    fields.thumbnail.value = video?.thumbnail_url || '';
+    fields.sortOrder.value = String(video?.sort_order || listVideos().length + 1);
+    if (fields.comingSoon) fields.comingSoon.checked = Boolean(video?.coming_soon);
+    if (fields.releaseAt) fields.releaseAt.value = video?.release_at || '';
+    fields.trailer.value = video?.trailer_url || '';
+    if (fields.trailerTagline) fields.trailerTagline.value = video?.ai_trailer_meta?.tagline || '';
+    if (fields.trailerTeaser) fields.trailerTeaser.value = video?.ai_trailer_meta?.teaserSummary || '';
     fields.summary.value = video?.summary || '';
+    fields.outcomes.value = Array.isArray(video?.outcomes) ? video.outcomes.join(', ') : '';
     fields.featured.checked = Boolean(video?.featured);
     fields.clip.checked = Boolean(video?.is_clip);
-    document.getElementById('editorTitle').textContent = video ? 'Edit masterclass' : 'New masterclass';
+
+    currentTrailerClips = Array.isArray(video?.trailers)
+      ? video.trailers.map((c) => ({ ...c }))
+      : [];
+    currentAiMeta = video?.ai_trailer_meta ? { ...video.ai_trailer_meta } : null;
+
+    syncEditorVisibility();
+    renderTrailerClips();
+    const uploadStatusEl = document.getElementById('uploadVideoStatus');
+    if (uploadStatusEl) {
+      uploadStatusEl.hidden = true;
+      uploadStatusEl.textContent = '';
+      uploadStatusEl.className = 'upload-status';
+    }
+    document.getElementById('editorTitle').textContent = video
+      ? 'Edit video'
+      : (contentType === 'series_episode' ? 'New series episode' : 'New video / movie');
     videoEditor.showModal();
     fields.title.focus();
   }
 
+  fields.contentType?.addEventListener('change', syncEditorVisibility);
+  fields.series?.addEventListener('change', () => {
+    if (!fields.id.value && fields.contentType?.value === 'series_episode' && fields.series.value) {
+      fields.episodeNumber.value = String(getNextEpisodeNumber(fields.series.value));
+    }
+    syncEditorVisibility();
+  });
+  fields.comingSoon?.addEventListener('change', syncEditorVisibility);
+
+  addTrailerClipBtn?.addEventListener('click', () => {
+    currentTrailerClips.push({
+      name: `Highlight ${currentTrailerClips.length + 1}`,
+      startSec: 0,
+      endSec: 15,
+      note: ''
+    });
+    renderTrailerClips();
+  });
+
+  aiGenerateTrailerBtn?.addEventListener('click', async () => {
+    const titleVal = fields.title.value.trim();
+    if (!titleVal) {
+      showToast('Enter a Title first so AI can generate trailer highlights.', true);
+      fields.title.focus();
+      return;
+    }
+
+    const originalLabel = aiGenerateTrailerBtn.textContent;
+    aiGenerateTrailerBtn.disabled = true;
+    aiGenerateTrailerBtn.textContent = 'Analyzing video...';
+
+    try {
+      const sampled = await sampleVideoMetadataAndFrames(fields.videoUrl.value.trim());
+      const catTitle = getCategoryName(fields.category?.value || fields.series?.value || '');
+      const res = await fetch('/api/ai/generate-trailer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: titleVal,
+          category: fields.discipline.value.trim() || catTitle,
+          speaker: fields.speaker.value.trim(),
+          minutes: Number(fields.minutes.value) || 30,
+          durationSeconds: sampled.durationSeconds || undefined,
+          summary: fields.summary.value.trim(),
+          outcomes: fields.outcomes.value.split(/[\n,]/).map((s) => s.trim()).filter(Boolean),
+          contentType: fields.contentType?.value || 'movie',
+          frames: sampled.frames
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'AI trailer generation failed.');
+      }
+
+      if (fields.trailerTagline) fields.trailerTagline.value = data.trailerTagline || '';
+      if (fields.trailerTeaser) fields.trailerTeaser.value = data.teaserSummary || '';
+      if (fields.highlight && !fields.highlight.value.trim() && data.highlightBadge) {
+        fields.highlight.value = data.highlightBadge;
+      }
+      currentTrailerClips = Array.isArray(data.clips) ? data.clips.map((c) => ({ ...c })) : [];
+      currentAiMeta = {
+        tagline: data.trailerTagline || '',
+        teaserSummary: data.teaserSummary || '',
+        generatedAt: data.generatedAt || new Date().toISOString()
+      };
+      renderTrailerClips();
+      showToast('AI trailer highlights generated! You can edit any timestamp or clip below.');
+    } catch (err) {
+      showToast(err.message || 'Could not generate AI highlights.', true);
+    } finally {
+      aiGenerateTrailerBtn.disabled = false;
+      aiGenerateTrailerBtn.textContent = originalLabel;
+    }
+  });
+
+  clearTop10Btn?.addEventListener('click', () => {
+    const videos = listVideos();
+    videos.forEach((v) => {
+      if (v.top10_rank) saveVideo({ ...v, top10_rank: null });
+    });
+    render();
+    showToast('Top 10 lineup cleared.');
+  });
+
   document.querySelectorAll('[data-new-video]').forEach((button) => {
     button.addEventListener('click', () => openEditor());
   });
+  document.getElementById('closeEditor')?.addEventListener('click', () => videoEditor.close());
+  document.getElementById('cancelEditor')?.addEventListener('click', () => videoEditor.close());
+  document.getElementById('useSampleVideoBtn')?.addEventListener('click', () => {
+    fields.videoUrl.value = 'assets/video/test-clip.mp4';
+    showToast('Sample clip path inserted.');
+  });
 
-  document.getElementById('closeEditor').addEventListener('click', () => videoEditor.close());
-  document.getElementById('cancelEditor').addEventListener('click', () => videoEditor.close());
+  const uploadVideoFileBtn = document.getElementById('uploadVideoFileBtn');
+  const videoFileInput = document.getElementById('videoFileInput');
+  const uploadVideoStatus = document.getElementById('uploadVideoStatus');
 
-  // Direct-to-storage upload: ask the API for a signed URL, then PUT the file.
-  const videoFile = document.getElementById('videoFile');
-  if (videoFile) {
-    videoFile.addEventListener('change', async () => {
-      const file = videoFile.files && videoFile.files[0];
-      if (!file) return;
-      
-      // Check file size (increased limit for video files)
-      const maxSize = 500 * 1024 * 1024; // 500MB in bytes
-      if (file.size > maxSize) {
-        showToast(`File too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Maximum size is 500MB.`, true);
-        videoFile.value = '';
-        return;
-      }
-      
-      // File upload not available in local-only mode
-      showToast('File upload is not available in local-only mode. Please use external URLs for video files.', true);
-      videoFile.value = '';
-    });
+  function setUploadStatus(message, state = '') {
+    if (!uploadVideoStatus) return;
+    if (!message) {
+      uploadVideoStatus.hidden = true;
+      uploadVideoStatus.textContent = '';
+      uploadVideoStatus.className = 'upload-status';
+      return;
+    }
+    uploadVideoStatus.hidden = false;
+    uploadVideoStatus.textContent = message;
+    uploadVideoStatus.className = state ? `upload-status is-${state}` : 'upload-status';
   }
 
-  videoForm.addEventListener('submit', async (event) => {
+  document.getElementById('useSampleVideoBtn')?.addEventListener('click', () => {
+    setUploadStatus('');
+  });
+
+  uploadVideoFileBtn?.addEventListener('click', () => videoFileInput?.click());
+  videoFileInput?.addEventListener('change', async () => {
+    const file = videoFileInput.files?.[0];
+    if (!file) return;
+    const allowedExts = ['.mp4', '.webm', '.mov', '.m4v', '.ogg', '.mkv'];
+    const lowerName = String(file.name || '').toLowerCase();
+    if (!allowedExts.some((ext) => lowerName.endsWith(ext))) {
+      setUploadStatus('Unsupported video format. Please choose MP4, WebM, MOV, M4V, OGG, or MKV.', 'error');
+      videoFileInput.value = '';
+      return;
+    }
+    if (file.size === 0) {
+      setUploadStatus('Selected file is empty (0 bytes).', 'error');
+      videoFileInput.value = '';
+      return;
+    }
+
+    const origText = uploadVideoFileBtn.textContent;
+    const totalMb = (file.size / (1024 * 1024)).toFixed(1);
+    const chunkSize = 4 * 1024 * 1024;
+    const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+    const uploadId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+    uploadVideoFileBtn.disabled = true;
+    uploadVideoFileBtn.textContent = 'Uploading...';
+    setUploadStatus(`Uploading ${file.name} (0% of ${totalMb} MB)...`);
+
+    try {
+      let finalData = null;
+      for (let i = 0; i < totalChunks; i += 1) {
+        const start = i * chunkSize;
+        const end = Math.min(file.size, start + chunkSize);
+        const chunk = file.slice(start, end);
+        const resp = await fetch('../api/upload-video', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'X-Filename': encodeURIComponent(file.name || 'video.mp4'),
+            'X-Upload-Id': uploadId,
+            'X-Chunk-Index': String(i),
+            'X-Total-Chunks': String(totalChunks)
+          },
+          body: chunk
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data.error || `Upload failed (HTTP ${resp.status}).`);
+        }
+        const pct = Math.min(100, Math.round((end / file.size) * 100));
+        const sentMb = (end / (1024 * 1024)).toFixed(1);
+        uploadVideoFileBtn.textContent = `Uploading ${pct}%`;
+        setUploadStatus(`Uploading ${file.name} — ${pct}% (${sentMb} / ${totalMb} MB)...`);
+        if (data.url) {
+          finalData = data;
+        }
+      }
+
+      if (!finalData?.url) {
+        throw new Error('Server did not return a saved video URL.');
+      }
+
+      fields.videoUrl.value = finalData.url;
+      setUploadStatus(`Uploaded ${file.name} (${totalMb} MB). Reading duration...`, 'success');
+
+      const meta = await sampleVideoMetadataAndFrames(finalData.url);
+      if (meta?.durationSeconds > 0 && (!fields.minutes.value || fields.minutes.value === '30')) {
+        fields.minutes.value = String(Math.max(1, Math.round(meta.durationSeconds / 60)));
+      }
+      setUploadStatus(`✓ Uploaded ${file.name} (${totalMb} MB) — click "Save masterclass" below to save.`, 'success');
+      showToast('Video uploaded! Ready to preview & save.');
+    } catch (err) {
+      const msg = err?.message || 'Upload failed.';
+      setUploadStatus(msg, 'error');
+      showToast(msg, true);
+    } finally {
+      uploadVideoFileBtn.disabled = false;
+      uploadVideoFileBtn.textContent = origText;
+      videoFileInput.value = '';
+    }
+  });
+
+  videoForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const editingId = fields.id.value || '';
     const existing = editingId ? listVideos().find((v) => v.id === editingId) : null;
     const newId = editingId || `v-${Date.now().toString(36)}`;
+    const taglineVal = fields.trailerTagline?.value.trim() || '';
+    const teaserVal = fields.trailerTeaser?.value.trim() || '';
+    const selectedType = fields.contentType?.value || 'movie';
+    const selectedCategoryId = fields.category?.value || '';
+    const selectedSeriesId = fields.series?.value || '';
+    if (selectedType === 'series_episode' && !selectedSeriesId) {
+      showToast('Choose a Series for this Series Episode (or switch Content Format to Movie).', true);
+      fields.series?.focus();
+      return;
+    }
+    if (!selectedCategoryId && !selectedSeriesId) {
+      showToast('Choose a Category or Series for this video first.', true);
+      fields.category?.focus();
+      return;
+    }
+
     const payload = {
       ...(existing || {}),
       id: newId,
       title: fields.title.value,
-      discipline_id: fields.series.value,
+      content_type: selectedType,
+      category_id: selectedCategoryId,
+      series_id: selectedSeriesId,
+      discipline_id: selectedSeriesId || selectedCategoryId,
+      season_number: Number(fields.seasonNumber?.value) || 1,
+      episode_number: Number(fields.episodeNumber?.value) || 1,
       discipline: fields.discipline.value.trim(),
+      top10_rank: fields.top10Rank?.value ? Number(fields.top10Rank.value) : null,
       speaker: fields.speaker.value.trim(),
       minutes: Number(fields.minutes.value) || 30,
       tag: fields.tag.value.trim(),
+      highlight: fields.highlight.value.trim(),
       video_url: fields.videoUrl.value.trim(),
+      thumbnail_url: fields.thumbnail.value.trim(),
+      sort_order: Number(fields.sortOrder.value) || (existing?.sort_order ?? listVideos().length + 1),
+      coming_soon: Boolean(fields.comingSoon?.checked),
+      release_at: fields.releaseAt?.value || '',
+      trailer_url: fields.trailer.value.trim(),
+      trailers: currentTrailerClips,
+      ai_trailer_meta:
+        taglineVal || teaserVal || currentAiMeta
+          ? {
+              ...(currentAiMeta || {}),
+              tagline: taglineVal,
+              teaserSummary: teaserVal
+            }
+          : null,
       summary: fields.summary.value.trim(),
+      outcomes: fields.outcomes.value,
       featured: fields.featured.checked,
       is_clip: fields.clip.checked
     };
@@ -525,17 +1488,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       saveVideo(payload);
       videoEditor.close();
       render();
-      showToast(editingId ? 'Masterclass updated.' : 'Masterclass added.');
+      showToast(editingId ? 'Video updated.' : 'Video saved to catalogue.');
     } catch (error) {
-      showToast(error.message || 'Could not save this masterclass.', true);
+      showToast(error.message || 'Could not save this video.', true);
     }
   });
 
+  /* ── Masterclasses Table Actions & Pager ───────────────────────────────── */
   contentRows.addEventListener('click', (event) => {
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const video = listVideos().find((item) => item.id === button.dataset.id);
     if (!video) return;
+
+    if (button.dataset.action === 'toggle-featured') {
+      saveVideo({ ...video, featured: !video.featured });
+      render();
+      showToast(video.featured ? 'Removed from Featured.' : 'Pinned as Featured!');
+      return;
+    }
 
     if (button.dataset.action === 'edit') {
       openEditor(video);
@@ -543,17 +1514,397 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (button.dataset.action === 'delete' && window.confirm(`Remove "${video.title}" from the catalogue?`)) {
-      (async () => {
-        deleteVideo(video.id);
-        render();
-        showToast('Masterclass removed.');
-      })();
+      deleteVideo(video.id);
+      render();
+      showToast('Video removed.');
     }
   });
 
-  searchInput.addEventListener('input', () => renderTable(listVideos()));
-  disciplineFilter.addEventListener('change', () => renderTable(listVideos()));
+  searchInput.addEventListener('input', () => { currentPage = 1; renderTable(listVideos()); });
+  categoryFilter?.addEventListener('change', () => { currentPage = 1; renderTable(listVideos()); });
+  disciplineFilter.addEventListener('change', () => { currentPage = 1; renderTable(listVideos()); });
+  statusFilter?.addEventListener('change', () => { currentPage = 1; renderTable(listVideos()); });
+  prevPageBtn?.addEventListener('click', () => {
+    if (currentPage > 1) { currentPage--; renderTable(listVideos()); }
+  });
+  nextPageBtn?.addEventListener('click', () => {
+    currentPage++;
+    renderTable(listVideos());
+  });
+  showAllBtn?.addEventListener('click', () => {
+    showAllRows = !showAllRows;
+    currentPage = 1;
+    renderTable(listVideos());
+  });
 
+  /* ── Series Modal, Episode Manager & Actions ───────────────────────────── */
+  function renderEpisodesModal(seriesId) {
+    const series = listDisciplines().find((d) => d.id === seriesId);
+    if (!series || !episodesManagerList) return;
+    activeManagedSeriesId = seriesId;
+    if (episodesModalTitle) episodesModalTitle.textContent = `${series.title} · Episodes`;
+    const allInSeries = getSeriesVideos(seriesId);
+    if (episodesModalSubtitle) {
+      episodesModalSubtitle.textContent = `Manage episodes (Ep 1, 2, 3...) uploaded under "${series.title}".`;
+    }
+
+    episodesManagerList.replaceChildren();
+    if (!allInSeries.length) {
+      episodesManagerList.append(node('p', 'subbox-note', 'No videos or episodes uploaded in this series yet.'));
+    } else {
+      allInSeries.forEach((ep, idx) => {
+        const row = node('div', 'ep-manager-row');
+        const info = node('div', 'ep-manager-info');
+        const epTag = ep.content_type === 'series_episode'
+          ? `S${ep.season_number || 1}:E${ep.episode_number || idx + 1}`
+          : 'Standalone';
+        const soonLabel = isComingSoon(ep) ? ` · Coming ${formatReleaseLabel(ep.release_at)}` : '';
+        info.append(
+          node('strong', '', `${epTag} · ${ep.title}`),
+          node('small', '', `${ep.minutes || 0} min · ${ep.video_url ? 'Video attached' : 'No video URL'}${soonLabel}`)
+        );
+
+        const acts = node('div', 'ep-manager-actions');
+        if (idx > 0) {
+          const upBtn = node('button', 'pager-btn', '↑');
+          upBtn.type = 'button';
+          upBtn.title = 'Move up';
+          upBtn.addEventListener('click', () => {
+            const prev = allInSeries[idx - 1];
+            const prevEpNum = Number(prev.episode_number) || idx;
+            const curEpNum = Number(ep.episode_number) || idx + 1;
+            saveVideo({ ...ep, content_type: 'series_episode', episode_number: prevEpNum });
+            saveVideo({ ...prev, content_type: 'series_episode', episode_number: curEpNum === prevEpNum ? prevEpNum + 1 : curEpNum });
+            render();
+          });
+          acts.append(upBtn);
+        }
+
+        const editBtn = node('button', 'pager-btn', 'Edit');
+        editBtn.type = 'button';
+        editBtn.addEventListener('click', () => {
+          episodesModal.close();
+          openEditor(ep);
+        });
+
+        const delBtn = node('button', 'clip-remove-btn', '×');
+        delBtn.type = 'button';
+        delBtn.title = 'Delete episode';
+        delBtn.addEventListener('click', () => {
+          if (!window.confirm(`Remove "${ep.title}"?`)) return;
+          deleteVideo(ep.id);
+          render();
+          showToast('Episode removed.');
+        });
+
+        acts.append(editBtn, delBtn);
+        row.append(info, acts);
+        episodesManagerList.append(row);
+      });
+    }
+  }
+
+  function openEpisodesModal(seriesId) {
+    renderEpisodesModal(seriesId);
+    episodesModal?.showModal();
+  }
+
+  document.getElementById('closeEpisodesModal')?.addEventListener('click', () => episodesModal?.close());
+  document.getElementById('closeEpisodesBtn')?.addEventListener('click', () => episodesModal?.close());
+  addEpisodeFromSeriesBtn?.addEventListener('click', () => {
+    if (!activeManagedSeriesId) return;
+    const nextEp = getNextEpisodeNumber(activeManagedSeriesId);
+    episodesModal?.close();
+    openEditor(null, { seriesId: activeManagedSeriesId, contentType: 'series_episode', episodeNumber: nextEp });
+  });
+
+  /* ── Category Videos Manager, Category Modal & Actions ─────────────────── */
+  function renderCategoryVideosModal(categoryId) {
+    const cat = listCategories().find((c) => c.id === categoryId);
+    if (!cat || !categoryVideosManagerList) return;
+    activeManagedCategoryId = categoryId;
+    if (categoryVideosModalTitle) categoryVideosModalTitle.textContent = `${cat.title} · Videos`;
+    const items = getCategoryVideos(categoryId);
+    if (categoryVideosModalSubtitle) {
+      categoryVideosModalSubtitle.textContent = `Manage movies and videos assigned to "${cat.title}" or add a new movie directly.`;
+    }
+
+    categoryVideosManagerList.replaceChildren();
+    if (!items.length) {
+      categoryVideosManagerList.append(node('p', 'subbox-note', 'No videos assigned to this category yet.'));
+    } else {
+      items.forEach((vid, idx) => {
+        const row = node('div', 'ep-manager-row');
+        const info = node('div', 'ep-manager-info');
+        const tag = vid.content_type === 'series_episode'
+          ? `S${vid.season_number || 1}:E${vid.episode_number || 1}`
+          : 'Movie';
+        const soonLabel = isComingSoon(vid) ? ` · Coming ${formatReleaseLabel(vid.release_at)}` : '';
+        const topLabel = vid.top10_rank ? ` · Top #${vid.top10_rank}` : '';
+        info.append(
+          node('strong', '', `${tag} · ${vid.title}`),
+          node('small', '', `${vid.minutes || 0} min · ${vid.video_url ? 'Video attached' : 'No video URL'}${topLabel}${soonLabel}`)
+        );
+
+        const acts = node('div', 'ep-manager-actions');
+        if (idx > 0) {
+          const upBtn = node('button', 'pager-btn', '↑');
+          upBtn.type = 'button';
+          upBtn.title = 'Move up';
+          upBtn.addEventListener('click', () => {
+            const prev = items[idx - 1];
+            const prevOrd = Number(prev.sort_order) || idx;
+            const curOrd = Number(vid.sort_order) || idx + 1;
+            saveVideo({ ...vid, sort_order: prevOrd });
+            saveVideo({ ...prev, sort_order: curOrd === prevOrd ? prevOrd + 1 : curOrd });
+            render();
+          });
+          acts.append(upBtn);
+        }
+
+        const editBtn = node('button', 'pager-btn', 'Edit');
+        editBtn.type = 'button';
+        editBtn.addEventListener('click', () => {
+          categoryVideosModal.close();
+          openEditor(vid);
+        });
+
+        const delBtn = node('button', 'clip-remove-btn', '×');
+        delBtn.type = 'button';
+        delBtn.title = 'Delete video';
+        delBtn.addEventListener('click', () => {
+          if (!window.confirm(`Remove "${vid.title}"?`)) return;
+          deleteVideo(vid.id);
+          render();
+          showToast('Video removed.');
+        });
+
+        acts.append(editBtn, delBtn);
+        row.append(info, acts);
+        categoryVideosManagerList.append(row);
+      });
+    }
+  }
+
+  function openCategoryVideosModal(categoryId) {
+    renderCategoryVideosModal(categoryId);
+    categoryVideosModal?.showModal();
+  }
+
+  document.getElementById('closeCategoryVideosModal')?.addEventListener('click', () => categoryVideosModal?.close());
+  document.getElementById('closeCategoryVideosBtn')?.addEventListener('click', () => categoryVideosModal?.close());
+  addMovieFromCategoryBtn?.addEventListener('click', () => {
+    if (!activeManagedCategoryId) return;
+    categoryVideosModal?.close();
+    openEditor(null, { categoryId: activeManagedCategoryId, contentType: 'movie' });
+  });
+
+  function openCategoryEditor(category = null) {
+    categoryForm?.reset();
+    categoryFields.id.value = category?.id || '';
+    categoryFields.title.value = category?.title || category?.name || '';
+    categoryFields.goal.value = category?.goal || '';
+    categoryFields.order.value = String(category?.sort_order || listCategories().length + 1);
+    categoryFields.blurb.value = category?.blurb || '';
+    const titleEl = document.getElementById('categoryEditorTitle');
+    if (titleEl) titleEl.textContent = category ? 'Edit category' : 'New category';
+    categoryEditor?.showModal();
+    categoryFields.title?.focus();
+  }
+
+  document.getElementById('newCategoryBtn')?.addEventListener('click', () => openCategoryEditor());
+  document.getElementById('closeCategoryEditor')?.addEventListener('click', () => categoryEditor?.close());
+  document.getElementById('cancelCategoryEditor')?.addEventListener('click', () => categoryEditor?.close());
+
+  categoryForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    try {
+      const isEdit = Boolean(categoryFields.id.value);
+      saveCategory({
+        id: categoryFields.id.value || undefined,
+        title: categoryFields.title.value,
+        goal: categoryFields.goal.value,
+        sort_order: Number(categoryFields.order.value) || 1,
+        blurb: categoryFields.blurb.value
+      });
+      categoryEditor?.close();
+      render();
+      showToast(isEdit ? 'Category updated.' : 'Category added.');
+    } catch (err) {
+      showToast(err.message || 'Could not save category.', true);
+    }
+  });
+
+  categoryGrid?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-category-action]');
+    if (!btn) return;
+    const cat = listCategories().find((c) => c.id === btn.dataset.id);
+    if (!cat) return;
+
+    if (btn.dataset.categoryAction === 'videos') {
+      openCategoryVideosModal(cat.id);
+      return;
+    }
+
+    if (btn.dataset.categoryAction === 'add-movie') {
+      openEditor(null, { categoryId: cat.id, contentType: 'movie' });
+      return;
+    }
+
+    if (btn.dataset.categoryAction === 'edit') {
+      openCategoryEditor(cat);
+      return;
+    }
+
+    if (btn.dataset.categoryAction === 'delete') {
+      const attached = getCategoryVideos(cat.id).length;
+      const msg = attached
+        ? `"${cat.title}" still has ${attached} videos assigned. Delete this category anyway?`
+        : `Delete category "${cat.title}"?`;
+      if (!window.confirm(msg)) return;
+      deleteCategory(cat.id);
+      render();
+      showToast('Category removed.');
+    }
+  });
+
+  function openSeriesEditor(series = null) {
+    seriesForm.reset();
+    seriesFields.id.value = series?.id || '';
+    seriesFields.title.value = series?.title || series?.name || '';
+    seriesFields.goal.value = series?.goal || '';
+    seriesFields.order.value = String(series?.sort_order || listDisciplines().length + 1);
+    seriesFields.blurb.value = series?.blurb || '';
+    document.getElementById('seriesEditorTitle').textContent = series ? 'Edit series' : 'New series';
+    seriesEditor.showModal();
+    seriesFields.title.focus();
+  }
+
+  document.getElementById('newSeriesBtn')?.addEventListener('click', () => openSeriesEditor());
+  document.getElementById('closeSeriesEditor')?.addEventListener('click', () => seriesEditor.close());
+  document.getElementById('cancelSeriesEditor')?.addEventListener('click', () => seriesEditor.close());
+
+  seriesForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    try {
+      const isEdit = Boolean(seriesFields.id.value);
+      saveDiscipline({
+        id: seriesFields.id.value || undefined,
+        title: seriesFields.title.value,
+        goal: seriesFields.goal.value,
+        sort_order: Number(seriesFields.order.value) || 1,
+        blurb: seriesFields.blurb.value
+      });
+      seriesEditor.close();
+      render();
+      showToast(isEdit ? 'Series updated.' : 'Series added.');
+    } catch (err) {
+      showToast(err.message || 'Could not save series.', true);
+    }
+  });
+
+  disciplineGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-series-action]');
+    if (!btn) return;
+    const series = listDisciplines().find((d) => d.id === btn.dataset.id);
+    if (!series) return;
+
+    if (btn.dataset.seriesAction === 'episodes') {
+      openEpisodesModal(series.id);
+      return;
+    }
+
+    if (btn.dataset.seriesAction === 'add-episode') {
+      const nextEp = getNextEpisodeNumber(series.id);
+      openEditor(null, { seriesId: series.id, contentType: 'series_episode', episodeNumber: nextEp });
+      return;
+    }
+
+    if (btn.dataset.seriesAction === 'edit') {
+      openSeriesEditor(series);
+      return;
+    }
+
+    if (btn.dataset.seriesAction === 'delete') {
+      const attached = getSeriesVideos(series.id).length;
+      const msg = attached
+        ? `"${series.title}" still has ${attached} episodes/videos. Delete this series anyway?`
+        : `Delete series "${series.title}"?`;
+      if (!window.confirm(msg)) return;
+      deleteDiscipline(series.id);
+      render();
+      showToast('Series removed.');
+    }
+  });
+
+  /* ── Learner / User Modal & Actions ────────────────────────────────────── */
+  function openUserEditor(user = null) {
+    userForm.reset();
+    userFields.id.value = user?.id || '';
+    userFields.name.value = user?.name || '';
+    userFields.email.value = user?.email || '';
+    userFields.email.readOnly = Boolean(user?.builtIn);
+    userFields.role.value = user?.role === 'admin' ? 'admin' : 'member';
+    userFields.plan.value = user?.plan || '';
+    userFields.job.value = user?.job_role || '';
+    userFields.org.value = user?.organization || '';
+    userFields.password.required = !user;
+    const pwdReq = document.getElementById('userPasswordReq');
+    if (pwdReq) pwdReq.hidden = Boolean(user);
+    document.getElementById('userEditorTitle').textContent = user ? 'Edit account' : 'Add learner';
+    userEditor.showModal();
+    userFields.name.focus();
+  }
+
+  document.getElementById('newUserBtn')?.addEventListener('click', () => openUserEditor());
+  document.getElementById('closeUserEditor')?.addEventListener('click', () => userEditor.close());
+  document.getElementById('cancelUserEditor')?.addEventListener('click', () => userEditor.close());
+
+  userForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    try {
+      const isEdit = Boolean(userFields.id.value);
+      saveUserRecord({
+        id: userFields.id.value || undefined,
+        name: userFields.name.value,
+        email: userFields.email.value,
+        role: userFields.role.value,
+        plan: userFields.plan.value,
+        job_role: userFields.job.value,
+        organization: userFields.org.value,
+        password: userFields.password.value
+      });
+      userEditor.close();
+      render();
+      showToast(isEdit ? 'Account updated.' : 'Account added.');
+    } catch (err) {
+      showToast(err.message || 'Could not save account.', true);
+    }
+  });
+
+  userRows?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-user-action]');
+    if (!btn) return;
+    const user = listUsers().find((u) => u.email === btn.dataset.email);
+    if (!user) return;
+
+    if (btn.dataset.userAction === 'edit') {
+      openUserEditor(user);
+      return;
+    }
+
+    if (btn.dataset.userAction === 'delete' && !user.builtIn) {
+      if (!window.confirm(`Remove "${user.name}" (${user.email})?`)) return;
+      deleteUserRecord(user.email);
+      render();
+      showToast('Account removed.');
+    }
+  });
+
+  userSearch?.addEventListener('input', () => renderUsers(listUsers()));
+  userRoleFilter?.addEventListener('change', () => renderUsers(listUsers()));
+
+  /* ── Mobile Sidebar Accessibility & Trap ───────────────────────────────── */
   const sidebar = document.getElementById('adminSidebar');
   const toggle = document.getElementById('sidebarToggle');
   const scrim = document.getElementById('sidebarScrim');

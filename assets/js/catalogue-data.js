@@ -15,7 +15,10 @@
  *    missing the watch page shows its built-in placeholder instead.
  */
 
-export const DISCIPLINES = [
+export const DISCIPLINES = [];
+export const VIDEOS = [];
+
+export const SAMPLE_DISCIPLINES = [
   {
     id: 'ent',
     slug: 'entrepreneurship',
@@ -81,7 +84,7 @@ export const DISCIPLINES = [
   }
 ];
 
-export const VIDEOS = [
+export const SAMPLE_VIDEOS = [
   /* ---------------------------------- Entrepreneurship ------------------- */
   {
     id: 'v-ent-01',
@@ -719,15 +722,10 @@ export const PROFILE = {
   joined: '2026-01-15'
 };
 
-/** Initial progress + My List so the demo never starts empty. */
-export const SEED_FAVORITES = ['v-ent-01', 'v-mkt-01', 'v-lead-01', 'v-fin-01'];
+/** Empty defaults so Admin/Student start from a clean slate during testing. */
+export const SEED_FAVORITES = [];
 
-export const SEED_PROGRESS = {
-  'v-ent-01': { position: 1455, completed: true, updated_at: '2026-11-12T10:12:00.000Z' },
-  'v-ent-05': { position: 640, completed: false, updated_at: '2026-11-12T10:40:00.000Z' },
-  'v-mkt-02': { position: 300, completed: false, updated_at: '2026-11-11T20:02:00.000Z' },
-  'v-strat-01': { position: 900, completed: false, updated_at: '2026-11-09T18:31:00.000Z' }
-};
+export const SEED_PROGRESS = {};
 
 export function bySortOrder(a, b) {
   return (a.sort_order || 0) - (b.sort_order || 0) || String(a.id).localeCompare(String(b.id));
