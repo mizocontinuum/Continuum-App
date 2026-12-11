@@ -1208,29 +1208,116 @@ html, body {
   color: var(--text-dim);
 }
 
-/* Tablet Layout mirroring .hero-inner */
-@media (max-width: 900px) {
-  .auth-portal-grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    gap: 24px;
-    margin: 8px auto 24px;
-  }
-  .auth-holo-shell {
-    width: min(100%, 280px);
-  }
+/* Tablet & Mobile Responsive Layout (<= 960px) mirroring Landing .hero-inner */
+@media (max-width: 960px) {
   .auth-editorial-proof {
     display: none;
+  }
+  .auth-portal-grid {
+    max-width: 600px;
+    margin: 10px auto 28px;
+    padding: 4px 0 24px;
+    grid-template-columns: minmax(0, 1fr) clamp(132px, 22vw, 176px);
+    column-gap: 20px;
+    row-gap: 0;
+    align-items: center;
+  }
+  .login-card {
+    display: contents;
+  }
+  .login-card::before,
+  .login-card::after {
+    display: none;
+  }
+  .auth-card-hero {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 0;
+  }
+  .auth-card-hero .headline {
+    font-size: clamp(1.8rem, 3.8vw, 2.2rem);
+    line-height: 1.06;
+    margin: 0;
+  }
+  .auth-showcase-panel {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    width: 100%;
+  }
+  .auth-holo-shell {
+    width: 100%;
+    max-width: 176px;
+  }
+  .subheadline {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    margin: 12px 0 20px;
+  }
+  .auth-form-panel {
+    position: relative;
+    overflow: hidden;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
+    padding: 26px 28px 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-card);
+  }
+  .auth-form-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      460px circle at var(--sx, 25%) var(--sy, 0%),
+      rgba(59, 130, 246, 0.11),
+      transparent 62%
+    );
+    z-index: 0;
+  }
+  .auth-form-panel > * {
+    position: relative;
+    z-index: 1;
+  }
+  .auth-form-panel::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.55), rgba(212, 166, 42, 0.3), transparent);
+    pointer-events: none;
+    z-index: 1;
   }
 }
 
 @media (max-width: 760px) {
+  .brand-header {
+    padding: 10px 16px;
+  }
+  .brand-link {
+    gap: 10px;
+  }
   .input-box,
   .select-custom {
     font-size: 16px;
   }
 }
 
-/* Mobile Responsive Layout mirroring Landing .hero-inner */
+/* Mobile Compact Refinements */
 @media (max-width: 680px) {
   .login-container {
     padding: max(14px, env(safe-area-inset-top)) 16px 16px;
@@ -1262,28 +1349,11 @@ html, body {
     display: none;
   }
   .auth-portal-grid {
+    max-width: none;
+    margin: 0;
     grid-template-columns: minmax(0, 1fr) clamp(104px, 28vw, 136px);
     column-gap: 12px;
-    row-gap: 0;
-    align-items: center;
     padding: 4px 0 20px;
-    margin: 0;
-  }
-  .login-card {
-    display: contents;
-  }
-  .login-card::before,
-  .login-card::after {
-    display: none;
-  }
-  .auth-card-hero {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 0;
   }
   .hero-eyebrow {
     padding: 5px 10px;
@@ -1294,50 +1364,17 @@ html, body {
   }
   .auth-card-hero .headline {
     font-size: clamp(1.55rem, 6.4vw, 2.05rem);
-    line-height: 1.06;
-    margin: 0;
-  }
-  .auth-showcase-panel {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    align-self: center;
-    width: 100%;
   }
   .auth-holo-shell {
-    width: 100%;
     max-width: 136px;
   }
   .subheadline {
-    grid-column: 1 / -1;
-    grid-row: 2;
     font-size: 0.9375rem;
-    line-height: 1.55;
     margin: 14px 0 18px;
   }
   .auth-form-panel {
-    position: relative;
-    overflow: hidden;
-    grid-column: 1 / -1;
-    grid-row: 3;
-    width: 100%;
     padding: 20px 18px 22px;
-    background: var(--bg-card);
-    border: 1px solid var(--line-strong);
     border-radius: 16px;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: var(--shadow-card);
-  }
-  .auth-form-panel::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 10%;
-    right: 10%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.55), rgba(212, 166, 42, 0.3), transparent);
-    pointer-events: none;
   }
 }
 
