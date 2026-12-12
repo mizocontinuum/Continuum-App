@@ -888,7 +888,7 @@ html[data-access-state="blocked"] body {
   stroke-linecap: round;
 }.stats-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 13px;
   margin-bottom: 16px;
 }.stat-card,
@@ -3206,3 +3206,41 @@ html[data-access-state="blocked"] body {
   background: rgba(220, 38, 38, 0.14);
   color: #fca5a5;
 }
+
+.thumb-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.thumb-input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.thumb-preview-box {
+  width: 80px;
+  height: 45px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 141, 255, 0.28);
+  background: #071225;
+  flex-shrink: 0;
+}
+
+.thumb-preview-box[hidden] {
+  display: none;
+}
+
+.thumb-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.thumb-preview-box--portrait {
+  width: 36px;
+  height: 54px;
+}
+

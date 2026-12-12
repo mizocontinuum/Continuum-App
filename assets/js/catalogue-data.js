@@ -9,7 +9,7 @@
  *  - disciplines[] -> { id, slug, title, name, goal, blurb, sort_order }
  *  - videos[]      -> { id, discipline_id, title, speaker, minutes, tag,
  *                       highlight, rating, summary, outcomes[], video_url,
- *                       is_clip, featured, sort_order }
+ *                       featured, sort_order }
  *  - video_url is a path relative to the site root. Drop a matching file into
  *    assets/video/ and the player picks it up automatically; when the file is
  *    missing the watch page shows its built-in placeholder instead.
@@ -99,7 +99,6 @@ export const SAMPLE_VIDEOS = [
       'Learn how to preserve entrepreneurial agility and overcome internal bottlenecks as your business scales. Discover key strategies to close the action gap and keep a founder\'s mindset through rapid growth.',
     outcomes: ['Grow ventures', 'Close the action gap', 'Keep founder speed'],
     video_url: 'assets/video/test-clip.mp4',
-    is_clip: false,
     featured: true,
     sort_order: 1
   },
@@ -116,7 +115,6 @@ export const SAMPLE_VIDEOS = [
       'A day-by-day operating plan for validating demand, assembling a founding team and shipping a first version customers actually pay for.',
     outcomes: ['Validate demand fast', 'Assemble a founding team', 'Ship v1'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 2
   },
@@ -133,7 +131,6 @@ export const SAMPLE_VIDEOS = [
       'Why the earliest pricing conversation is the cheapest strategy work you will ever do, and how to run it before your first invoice.',
     outcomes: ['Price with confidence', 'Test willingness to pay', 'Protect margin'],
     video_url: '',
-    is_clip: true,
     featured: false,
     sort_order: 3
   },
@@ -150,7 +147,6 @@ export const SAMPLE_VIDEOS = [
       'What investors actually screen for in a first institutional round, and how to build a data room that shortens diligence by weeks.',
     outcomes: ['Build a data room', 'Tell a growth story', 'Negotiate terms'],
     video_url: '',
-    is_clip: false,
     featured: true,
     sort_order: 4
   },
@@ -167,7 +163,6 @@ export const SAMPLE_VIDEOS = [
       'The three predictable points where growth stalls, and the leadership moves that get the organisation moving again.',
     outcomes: ['Spot the stall points', 'Rebuild decision speed', 'Delegation that holds'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 5
   },
@@ -186,7 +181,6 @@ export const SAMPLE_VIDEOS = [
       'How to position your brand so customers choose you first. A practical framework for claiming a word in the market and defending it.',
     outcomes: ['Claim a market word', 'Sharpen the promise', 'Defend the position'],
     video_url: '',
-    is_clip: true,
     featured: true,
     sort_order: 1
   },
@@ -203,7 +197,6 @@ export const SAMPLE_VIDEOS = [
       'The four-beat structure that turns a strategy deck into a story a board can repeat from memory.',
     outcomes: ['Structure a narrative', 'Make numbers memorable', 'Land the ask'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 2
   },
@@ -220,7 +213,6 @@ export const SAMPLE_VIDEOS = [
       'Build a pipeline model from first principles: cost per qualified conversation, payback windows and where to cut without losing growth.',
     outcomes: ['Model pipeline', 'Cut waste', 'Prove payback'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 3
   },
@@ -237,7 +229,6 @@ export const SAMPLE_VIDEOS = [
       'Discounting quietly rewrites what your brand means. Here is how to raise price and keep the customers you want.',
     outcomes: ['Raise price safely', 'Protect premium', 'Manage churn'],
     video_url: '',
-    is_clip: true,
     featured: false,
     sort_order: 4
   },
@@ -254,7 +245,6 @@ export const SAMPLE_VIDEOS = [
       'Six numbers that translate marketing activity into commercial language, and the vanity metrics to stop reporting.',
     outcomes: ['Speak commercially', 'Retire vanity metrics', 'Report with rigour'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 5
   },
@@ -273,7 +263,6 @@ export const SAMPLE_VIDEOS = [
       'What separates leaders who steady a room from those who add to the noise, and the three habits you can rehearse.',
     outcomes: ['Steady the room', 'Speak in one breath', 'Hold the silence'],
     video_url: '',
-    is_clip: true,
     featured: true,
     sort_order: 1
   },
@@ -290,7 +279,6 @@ export const SAMPLE_VIDEOS = [
       'Choosing leaders who can run the business without you, and structuring the first ninety days so the hire succeeds.',
     outcomes: ['Define the role', 'Interview for judgement', 'Onboard deliberately'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 2
   },
@@ -307,7 +295,6 @@ export const SAMPLE_VIDEOS = [
       'A repeatable script for the conversation you have been postponing, from preparation to the follow-through note.',
     outcomes: ['Prepare the facts', 'Say the hard thing', 'Agree next steps'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 3
   },
@@ -324,7 +311,6 @@ export const SAMPLE_VIDEOS = [
       'Translate stated values into decisions, rituals and consequences the organisation can actually feel.',
     outcomes: ['Codify behaviour', 'Design rituals', 'Enforce consistently'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 4
   },
@@ -341,7 +327,6 @@ export const SAMPLE_VIDEOS = [
       'Why delegated work comes back, and the five-level handover model that stops the boomerang.',
     outcomes: ['Set the level', 'Agree checkpoints', 'Stop re-doing it'],
     video_url: '',
-    is_clip: true,
     featured: false,
     sort_order: 5
   },
@@ -360,7 +345,6 @@ export const SAMPLE_VIDEOS = [
       'The bigger the business gets, the harder it is to move fast. Diagnose bureaucracy and analysis paralysis before they compound.',
     outcomes: ['Diagnose drag', 'Restore agility', 'Decide faster'],
     video_url: '',
-    is_clip: true,
     featured: true,
     sort_order: 1
   },
@@ -377,7 +361,6 @@ export const SAMPLE_VIDEOS = [
       'Work through the nine questions that reveal whether a model compounds advantage or quietly leaks it.',
     outcomes: ['Map the model', 'Find the moat', 'Stress-test assumptions'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 2
   },
@@ -394,7 +377,6 @@ export const SAMPLE_VIDEOS = [
       'The single page every executive should be able to draw from memory: contribution margin, payback and cash conversion.',
     outcomes: ['Draw the page', 'Test payback', 'Watch cash'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 3
   },
@@ -411,7 +393,6 @@ export const SAMPLE_VIDEOS = [
       'Portfolio discipline for leaders with too many good ideas: scoring, sequencing and the courage to stop things.',
     outcomes: ['Score opportunities', 'Sequence bets', 'Kill politely'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 4
   },
@@ -428,7 +409,6 @@ export const SAMPLE_VIDEOS = [
       'Build three futures, identify the leading indicators and pre-commit the moves you will make in each.',
     outcomes: ['Build scenarios', 'Watch indicators', 'Pre-commit moves'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 5
   },
@@ -447,7 +427,6 @@ export const SAMPLE_VIDEOS = [
       'Move past the income statement: what the balance sheet is telling you about risk, resilience and real returns.',
     outcomes: ['Read the sheet', 'Spot risk early', 'Judge resilience'],
     video_url: '',
-    is_clip: true,
     featured: true,
     sort_order: 1
   },
@@ -464,7 +443,6 @@ export const SAMPLE_VIDEOS = [
       'Profitable companies still run out of money. Learn to manage the cash conversion cycle as a first-class metric.',
     outcomes: ['Measure the cycle', 'Free up cash', 'Fund growth internally'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 2
   },
@@ -481,7 +459,6 @@ export const SAMPLE_VIDEOS = [
       'Why founders end up asset-rich and cash-poor, and the structure that converts enterprise value into personal freedom.',
     outcomes: ['Separate the balance sheets', 'Pay yourself properly', 'Diversify deliberately'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 3
   },
@@ -498,7 +475,6 @@ export const SAMPLE_VIDEOS = [
       'A budgeting rhythm that survives contact with reality: drivers, owners and a monthly variance ritual.',
     outcomes: ['Budget by driver', 'Assign owners', 'Review variance'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 4
   },
@@ -515,7 +491,6 @@ export const SAMPLE_VIDEOS = [
       'How to present financial reality without losing confidence, and what both audiences are really asking.',
     outcomes: ['Frame the numbers', 'Answer the hidden question', 'Keep the mandate'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 5
   },
@@ -534,7 +509,6 @@ export const SAMPLE_VIDEOS = [
       'A sober filter for choosing the first three AI use cases in your business, and the governance that keeps them safe.',
     outcomes: ['Pick three use cases', 'Set guardrails', 'Measure the gain'],
     video_url: '',
-    is_clip: true,
     featured: true,
     sort_order: 1
   },
@@ -551,7 +525,6 @@ export const SAMPLE_VIDEOS = [
       'Map a process, find the manual handoffs and remove them in sequence without a large technology budget.',
     outcomes: ['Map the process', 'Remove handoffs', 'Measure hours saved'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 2
   },
@@ -568,7 +541,6 @@ export const SAMPLE_VIDEOS = [
       'Ask better questions of your dashboards: sampling, correlation and the traps that make confident people wrong.',
     outcomes: ['Ask better questions', 'Read a chart honestly', 'Avoid the traps'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 3
   },
@@ -585,7 +557,6 @@ export const SAMPLE_VIDEOS = [
       'The short list of controls that actually reduce risk for a lean organisation, ranked by effort and impact.',
     outcomes: ['Close the basics', 'Rank by impact', 'Plan the response'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 4
   },
@@ -602,7 +573,6 @@ export const SAMPLE_VIDEOS = [
       'A buying process that protects you from shelfware: requirements first, references second, pilots always.',
     outcomes: ['Write requirements', 'Check references', 'Pilot before scaling'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 5
   },
@@ -621,7 +591,6 @@ export const SAMPLE_VIDEOS = [
       'Find where your week leaks capacity, and rebuild the calendar around the two hours that decide everything.',
     outcomes: ['Audit the week', 'Protect deep hours', 'Recover deliberately'],
     video_url: '',
-    is_clip: true,
     featured: false,
     sort_order: 1
   },
@@ -638,7 +607,6 @@ export const SAMPLE_VIDEOS = [
       'Separate reversible from irreversible calls, set a decision date, and stop paying the tax of delay.',
     outcomes: ['Sort the decisions', 'Set decision dates', 'Stop reopening calls'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 2
   },
@@ -655,7 +623,6 @@ export const SAMPLE_VIDEOS = [
       'The ten-minute pre-brief that makes every high-stakes meeting feel like the second time you have had it.',
     outcomes: ['Pre-brief the room', 'Anticipate objections', 'Arrive decided'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 3
   },
@@ -672,7 +639,6 @@ export const SAMPLE_VIDEOS = [
       'Turn a quarterly priority into weekly proof, using a simple visible scoreboard the whole team can see.',
     outcomes: ['Pick one priority', 'Make weekly proof', 'Review Fridays'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 4
   },
@@ -689,7 +655,6 @@ export const SAMPLE_VIDEOS = [
       'Why sustained output is a recovery problem, and how to design rest into a founder\'s calendar without apology.',
     outcomes: ['Schedule recovery', 'Guard sleep', 'Model the behaviour'],
     video_url: '',
-    is_clip: false,
     featured: false,
     sort_order: 5
   },
@@ -705,7 +670,6 @@ export const SAMPLE_VIDEOS = [
     summary: 'Sample video file for testing playback across the academy.',
     outcomes: [],
     video_url: 'assets/video/test-clip.mp4',
-    is_clip: true,
     featured: false,
     sort_order: 6
   }

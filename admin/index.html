@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../assets/css/pages/admin.css?v=14">
+  <link rel="stylesheet" href="../assets/css/pages/admin.css?v=18">
 </head>
 <body class="admin-body">
   <div class="toast-msg" id="adminToast" role="status" aria-live="polite"></div>
@@ -139,11 +139,6 @@
             <div class="stat-foot">Highlighted on the academy</div>
           </article>
           <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon ice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path><path d="M4 5v14"></path></svg></span><span class="stat-caption">QUICK HIGHLIGHTS</span></div>
-            <div class="stat-value" id="statClips">0</div>
-            <div class="stat-foot">Short-form learning clips</div>
-          </article>
-          <article class="stat-card">
             <div class="stat-top"><span class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path><path d="M3 5v14"></path></svg></span><span class="stat-caption">PLAYBACK READY</span></div>
             <div class="stat-value" id="statPlayback">0</div>
             <div class="stat-foot">Masterclasses with a video attached</div>
@@ -243,7 +238,6 @@
                   <option value="coming-soon">Coming Soon (Locked)</option>
                   <option value="top10">Top 10 Ranked</option>
                   <option value="featured">Featured</option>
-                  <option value="clip">Quick highlight</option>
                   <option value="playable">Playback ready</option>
                   <option value="no-video">Missing video</option>
                 </select>
@@ -506,10 +500,44 @@
         <input id="videoUrl" name="video_url" type="text" placeholder="assets/video/test-clip.mp4 or https://...">
         <p class="upload-status" id="uploadVideoStatus" hidden></p>
       </div>
-      <div class="editor-two-col">
-        <label class="editor-field"><span>Thumbnail URL</span><input id="videoThumbnail" name="thumbnail_url" type="text" placeholder="assets/images/tracks/design-brand.jpg or https://..."></label>
-        <label class="editor-field"><span>Sort Order</span><input id="videoSortOrder" name="sort_order" type="number" min="1" max="999" value="1"></label>
+      <div class="editor-field">
+        <div class="field-inline-head">
+          <span>Landscape Thumbnail (16:9 — Hero, Top 10 &amp; Rows)</span>
+          <div class="field-inline-actions">
+            <input id="thumbnailFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" hidden>
+            <button type="button" class="field-preset-btn" id="uploadThumbnailFileBtn">Upload image file</button>
+            <button type="button" class="field-preset-btn" id="fitThumbNoCropBtn">Fit 16:9 (No Crop)</button>
+            <button type="button" class="field-preset-btn ai-gen-btn" id="aiFitThumbBtn">✨ AI Auto-Fit</button>
+            <button type="button" class="field-preset-btn" id="useSampleThumbBtn">Use sample cover</button>
+          </div>
+        </div>
+        <div class="thumb-input-row">
+          <input id="videoThumbnail" name="thumbnail_url" type="text" placeholder="assets/images/tracks/design-brand.jpg or https://...">
+          <div class="thumb-preview-box" id="thumbnailPreviewBox" hidden>
+            <img id="thumbnailPreviewImg" alt="Landscape thumbnail preview">
+          </div>
+        </div>
+        <p class="upload-status" id="uploadThumbnailStatus" hidden></p>
       </div>
+      <div class="editor-field">
+        <div class="field-inline-head">
+          <span>Portrait Poster Thumbnail (2:3 — Category Cards &amp; My List)</span>
+          <div class="field-inline-actions">
+            <input id="posterFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" hidden>
+            <button type="button" class="field-preset-btn" id="uploadPosterFileBtn">Upload poster image</button>
+            <button type="button" class="field-preset-btn" id="fitPosterNoCropBtn">Fit 2:3 (No Crop)</button>
+            <button type="button" class="field-preset-btn ai-gen-btn" id="aiFitPosterBtn">✨ AI Auto-Fit 2:3</button>
+          </div>
+        </div>
+        <div class="thumb-input-row">
+          <input id="videoPoster" name="poster_url" type="text" placeholder="Optional 2:3 vertical cover (leave blank to reuse Landscape Thumbnail)">
+          <div class="thumb-preview-box thumb-preview-box--portrait" id="posterPreviewBox" hidden>
+            <img id="posterPreviewImg" alt="Portrait poster preview">
+          </div>
+        </div>
+        <p class="upload-status" id="uploadPosterStatus" hidden></p>
+      </div>
+      <label class="editor-field"><span>Sort Order</span><input id="videoSortOrder" name="sort_order" type="number" min="1" max="999" value="1"></label>
 
       <div class="editor-subbox">
         <div class="field-inline-head">
@@ -544,7 +572,6 @@
       <label class="editor-field"><span>Key Outcomes (comma-separated)</span><input id="videoOutcomes" name="outcomes" type="text" placeholder="e.g. Validate demand, Ship v1, Lead teams"></label>
       <div class="editor-checks">
         <label class="editor-check"><input id="videoFeatured" name="featured" type="checkbox"><span>Feature this title on the academy hero</span></label>
-        <label class="editor-check"><input id="videoClip" name="is_clip" type="checkbox"><span>Mark as a quick highlight clip</span></label>
       </div>
       <div class="dialog-actions"><button class="button-secondary" id="cancelEditor" type="button">Cancel</button><button class="button-primary" type="submit">Save masterclass</button></div>
     </form>
@@ -664,6 +691,6 @@
   </dialog>
 
   <script src="../assets/js/hologram-logo.js"></script>
-  <script type="module" src="../assets/js/pages/admin.js?v=13"></script>
+  <script type="module" src="../assets/js/pages/admin.js?v=20"></script>
 </body>
 </html>

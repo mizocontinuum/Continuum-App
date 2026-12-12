@@ -78,10 +78,27 @@ function remove(key) {
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
+const ACTIVE_EMAIL_KEY = 'continuum.active_user_email';
+const ACCOUNT_LOCAL_KEYS = [
+  KEYS.profile,
+  KEYS.favorites,
+  KEYS.progress,
+  'continueWatching',
+  'watchHistory',
+  'completedTitles',
+  'myList',
+  'seriesList'
+];
+
+export function clearAccountLocalState() {
+  ACCOUNT_LOCAL_KEYS.forEach((key) => remove(key));
+  remove(ACTIVE_EMAIL_KEY);
+}
+
 /* -------------------------------- session ------------------------------- */
 
 /**
- * The local demo session used by the frontend guard and page chrome.
+ * The cached session used for synchronous UI paint before server verification completes.
  * @returns {{id:string|null,name:string,email:string,role:string}|null}
  */
 export function getSession() {
@@ -93,15 +110,52 @@ function clearSession() {
 }
 
 /**
- * End the session everywhere. Sign-out is purely local: drop every copy of the
- * session, then return to the sign-in screen so a different account can be
- * entered cleanly.
+ * Verify the active session cookie against the server, clear stale data if the
+ * account changed, and hydrate the user's own profile & learning activity.
+ */
+export async function syncSessionFromServer() {
+  try {
+    const res = await fetch(siteUrl('api/auth/session'), {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    if (!res.ok) return getSession();
+    const data = await res.json();
+    const user = data?.user || null;
+    if (!user) {
+      clearSession();
+      clearAccountLocalState();
+      return null;
+    }
+    const prevEmail = read(ACTIVE_EMAIL_KEY, '');
+    if (prevEmail && prevEmail !== user.email) {
+      clearAccountLocalState();
+    }
+    write(ACTIVE_EMAIL_KEY, user.email);
+    write(KEYS.session, user);
+    return user;
+  } catch (_) {
+    return getSession();
+  }
+}
+
+/**
+ * End the session everywhere: revoke the server cookie and wipe all account-scoped
+ * local data so a subsequent sign-in starts completely clean.
  */
 export async function signOut() {
-  clearSession();
   try {
-    // The mock sign-in (login/signup) also writes these keys - clear them too.
+    await fetch(siteUrl('api/auth/logout'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+  } catch (_) {}
+  clearSession();
+  clearAccountLocalState();
+  try {
     window.localStorage.removeItem('continuum_auth_user');
+    window.localStorage.removeItem('continuum_auth_token');
     window.sessionStorage.removeItem('continuum_session');
     window.sessionStorage.removeItem('continuum_auth_user');
   } catch (_) {
@@ -121,20 +175,42 @@ export function getProfile() {
     base.email = session.email || base.email;
     base.role = session.role || base.role;
   }
-  return { ...base, ...(stored || {}) };
+  const matchesActiveSession = Boolean(
+    stored &&
+    typeof stored === 'object' &&
+    (!session?.email || !stored.email || stored.email === session.email)
+  );
+  const merged = matchesActiveSession ? { ...base, ...stored } : base;
+  if (session?.email) {
+    merged.email = session.email;
+    merged.role = session.role || merged.role;
+  }
+  return merged;
 }
 
-export function saveProfile(updates = {}) {
-  const next = { ...getProfile(), ...updates };
-  write(KEYS.profile, next);
+export async function saveProfile(updates = {}) {
   const session = getSession();
-  if (session) {
-    write(KEYS.session, {
-      ...session,
-      name: updates.full_name || session.name,
-      email: updates.email || session.email
-    });
+  const nextName = String(updates.full_name || updates.name || session?.name || '').trim();
+  if (nextName.length < 2) {
+    throw new Error('Please enter your full name.');
   }
+  const res = await fetch(siteUrl('api/auth/profile'), {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: JSON.stringify({ full_name: nextName })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Could not save profile.');
+  }
+  const serverUser = data.user || { ...(session || {}), name: nextName };
+  const next = { ...getProfile(), ...updates, full_name: serverUser.name, email: serverUser.email, role: serverUser.role };
+  write(KEYS.profile, next);
+  write(KEYS.session, serverUser);
   return next;
 }
 
@@ -160,6 +236,150 @@ export function listVideos() {
   return videos.slice().sort(bySortOrder);
 }
 
+/** Persist current catalogue (categories, series, videos, cms, liveEdits) to the server. */
+export async function syncCatalogueToServer() {
+  try {
+    const payload = {
+      categories: listCategories(),
+      disciplines: listDisciplines(),
+      videos: listVideos(),
+      cms: read('continuum_cms_landing', null),
+      liveEdits: read('continuum_cms_live_edits', null)
+    };
+    const res = await fetch(siteUrl('api/catalogue'), {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** Pull catalogue from server into localStorage (or push local data up if server is uninitialized). */
+export async function hydrateCatalogueFromServer() {
+  try {
+    const res = await fetch(siteUrl('api/catalogue'), { cache: 'no-store' });
+    if (!res.ok) return false;
+    const data = await res.json();
+    const serverCats = Array.isArray(data?.categories) ? data.categories : [];
+    const serverDiscs = Array.isArray(data?.disciplines) ? data.disciplines : [];
+    const serverVideos = Array.isArray(data?.videos) ? data.videos : [];
+    const serverHasData = serverCats.length > 0 || serverDiscs.length > 0 || serverVideos.length > 0;
+
+    if (serverHasData || data?.updatedAt) {
+      write(KEYS.categories, serverCats);
+      write(KEYS.disciplines, serverDiscs);
+      write(KEYS.videos, serverVideos);
+      if (data.cms && typeof data.cms === 'object') {
+        write('continuum_cms_landing', data.cms);
+      } else if (data.cms === null) {
+        remove('continuum_cms_landing');
+      }
+      if (data.liveEdits && typeof data.liveEdits === 'object') {
+        write('continuum_cms_live_edits', data.liveEdits);
+      } else if (data.liveEdits === null) {
+        remove('continuum_cms_live_edits');
+      }
+      try { window.localStorage.setItem('continuum.catalogue.blank_v1', '1'); } catch (_) {}
+      return true;
+    }
+
+    const localCats = listCategories();
+    const localDiscs = listDisciplines();
+    const localVideos = listVideos();
+    if ((localCats.length || localDiscs.length || localVideos.length) && getSession()?.role === 'admin') {
+      await syncCatalogueToServer();
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** Hydrate the signed-in user's watchlist & watch progress from the server. */
+export async function hydrateUserActivityFromServer() {
+  if (!getSession()) return null;
+  try {
+    const res = await fetch(siteUrl('api/activity'), {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const act = data?.activity;
+    if (!act) return null;
+
+    const favorites = Array.isArray(act.favorites) ? act.favorites : [];
+    const seriesFavorites = Array.isArray(act.seriesFavorites) ? act.seriesFavorites : [];
+    const progress = act.progress && typeof act.progress === 'object' ? act.progress : {};
+    const cw = Array.isArray(act.continueWatching) ? act.continueWatching : [];
+    const hist = Array.isArray(act.watchHistory) ? act.watchHistory : [];
+    const done = Array.isArray(act.completedTitles) ? act.completedTitles : [];
+
+    write(KEYS.favorites, favorites);
+    write(KEYS.progress, progress);
+    write('continueWatching', cw);
+    write('watchHistory', hist);
+    write('completedTitles', done);
+    write('seriesList', seriesFavorites);
+
+    const videos = listVideos();
+    const myListTitles = favorites
+      .map((id) => videos.find((v) => v.id === id)?.title)
+      .filter(Boolean);
+    write('myList', myListTitles);
+    return act;
+  } catch (_) {
+    return null;
+  }
+}
+
+/** Push the signed-in user's current local watchlist & watch progress to the server. */
+export async function syncUserActivityToServer(useKeepalive = false) {
+  if (!getSession()) return false;
+  try {
+    const videos = listVideos();
+    const byTitle = new Map(videos.map((v) => [String(v.title || '').trim().toLowerCase(), v.id]));
+    const favIds = new Set(Array.isArray(read(KEYS.favorites, [])) ? read(KEYS.favorites, []) : []);
+    const myListTitles = Array.isArray(read('myList', [])) ? read('myList', []) : [];
+    myListTitles.forEach((title) => {
+      const vid = byTitle.get(String(title || '').trim().toLowerCase());
+      if (vid) favIds.add(vid);
+    });
+
+    const payload = {
+      favorites: Array.from(favIds),
+      seriesFavorites: Array.isArray(read('seriesList', [])) ? read('seriesList', []) : [],
+      progress: read(KEYS.progress, {}),
+      continueWatching: Array.isArray(read('continueWatching', [])) ? read('continueWatching', []) : [],
+      watchHistory: Array.isArray(read('watchHistory', [])) ? read('watchHistory', []) : [],
+      completedTitles: Array.isArray(read('completedTitles', [])) ? read('completedTitles', []) : []
+    };
+
+    write(KEYS.favorites, payload.favorites);
+
+    const res = await fetch(siteUrl('api/activity'), {
+      method: 'PUT',
+      credentials: 'same-origin',
+      keepalive: Boolean(useKeepalive),
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
 export function getVideo(id) {
   return listVideos().find((video) => video.id === id) || null;
 }
@@ -167,21 +387,6 @@ export function getVideo(id) {
 export function getDisciplineOf(video) {
   if (!video) return null;
   return listDisciplines().find((d) => d.id === video.series_id || d.id === video.discipline_id) || null;
-}
-
-export function getCategoryOf(video) {
-  if (!video) return null;
-  const cats = listCategories();
-  return (
-    cats.find((c) => c.id === video.category_id) ||
-    cats.find((c) => c.id === video.discipline_id) ||
-    getDisciplineOf(video)
-  );
-}
-
-/** Videos flagged as short insight clips, used by /clips/. */
-export function clipVideos() {
-  return listVideos().filter((video) => video.is_clip);
 }
 
 /* -------------------------------- favorites ----------------------------- */
@@ -349,11 +554,11 @@ export function saveVideo(payload = {}) {
         ? payload.ai_trailer_meta
         : (existing?.ai_trailer_meta || null),
     thumbnail_url: String(payload.thumbnail_url || '').trim(),
+    poster_url: String(payload.poster_url || '').trim(),
     category: resolvedCatLabel,
     coming_soon: comingSoon,
     release_at: releaseAt,
     top10_rank: top10Rank,
-    is_clip: Boolean(payload.is_clip),
     featured: Boolean(payload.featured),
     sort_order: Number(payload.sort_order) || (existing?.sort_order ?? videos.length + 1)
   };
@@ -376,6 +581,7 @@ export function saveVideo(payload = {}) {
   else videos[index] = { ...videos[index], ...record };
 
   write(KEYS.videos, videos);
+  syncCatalogueToServer();
   return record;
 }
 
@@ -388,11 +594,13 @@ export function setTop10Slot(rank, videoId) {
     if (videoId && v.id === videoId) v.top10_rank = slot;
   });
   write(KEYS.videos, videos);
+  syncCatalogueToServer();
   return videos;
 }
 
 export function deleteVideo(id) {
   write(KEYS.videos, listVideos().filter((v) => v.id !== id));
+  syncCatalogueToServer();
 }
 
 export function saveDiscipline(payload = {}) {
@@ -423,12 +631,14 @@ export function saveDiscipline(payload = {}) {
   else disciplines[index] = record;
 
   write(KEYS.disciplines, disciplines);
+  syncCatalogueToServer();
   return record;
 }
 
 export function deleteDiscipline(id) {
   const disciplines = listDisciplines().filter((d) => d.id !== id);
   write(KEYS.disciplines, disciplines);
+  syncCatalogueToServer();
   return disciplines;
 }
 
@@ -460,12 +670,14 @@ export function saveCategory(payload = {}) {
   else categories[index] = record;
 
   write(KEYS.categories, categories);
+  syncCatalogueToServer();
   return record;
 }
 
 export function deleteCategory(id) {
   const categories = listCategories().filter((c) => c.id !== id);
   write(KEYS.categories, categories);
+  syncCatalogueToServer();
   return categories;
 }
 
@@ -494,88 +706,91 @@ const DEMO_DIRECTORY = [
   }
 ];
 
+const DIRECTORY_CACHE_KEY = 'continuum_users_cache';
+const ADMIN_ACTIVITY_CACHE_KEY = 'continuum_admin_activity_cache';
+
 export function listUsers() {
-  const stored = read('continuum_registered_users', []);
-  const overrides = read('continuum_demo_user_overrides', {});
-  const registered = Array.isArray(stored)
-    ? stored.filter((u) => u && typeof u.email === 'string').map((u) => ({ ...u, builtIn: false }))
-    : [];
-  const demos = DEMO_DIRECTORY.map((u) => ({
-    ...u,
-    ...(overrides && overrides[u.email] ? overrides[u.email] : {}),
-    builtIn: true
-  }));
-  return [...demos, ...registered];
+  const cached = read(DIRECTORY_CACHE_KEY, null);
+  if (Array.isArray(cached) && cached.length) {
+    return cached;
+  }
+  return DEMO_DIRECTORY.map((u) => ({ ...u }));
 }
 
-export function saveUserRecord(payload = {}) {
-  const email = String(payload.email || '').trim().toLowerCase();
-  const name = String(payload.name || '').trim();
-  if (!name) throw new Error('User needs a full name.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address.');
-
-  const isDemo = DEMO_DIRECTORY.some((u) => u.email === email);
-  const role = payload.role === 'admin' ? 'admin' : 'member';
-
-  if (isDemo) {
-    const overrides = read('continuum_demo_user_overrides', {});
-    overrides[email] = {
-      name,
-      role,
-      job_role: String(payload.job_role || '').trim(),
-      organization: String(payload.organization || '').trim(),
-      plan: String(payload.plan || '').trim()
-    };
-    write('continuum_demo_user_overrides', overrides);
-    return listUsers().find((u) => u.email === email);
+export async function hydrateUsersFromServer() {
+  try {
+    const res = await fetch(siteUrl('api/users'), {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    if (!res.ok) return listUsers();
+    const data = await res.json();
+    const users = Array.isArray(data?.users) ? data.users : [];
+    write(DIRECTORY_CACHE_KEY, users);
+    return users;
+  } catch (_) {
+    return listUsers();
   }
-
-  const stored = read('continuum_registered_users', []);
-  const users = Array.isArray(stored) ? stored.slice() : [];
-  const idx = users.findIndex((u) => (payload.id && u.id === payload.id) || u.email === email);
-
-  if (idx === -1) {
-    const password = String(payload.password || '').trim();
-    if (password.length < 8) throw new Error('New accounts require at least an 8-character password.');
-    const created = {
-      id: `USR-${Date.now()}`,
-      name,
-      email,
-      role,
-      job_role: String(payload.job_role || 'Executive Leader').trim(),
-      organization: String(payload.organization || '').trim(),
-      plan: String(payload.plan || '').trim(),
-      password,
-      createdAt: new Date().toISOString()
-    };
-    users.push(created);
-    write('continuum_registered_users', users);
-    return { ...created, builtIn: false };
-  }
-
-  const next = {
-    ...users[idx],
-    name,
-    email,
-    role,
-    job_role: String(payload.job_role || users[idx].job_role || '').trim(),
-    organization: String(payload.organization || '').trim(),
-    plan: String(payload.plan || '').trim()
-  };
-  if (payload.password && String(payload.password).trim().length >= 8) {
-    next.password = String(payload.password).trim();
-  }
-  users[idx] = next;
-  write('continuum_registered_users', users);
-  return { ...next, builtIn: false };
 }
 
-export function deleteUserRecord(idOrEmail) {
-  const stored = read('continuum_registered_users', []);
-  const users = Array.isArray(stored) ? stored : [];
-  const filtered = users.filter((u) => u.id !== idOrEmail && u.email !== idOrEmail);
-  write('continuum_registered_users', filtered);
-  return listUsers();
+export async function saveUserRecord(payload = {}) {
+  const res = await fetch(siteUrl('api/users'), {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Could not save account.');
+  }
+  if (Array.isArray(data.users)) {
+    write(DIRECTORY_CACHE_KEY, data.users);
+  }
+  const session = getSession();
+  if (session && data.user && session.email === data.user.email) {
+    write(KEYS.session, data.user);
+  }
+  return data.user;
+}
+
+export async function deleteUserRecord(idOrEmail) {
+  const res = await fetch(siteUrl(`api/users/${encodeURIComponent(idOrEmail)}`), {
+    method: 'DELETE',
+    credentials: 'same-origin',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Could not remove account.');
+  }
+  const users = Array.isArray(data.users) ? data.users : [];
+  write(DIRECTORY_CACHE_KEY, users);
+  return users;
+}
+
+export function listAdminLearnerActivity() {
+  const cached = read(ADMIN_ACTIVITY_CACHE_KEY, []);
+  return Array.isArray(cached) ? cached : [];
+}
+
+export async function hydrateAdminActivityFromServer() {
+  try {
+    const res = await fetch(siteUrl('api/admin/activity'), {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    if (!res.ok) return listAdminLearnerActivity();
+    const data = await res.json();
+    const learners = Array.isArray(data?.learners) ? data.learners : [];
+    write(ADMIN_ACTIVITY_CACHE_KEY, learners);
+    return learners;
+  } catch (_) {
+    return listAdminLearnerActivity();
+  }
 }
 
 /** Clear all categories, series, masterclasses, favorites, and watch progress to start blank. */
@@ -591,6 +806,7 @@ export function clearAllContent() {
   remove('myList');
   remove('seriesList');
   try { window.localStorage.setItem('continuum.catalogue.blank_v1', '1'); } catch (_) {}
+  syncCatalogueToServer();
 }
 
 /** Populate the built-in sample categories, series, and masterclasses for quick testing. */
@@ -606,13 +822,7 @@ export function loadSampleData() {
   remove('myList');
   remove('seriesList');
   try { window.localStorage.setItem('continuum.catalogue.blank_v1', '1'); } catch (_) {}
-}
-
-/** Drop every local edit and start from a clean catalogue. */
-export function resetLocalData() {
-  clearAllContent();
-  remove(KEYS.notifications);
-  remove(KEYS.profile);
+  syncCatalogueToServer();
 }
 
 /* -------------------------------- helpers ------------------------------- */
@@ -623,7 +833,7 @@ export function siteUrl(path = '') {
 }
 
 export function watchLink(videoId) {
-  return siteUrl(`watch/?video=${encodeURIComponent(videoId)}`);
+  return siteUrl(`home/?play=${encodeURIComponent(videoId)}`);
 }
 
 /** Turn an absolute /assets/... path into one that resolves from this page. */

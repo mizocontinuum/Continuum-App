@@ -13,15 +13,16 @@
 import {
   getSession,
   signOut,
-  siteUrl
-} from './store.js?v=4';
+  siteUrl,
+  syncSessionFromServer
+} from './store.js?v=7';
 
 /* ------------------------------ page chrome ------------------------------ */
 
 /**
  * Call once per page, after DOMContentLoaded, and await the result.
  * Enforces `data-requires-auth` / `data-requires-admin` on <html> against the
- * local demo session, then fills every [data-session-*] placeholder and wires
+ * server-verified session, then fills every [data-session-*] placeholder and wires
  * [data-logout].
  * @returns {Promise<object|null>} the session when the page may render
  */
@@ -52,12 +53,8 @@ export async function initPageChrome() {
   return session;
 }
 
-/**
- * Resolve the signed-in session. This is a local-only frontend demo - there is
- * no server to verify tokens against, so it returns the stored session.
- */
 async function resolveServerSession() {
-  return getSession(); // Local only - no server sync
+  return syncSessionFromServer();
 }
 
 function redirectToLogin() {

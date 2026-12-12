@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" type="image/x-icon" href="../assets/images/favicon.ico">
+  <link rel="manifest" href="../manifest.json">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Continuum Academy — Home">
   <meta property="og:description" content="Stream executive masterclasses on strategy, mindset, marketing and finance.">
@@ -18,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/pages/home.css?v=12">
+  <link rel="stylesheet" href="../assets/css/pages/home.css?v=13">
 </head>
 <body>
 <nav>
@@ -74,13 +75,13 @@
           </div>
         </a>
 
-        <a class="drop-item" href="#settings" role="menuitem" id="dropSettings">
+        <a class="drop-item" href="../profile/index.html" role="menuitem" id="dropProfile">
           <div class="drop-icon-box ic-settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
           </div>
           <div class="drop-text">
-            <b>Preferences & Audio</b>
-            <small>Streaming quality and playback</small>
+            <b>Profile &amp; Account</b>
+            <small>Name, role and account details</small>
           </div>
         </a>
 
@@ -106,7 +107,7 @@
   <div class="np-spin"><i></i></div>
   <div class="np-flash" id="npFlash"><svg class="f-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg><svg class="f-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
   <div class="np-top"><button class="np-ico" id="npBack" aria-label="Back to browse"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button></div>
-  <button class="np-skip" id="npSkip">Skip Intro</button>
+  <button class="np-skip" id="npSkip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7zM15 5v14h2.5V5z"/></svg><span>Skip Intro</span></button>
   <div class="np-bottom">
     <div class="np-pwrap">
       <div class="np-prog" id="npProg" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="np-fill" id="npFill"></div><div class="np-dot" id="npDot"></div><div class="np-tip" id="npTip">0:00</div></div>
@@ -130,7 +131,7 @@
 </div>
 
 <script type="module" src="../assets/js/pages/home-bootstrap.js"></script>
-<script src="../assets/js/pages/home-templates.js?v=3"></script>
-<script type="module" src="../assets/js/pages/home.js?v=21"></script>
+<script src="../assets/js/pages/home-templates.js?v=7"></script>
+<script type="module" src="../assets/js/pages/home.js?v=23"></script>
 </body>
 </html>

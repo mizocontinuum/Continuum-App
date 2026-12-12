@@ -12,7 +12,11 @@ import {
   formatReleaseLabel,
   getFavoriteIds,
   getProgressMap,
+  hydrateAdminActivityFromServer,
+  hydrateCatalogueFromServer,
+  hydrateUsersFromServer,
   isComingSoon,
+  listAdminLearnerActivity,
   listCategories,
   listDisciplines,
   listUsers,
@@ -24,13 +28,19 @@ import {
   saveVideo,
   setTop10Slot,
   showToast,
+  syncCatalogueToServer,
   watchLink
-} from '../store.js?v=6';
+} from '../store.js?v=7';
 import { initPageChrome } from '../app-chrome.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const session = await initPageChrome();
   if (!session || session.role !== 'admin') return;
+  await Promise.all([
+    hydrateCatalogueFromServer(),
+    hydrateUsersFromServer(),
+    hydrateAdminActivityFromServer()
+  ]);
 
   /* ── Navigation & Section Routing ──────────────────────────────────────── */
   const navLinks = Array.from(document.querySelectorAll('.admin-nav .admin-nav-link[href^="#"]'));
@@ -155,7 +165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       .filter(Boolean)
       .forEach((el) => el.addEventListener('input', syncPreview));
 
-    cmsForm.addEventListener('submit', (e) => {
+    cmsForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = {
         pill: pillIn.value.trim() || defaults.pill,
@@ -167,14 +177,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         pricingHead: pricingIn?.value.trim() || defaults.pricingHead
       };
       try { localStorage.setItem('continuum_cms_landing', JSON.stringify(payload)); } catch (_) {}
-      showToast('Published! Landing page updated.');
+      const synced = await syncCatalogueToServer();
+      showToast(synced ? 'Published! Landing page updated for all visitors.' : 'Saved locally (server sync failed).', !synced);
     });
 
     const cmsReset = document.getElementById('cmsResetBtn');
     if (cmsReset) {
-      cmsReset.addEventListener('click', () => {
+      cmsReset.addEventListener('click', async () => {
         localStorage.removeItem('continuum_cms_landing');
         loadCms();
+        await syncCatalogueToServer();
         showToast('CMS reset to default.');
       });
     }
@@ -303,6 +315,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     highlight: document.getElementById('videoHighlight'),
     videoUrl: document.getElementById('videoUrl'),
     thumbnail: document.getElementById('videoThumbnail'),
+    poster: document.getElementById('videoPoster'),
     sortOrder: document.getElementById('videoSortOrder'),
     comingSoon: document.getElementById('videoComingSoon'),
     releaseAt: document.getElementById('videoReleaseAt'),
@@ -311,8 +324,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     trailerTeaser: document.getElementById('videoTrailerTeaser'),
     summary: document.getElementById('videoSummary'),
     outcomes: document.getElementById('videoOutcomes'),
-    featured: document.getElementById('videoFeatured'),
-    clip: document.getElementById('videoClip')
+    featured: document.getElementById('videoFeatured')
   };
 
   let currentTrailerClips = [];
@@ -445,7 +457,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const seriesFoot = document.getElementById('statSeriesFoot');
     if (seriesFoot) seriesFoot.textContent = `${disciplines.length} series`;
     document.getElementById('statFeatured').textContent = String(videos.filter((video) => video.featured).length);
-    document.getElementById('statClips').textContent = String(videos.filter((video) => video.is_clip).length);
     document.getElementById('statPlayback').textContent = String(playable);
     document.getElementById('contentCount').textContent = String(videos.length);
     document.getElementById('navVideoCount').textContent = String(videos.length);
@@ -476,7 +487,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       { label: 'Movies', desc: 'All videos pivoted by Category', href: '../home/#movies', count: categories.length },
       { label: 'Series', desc: 'Episodic series & Ep 1, 2, 3 playback', href: '../home/#series', count: disciplines.length },
       { label: 'Library', desc: 'Watch history, paused & completed', href: '../home/#cartoons', count: videos.length },
-      { label: 'Watch', desc: 'Player for videos with a file attached', href: '../watch/', count: playable }
+      { label: 'My List', desc: 'Saved watchlist & playback queue', href: '../home/#mylist', count: playable }
     ];
     list.replaceChildren(...surfaces.map((surface) => {
       const item = node('li', 'surface-row');
@@ -741,7 +752,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (statusVal === 'coming-soon' && !isComingSoon(video)) return false;
       if (statusVal === 'top10' && !(Number(video.top10_rank) >= 1 && Number(video.top10_rank) <= 10)) return false;
       if (statusVal === 'featured' && !video.featured) return false;
-      if (statusVal === 'clip' && !video.is_clip) return false;
       if (statusVal === 'playable' && !video.video_url) return false;
       if (statusVal === 'no-video' && video.video_url) return false;
       return true;
@@ -758,9 +768,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const titleCell = document.createElement('td');
       const titleWrap = node('div', 'masterclass-cell');
       const art = node('span', 'masterclass-art');
-      if (video.thumbnail_url) {
+      if (video.thumbnail_url || video.poster_url) {
         const img = document.createElement('img');
-        img.src = assetUrl(video.thumbnail_url);
+        img.src = assetUrl(video.thumbnail_url || video.poster_url);
         img.alt = '';
         art.append(img);
       } else {
@@ -808,7 +818,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if (!stack.children.length) {
         const badge = node('span', `status-badge${video.featured ? ' featured' : ''}`);
-        badge.append(node('span'), document.createTextNode(video.featured ? 'Featured' : video.is_clip ? 'Highlight' : 'Live'));
+        badge.append(node('span'), document.createTextNode(video.featured ? 'Featured' : 'Live'));
         stack.append(badge);
       }
       statusCell.append(stack);
@@ -888,8 +898,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       const admins = users.filter((u) => u.role === 'admin').length;
       const members = users.filter((u) => u.role !== 'admin').length;
       const paidPlans = users.filter((u) => u.plan && u.plan !== 'admin').length;
-      const progressEntries = Object.values(getProgressMap());
-      const completedCount = progressEntries.filter((e) => e?.completed).length;
+      const serverLearners = listAdminLearnerActivity();
+      let completedCount = 0;
+      if (serverLearners.length) {
+        serverLearners.forEach((l) => {
+          completedCount += Object.values(l?.progress || {}).filter((e) => e?.completed).length;
+        });
+      } else {
+        completedCount = Object.values(getProgressMap()).filter((e) => e?.completed).length;
+      }
       const kpis = [
         { label: 'TOTAL ACCOUNTS', val: users.length },
         { label: 'ADMINS', val: admins },
@@ -967,46 +984,86 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderLearnerActivity(videos) {
     const wrap = document.getElementById('learnerProgressRows');
     if (!wrap) return;
-    const progress = getProgressMap();
-    const favs = new Set(getFavoriteIds());
-    const entries = Object.entries(progress);
+    const serverLearners = listAdminLearnerActivity();
+    const records = [];
 
-    if (!entries.length && !favs.size) {
-      wrap.replaceChildren(node('p', 'chart-empty', 'No watch history or saved masterclasses recorded on this device yet.'));
+    if (serverLearners.length) {
+      serverLearners.forEach((learner) => {
+        const favs = new Set(Array.isArray(learner.favorites) ? learner.favorites : []);
+        const prog = learner.progress && typeof learner.progress === 'object' ? learner.progress : {};
+        const seenIds = new Set([...Object.keys(prog), ...favs]);
+        seenIds.forEach((videoId) => {
+          const video = videos.find((v) => v.id === videoId);
+          if (!video) return;
+          const entry = prog[videoId] || null;
+          records.push({
+            learnerName: learner.name || learner.email,
+            video,
+            entry,
+            saved: favs.has(videoId),
+            updatedAt: entry?.updated_at || learner.updatedAt || ''
+          });
+        });
+      });
+    } else {
+      const progress = getProgressMap();
+      const favs = new Set(getFavoriteIds());
+      const seenIds = new Set([...Object.keys(progress), ...favs]);
+      seenIds.forEach((videoId) => {
+        const video = videos.find((v) => v.id === videoId);
+        if (!video) return;
+        const entry = progress[videoId] || null;
+        records.push({
+          learnerName: '',
+          video,
+          entry,
+          saved: favs.has(videoId),
+          updatedAt: entry?.updated_at || ''
+        });
+      });
+    }
+
+    if (!records.length) {
+      wrap.replaceChildren(node('p', 'chart-empty', 'No watch history or saved masterclasses recorded yet.'));
       return;
     }
 
-    const cards = entries
-      .sort((a, b) => new Date(b[1]?.updated_at || 0) - new Date(a[1]?.updated_at || 0))
-      .slice(0, 8)
-      .map(([videoId, entry]) => {
-        const video = videos.find((v) => v.id === videoId);
-        if (!video) return null;
+    const cards = records
+      .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+      .slice(0, 10)
+      .map(({ learnerName, video, entry, saved }) => {
         const card = node('article', 'activity-card');
         const head = node('div', 'activity-card-head');
+        const badgeLabel = entry?.completed ? 'Completed' : entry ? 'In progress' : 'Saved in My List';
         head.append(
           node('strong', '', video.title),
-          node('span', `status-badge${entry.completed ? ' featured' : ''}`, entry.completed ? 'Completed' : 'In progress')
+          node('span', `status-badge${entry?.completed || saved ? ' featured' : ''}`, badgeLabel)
         );
-        const minsWatched = Math.floor((Number(entry.position) || 0) / 60);
-        const pct = entry.completed
+        const pos = Number(entry?.position) || 0;
+        const minsWatched = Math.floor(pos / 60);
+        const pct = entry?.completed
           ? 100
-          : Math.min(99, Math.round(((Number(entry.position) || 0) / Math.max(60, (Number(video.minutes) || 30) * 60)) * 100));
+          : entry
+            ? Math.min(99, Math.round((pos / Math.max(60, (Number(video.minutes) || 30) * 60)) * 100))
+            : 0;
         const track = node('div', 'health-track');
         const fill = node('div', 'health-fill');
-        fill.style.width = `${Math.max(6, pct)}%`;
+        fill.style.width = `${entry ? Math.max(6, pct) : 0}%`;
         track.append(fill);
         const meta = node('div', 'activity-card-meta');
+        const leftText = entry
+          ? `${minsWatched} / ${video.minutes} min (${pct}%)`
+          : `${video.minutes || 30} min · Queued`;
+        const rightParts = [learnerName, saved ? 'Saved in My List' : (video.speaker || 'Faculty')].filter(Boolean);
         meta.append(
-          node('span', '', `${minsWatched} / ${video.minutes} min (${pct}%)`),
-          node('span', '', favs.has(video.id) ? 'Saved in My List' : video.speaker || 'Faculty')
+          node('span', '', leftText),
+          node('span', '', rightParts.join(' · '))
         );
         card.append(head, track, meta);
         return card;
-      })
-      .filter(Boolean);
+      });
 
-    wrap.replaceChildren(...(cards.length ? cards : [node('p', 'chart-empty', 'No active learner sessions yet.')]));
+    wrap.replaceChildren(...cards);
   }
 
   function render() {
@@ -1200,6 +1257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     fields.highlight.value = video?.highlight || '';
     fields.videoUrl.value = video?.video_url || '';
     fields.thumbnail.value = video?.thumbnail_url || '';
+    if (fields.poster) fields.poster.value = video?.poster_url || '';
     fields.sortOrder.value = String(video?.sort_order || listVideos().length + 1);
     if (fields.comingSoon) fields.comingSoon.checked = Boolean(video?.coming_soon);
     if (fields.releaseAt) fields.releaseAt.value = video?.release_at || '';
@@ -1209,7 +1267,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     fields.summary.value = video?.summary || '';
     fields.outcomes.value = Array.isArray(video?.outcomes) ? video.outcomes.join(', ') : '';
     fields.featured.checked = Boolean(video?.featured);
-    fields.clip.checked = Boolean(video?.is_clip);
 
     currentTrailerClips = Array.isArray(video?.trailers)
       ? video.trailers.map((c) => ({ ...c }))
@@ -1224,6 +1281,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       uploadStatusEl.textContent = '';
       uploadStatusEl.className = 'upload-status';
     }
+    const thumbStatusEl = document.getElementById('uploadThumbnailStatus');
+    if (thumbStatusEl) {
+      thumbStatusEl.hidden = true;
+      thumbStatusEl.textContent = '';
+      thumbStatusEl.className = 'upload-status';
+    }
+    const posterStatusEl = document.getElementById('uploadPosterStatus');
+    if (posterStatusEl) {
+      posterStatusEl.hidden = true;
+      posterStatusEl.textContent = '';
+      posterStatusEl.className = 'upload-status';
+    }
+    updateThumbnailPreview(true);
+    updatePosterPreview(true);
     document.getElementById('editorTitle').textContent = video
       ? 'Edit video'
       : (contentType === 'series_episode' ? 'New series episode' : 'New video / movie');
@@ -1265,9 +1336,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const sampled = await sampleVideoMetadataAndFrames(fields.videoUrl.value.trim());
       const catTitle = getCategoryName(fields.category?.value || fields.series?.value || '');
-      const res = await fetch('/api/ai/generate-trailer', {
+      const res = await fetch('../api/ai/generate-trailer', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
         body: JSON.stringify({
           title: titleVal,
           category: fields.discipline.value.trim() || catTitle,
@@ -1320,11 +1395,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   document.getElementById('closeEditor')?.addEventListener('click', () => videoEditor.close());
   document.getElementById('cancelEditor')?.addEventListener('click', () => videoEditor.close());
-  document.getElementById('useSampleVideoBtn')?.addEventListener('click', () => {
-    fields.videoUrl.value = 'assets/video/test-clip.mp4';
-    showToast('Sample clip path inserted.');
-  });
-
   const uploadVideoFileBtn = document.getElementById('uploadVideoFileBtn');
   const videoFileInput = document.getElementById('videoFileInput');
   const uploadVideoStatus = document.getElementById('uploadVideoStatus');
@@ -1343,7 +1413,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   document.getElementById('useSampleVideoBtn')?.addEventListener('click', () => {
+    fields.videoUrl.value = 'assets/video/test-clip.mp4';
     setUploadStatus('');
+    showToast('Sample clip path inserted.');
   });
 
   uploadVideoFileBtn?.addEventListener('click', () => videoFileInput?.click());
@@ -1379,10 +1451,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         const start = i * chunkSize;
         const end = Math.min(file.size, start + chunkSize);
         const chunk = file.slice(start, end);
+        if (i === totalChunks - 1) {
+          setUploadStatus(`Finalizing & optimizing ${file.name} for browser playback...`);
+        }
         const resp = await fetch('../api/upload-video', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: {
             'Content-Type': 'application/octet-stream',
+            'X-Requested-With': 'XMLHttpRequest',
             'X-Filename': encodeURIComponent(file.name || 'video.mp4'),
             'X-Upload-Id': uploadId,
             'X-Chunk-Index': String(i),
@@ -1427,6 +1504,293 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  const uploadThumbnailFileBtn = document.getElementById('uploadThumbnailFileBtn');
+  const thumbnailFileInput = document.getElementById('thumbnailFileInput');
+  const uploadThumbnailStatus = document.getElementById('uploadThumbnailStatus');
+  const useSampleThumbBtn = document.getElementById('useSampleThumbBtn');
+  const fitThumbNoCropBtn = document.getElementById('fitThumbNoCropBtn');
+  const aiFitThumbBtn = document.getElementById('aiFitThumbBtn');
+  const thumbnailPreviewBox = document.getElementById('thumbnailPreviewBox');
+  const thumbnailPreviewImg = document.getElementById('thumbnailPreviewImg');
+
+  const uploadPosterFileBtn = document.getElementById('uploadPosterFileBtn');
+  const posterFileInput = document.getElementById('posterFileInput');
+  const uploadPosterStatus = document.getElementById('uploadPosterStatus');
+  const fitPosterNoCropBtn = document.getElementById('fitPosterNoCropBtn');
+  const aiFitPosterBtn = document.getElementById('aiFitPosterBtn');
+  const posterPreviewBox = document.getElementById('posterPreviewBox');
+  const posterPreviewImg = document.getElementById('posterPreviewImg');
+
+  function setFieldUploadStatus(el, message, state = '') {
+    if (!el) return;
+    if (!message) {
+      el.hidden = true;
+      el.textContent = '';
+      el.className = 'upload-status';
+      return;
+    }
+    el.hidden = false;
+    el.textContent = message;
+    el.className = state ? `upload-status is-${state}` : 'upload-status';
+  }
+
+  const setThumbnailStatus = (message, state = '') => setFieldUploadStatus(uploadThumbnailStatus, message, state);
+  const setPosterStatus = (message, state = '') => setFieldUploadStatus(uploadPosterStatus, message, state);
+
+  function bindImagePreview(inputEl, boxEl, imgEl, statusEl, targetRatio, fitHintText) {
+    const update = (skipAspectHint = false) => {
+      if (!boxEl || !imgEl) return;
+      const raw = inputEl?.value.trim() || '';
+      if (!raw) {
+        boxEl.hidden = true;
+        imgEl.removeAttribute('src');
+        return;
+      }
+      imgEl.onload = () => {
+        boxEl.hidden = false;
+        if (!skipAspectHint && statusEl?.hidden) {
+          const w = imgEl.naturalWidth || 0;
+          const h = imgEl.naturalHeight || 0;
+          if (w && h && Math.abs(w / h - targetRatio) > 0.28) {
+            setFieldUploadStatus(statusEl, fitHintText(w, h));
+          }
+        }
+      };
+      imgEl.onerror = () => {
+        boxEl.hidden = true;
+      };
+      imgEl.src = assetUrl(raw);
+    };
+    inputEl?.addEventListener('input', () => update(false));
+    inputEl?.addEventListener('change', () => update(false));
+    return update;
+  }
+
+  const updateThumbnailPreview = bindImagePreview(
+    fields.thumbnail,
+    thumbnailPreviewBox,
+    thumbnailPreviewImg,
+    uploadThumbnailStatus,
+    16 / 9,
+    (w, h) => `Image is ${w}×${h} (not 16:9) — click "Fit 16:9 (No Crop)" or "✨ AI Auto-Fit" so it fits cleanly.`
+  );
+
+  const updatePosterPreview = bindImagePreview(
+    fields.poster,
+    posterPreviewBox,
+    posterPreviewImg,
+    uploadPosterStatus,
+    2 / 3,
+    (w, h) => `Image is ${w}×${h} (not 2:3 portrait) — click "Fit 2:3 (No Crop)" or "✨ AI Auto-Fit 2:3" so nothing gets cropped.`
+  );
+
+  useSampleThumbBtn?.addEventListener('click', () => {
+    fields.thumbnail.value = 'assets/images/tracks/design-brand.jpg';
+    setThumbnailStatus('');
+    updateThumbnailPreview(true);
+    showToast('Sample thumbnail path inserted.');
+  });
+
+  async function runImageFit({ endpoint, aspect, buttonEl, sourceInput, targetInput, statusEl, updatePreview, label }) {
+    const fallbackSrc = aspect === '2:3' ? (fields.thumbnail?.value.trim() || '') : '';
+    const raw = sourceInput?.value.trim() || fallbackSrc;
+    if (!raw) {
+      const needMsg = aspect === '2:3'
+        ? 'Upload a Poster image or Landscape Thumbnail first before fitting.'
+        : 'Upload or enter a Thumbnail URL first before fitting.';
+      setFieldUploadStatus(statusEl, needMsg, 'error');
+      showToast(needMsg, true);
+      (sourceInput || fields.thumbnail)?.focus();
+      return;
+    }
+
+    const origLabel = buttonEl.textContent;
+    buttonEl.disabled = true;
+    buttonEl.textContent = label === 'ai' ? '✨ Fitting...' : 'Fitting...';
+    setFieldUploadStatus(
+      statusEl,
+      label === 'ai'
+        ? `✨ AI is analyzing the image and fitting it cleanly to ${aspect}...`
+        : `Fitting full image cleanly into ${aspect} with no cropping...`
+    );
+
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({ imageUrl: raw, aspect })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(data.error || `Fit failed (HTTP ${resp.status}).`);
+      }
+      if (!data.url) {
+        throw new Error('Server did not return a fitted image URL.');
+      }
+      targetInput.value = data.url;
+      updatePreview(true);
+      const detail = label === 'ai'
+        ? `${data.strategy === 'contain_backdrop' ? 'Full Image Fit' : 'Smart Focus Crop'} (${data.width}×${data.height}): ${data.reason}`
+        : `Fitted full image (${data.originalWidth}×${data.originalHeight} → ${data.width}×${data.height}, No Crop)`;
+      setFieldUploadStatus(statusEl, `✓ ${detail} — click "Save masterclass" below to save.`, 'success');
+      showToast(`Image fitted cleanly for ${aspect}!`);
+    } catch (err) {
+      const msg = err?.message || 'Image fit failed.';
+      setFieldUploadStatus(statusEl, msg, 'error');
+      showToast(msg, true);
+    } finally {
+      buttonEl.disabled = false;
+      buttonEl.textContent = origLabel;
+    }
+  }
+
+  fitThumbNoCropBtn?.addEventListener('click', () => runImageFit({
+    endpoint: '../api/fit-thumbnail',
+    aspect: '16:9',
+    buttonEl: fitThumbNoCropBtn,
+    sourceInput: fields.thumbnail,
+    targetInput: fields.thumbnail,
+    statusEl: uploadThumbnailStatus,
+    updatePreview: updateThumbnailPreview,
+    label: 'fit'
+  }));
+
+  aiFitThumbBtn?.addEventListener('click', () => runImageFit({
+    endpoint: '../api/ai/fit-thumbnail',
+    aspect: '16:9',
+    buttonEl: aiFitThumbBtn,
+    sourceInput: fields.thumbnail,
+    targetInput: fields.thumbnail,
+    statusEl: uploadThumbnailStatus,
+    updatePreview: updateThumbnailPreview,
+    label: 'ai'
+  }));
+
+  fitPosterNoCropBtn?.addEventListener('click', () => runImageFit({
+    endpoint: '../api/fit-thumbnail',
+    aspect: '2:3',
+    buttonEl: fitPosterNoCropBtn,
+    sourceInput: fields.poster,
+    targetInput: fields.poster,
+    statusEl: uploadPosterStatus,
+    updatePreview: updatePosterPreview,
+    label: 'fit'
+  }));
+
+  aiFitPosterBtn?.addEventListener('click', () => runImageFit({
+    endpoint: '../api/ai/fit-thumbnail',
+    aspect: '2:3',
+    buttonEl: aiFitPosterBtn,
+    sourceInput: fields.poster,
+    targetInput: fields.poster,
+    statusEl: uploadPosterStatus,
+    updatePreview: updatePosterPreview,
+    label: 'ai'
+  }));
+
+  function wireImageUpload({ buttonEl, fileInputEl, targetInput, statusEl, updatePreview, aspectHint }) {
+    buttonEl?.addEventListener('click', () => fileInputEl?.click());
+    fileInputEl?.addEventListener('change', async () => {
+      const file = fileInputEl.files?.[0];
+      if (!file) return;
+      const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'];
+      const lowerName = String(file.name || '').toLowerCase();
+      if (!allowedExts.some((ext) => lowerName.endsWith(ext))) {
+        setFieldUploadStatus(statusEl, 'Unsupported image format. Please choose JPG, PNG, WebP, GIF, or AVIF.', 'error');
+        fileInputEl.value = '';
+        return;
+      }
+      if (file.size === 0) {
+        setFieldUploadStatus(statusEl, 'Selected file is empty (0 bytes).', 'error');
+        fileInputEl.value = '';
+        return;
+      }
+
+      const origText = buttonEl.textContent;
+      const sizeLabel = file.size >= 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+      const chunkSize = 4 * 1024 * 1024;
+      const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+      const uploadId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+      buttonEl.disabled = true;
+      buttonEl.textContent = 'Uploading...';
+      setFieldUploadStatus(statusEl, `Uploading ${file.name} (0% of ${sizeLabel})...`);
+
+      try {
+        let finalData = null;
+        for (let i = 0; i < totalChunks; i += 1) {
+          const start = i * chunkSize;
+          const end = Math.min(file.size, start + chunkSize);
+          const chunk = file.slice(start, end);
+          const resp = await fetch('../api/upload-thumbnail', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/octet-stream',
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-Filename': encodeURIComponent(file.name || 'thumbnail.jpg'),
+              'X-Upload-Id': uploadId,
+              'X-Chunk-Index': String(i),
+              'X-Total-Chunks': String(totalChunks)
+            },
+            body: chunk
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            throw new Error(data.error || `Upload failed (HTTP ${resp.status}).`);
+          }
+          const pct = Math.min(100, Math.round((end / file.size) * 100));
+          buttonEl.textContent = `Uploading ${pct}%`;
+          setFieldUploadStatus(statusEl, `Uploading ${file.name} — ${pct}% (${sizeLabel})...`);
+          if (data.url) {
+            finalData = data;
+          }
+        }
+
+        if (!finalData?.url) {
+          throw new Error('Server did not return a saved image URL.');
+        }
+
+        targetInput.value = finalData.url;
+        updatePreview(true);
+        setFieldUploadStatus(statusEl, `✓ Uploaded ${file.name} (${sizeLabel}) — ${aspectHint}, or click "Save masterclass".`, 'success');
+        showToast('Image uploaded! Ready to preview & save.');
+      } catch (err) {
+        const msg = err?.message || 'Image upload failed.';
+        setFieldUploadStatus(statusEl, msg, 'error');
+        showToast(msg, true);
+      } finally {
+        buttonEl.disabled = false;
+        buttonEl.textContent = origText;
+        fileInputEl.value = '';
+      }
+    });
+  }
+
+  wireImageUpload({
+    buttonEl: uploadThumbnailFileBtn,
+    fileInputEl: thumbnailFileInput,
+    targetInput: fields.thumbnail,
+    statusEl: uploadThumbnailStatus,
+    updatePreview: updateThumbnailPreview,
+    aspectHint: 'click "Fit 16:9 (No Crop)" if you want it fitted to 16:9'
+  });
+
+  wireImageUpload({
+    buttonEl: uploadPosterFileBtn,
+    fileInputEl: posterFileInput,
+    targetInput: fields.poster,
+    statusEl: uploadPosterStatus,
+    updatePreview: updatePosterPreview,
+    aspectHint: 'click "Fit 2:3 (No Crop)" if you want it fitted to 2:3'
+  });
+
   videoForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const editingId = fields.id.value || '';
@@ -1466,6 +1830,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       highlight: fields.highlight.value.trim(),
       video_url: fields.videoUrl.value.trim(),
       thumbnail_url: fields.thumbnail.value.trim(),
+      poster_url: fields.poster?.value.trim() || '',
       sort_order: Number(fields.sortOrder.value) || (existing?.sort_order ?? listVideos().length + 1),
       coming_soon: Boolean(fields.comingSoon?.checked),
       release_at: fields.releaseAt?.value || '',
@@ -1481,8 +1846,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           : null,
       summary: fields.summary.value.trim(),
       outcomes: fields.outcomes.value,
-      featured: fields.featured.checked,
-      is_clip: fields.clip.checked
+      featured: fields.featured.checked
     };
     try {
       saveVideo(payload);
@@ -1860,11 +2224,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('closeUserEditor')?.addEventListener('click', () => userEditor.close());
   document.getElementById('cancelUserEditor')?.addEventListener('click', () => userEditor.close());
 
-  userForm?.addEventListener('submit', (e) => {
+  userForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = userForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     try {
       const isEdit = Boolean(userFields.id.value);
-      saveUserRecord({
+      await saveUserRecord({
         id: userFields.id.value || undefined,
         name: userFields.name.value,
         email: userFields.email.value,
@@ -1874,15 +2240,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         organization: userFields.org.value,
         password: userFields.password.value
       });
+      await hydrateAdminActivityFromServer();
       userEditor.close();
       render();
       showToast(isEdit ? 'Account updated.' : 'Account added.');
     } catch (err) {
       showToast(err.message || 'Could not save account.', true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
-  userRows?.addEventListener('click', (e) => {
+  userRows?.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-user-action]');
     if (!btn) return;
     const user = listUsers().find((u) => u.email === btn.dataset.email);
@@ -1895,9 +2264,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (btn.dataset.userAction === 'delete' && !user.builtIn) {
       if (!window.confirm(`Remove "${user.name}" (${user.email})?`)) return;
-      deleteUserRecord(user.email);
-      render();
-      showToast('Account removed.');
+      try {
+        await deleteUserRecord(user.email);
+        await hydrateAdminActivityFromServer();
+        render();
+        showToast('Account removed.');
+      } catch (err) {
+        showToast(err.message || 'Could not remove account.', true);
+      }
     }
   });
 

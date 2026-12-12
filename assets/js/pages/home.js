@@ -9,10 +9,32 @@
  */
 
 import { initPageChrome } from '../app-chrome.js';
+import {
+  hydrateCatalogueFromServer,
+  hydrateUserActivityFromServer,
+  syncUserActivityToServer,
+  getVideo,
+  getDisciplineOf,
+  assetUrl
+} from '../store.js?v=7';
+
+let activitySyncTimer = null;
+function scheduleActivitySync() {
+  clearTimeout(activitySyncTimer);
+  activitySyncTimer = setTimeout(() => {
+    syncUserActivityToServer(false);
+  }, 450);
+}
+window.ContinuumActivity = {
+  sync: scheduleActivitySync,
+  flush: () => syncUserActivityToServer(true)
+};
 
 async function initHome() {
   const session = await initPageChrome();
   if (!session) return;
+  await hydrateCatalogueFromServer();
+  await hydrateUserActivityFromServer();
 
 /* ==========================================================================
    1. NATIVE VIDEO PLAYER CONTROLLER (.np)
@@ -133,6 +155,7 @@ async function initHome() {
       L.splice(i, 1);
     }
     wr(L);
+    scheduleActivitySync();
   }
 
   function paint() {
@@ -260,10 +283,14 @@ async function initHome() {
     np.focus();
     spin(true);
 
-    rt = setTimeout(() => {
-      if (!opts.video) spin(false);
+    if (opts.video) {
       play();
-    }, opts.video ? 0 : 900);
+    } else {
+      rt = setTimeout(() => {
+        spin(false);
+        play();
+      }, 900);
+    }
   }
 
   function end() {
@@ -291,12 +318,12 @@ async function initHome() {
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen();
     }
+    const cb = o.onClose;
+    o = null;
     v.removeAttribute("src");
     v.load();
     spin(false);
     np.classList.remove("open");
-    const cb = o.onClose;
-    o = null;
     setTimeout(() => {
       if (!o) np.hidden = true;
     }, 250);
@@ -311,6 +338,7 @@ async function initHome() {
       iframe?.contentWindow?.refreshCW?.();
       iframe?.contentWindow?.refresh?.();
     } catch (e) {}
+    syncUserActivityToServer(true);
   }
 
   function fs() {
@@ -496,6 +524,7 @@ async function initHome() {
 
   addEventListener("pagehide", () => {
     save();
+    syncUserActivityToServer(true);
   });
 
   // Global APIs
@@ -861,10 +890,9 @@ if (avatarBtn && avatarDropdown) {
     });
   }
 
-  const dropSettings = document.getElementById("dropSettings");
-  if (dropSettings) {
-    dropSettings.addEventListener("click", (e) => {
-      e.preventDefault();
+  const dropProfile = document.getElementById("dropProfile");
+  if (dropProfile) {
+    dropProfile.addEventListener("click", () => {
       toggleDropdown(false);
     });
   }
@@ -872,6 +900,29 @@ if (avatarBtn && avatarDropdown) {
 
 // Start initial route
 go();
+
+// Support direct ?play=VIDEO_ID links (e.g., from Admin Studio)
+const playId = new URLSearchParams(location.search).get("play");
+if (playId && typeof window.NFPlay === "function") {
+  const target = getVideo(playId);
+  if (target) {
+    const disc = getDisciplineOf(target);
+    const thumb = target.thumbnail_url || target.poster_url || "";
+    const bg = thumb
+      ? `linear-gradient(90deg,rgba(3,8,14,.88) 0%,rgba(3,8,14,.5) 55%,rgba(3,8,14,.85) 100%),url("${assetUrl(thumb)}") center/cover`
+      : "#071225";
+    window.NFPlay({
+      title: target.title,
+      sub: disc?.title || target.discipline || target.category || "Masterclass",
+      dur: `${target.minutes || 30} min`,
+      video: target.video_url ? assetUrl(target.video_url) : "",
+      bg,
+      videoId: target.id,
+      key: target.title
+    });
+    history.replaceState(null, "", location.pathname + (location.hash || "#home"));
+  }
+}
 }
 
 initHome();

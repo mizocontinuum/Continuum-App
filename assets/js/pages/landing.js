@@ -17,6 +17,7 @@
     if (cms.accent) document.documentElement.style.setProperty("--accent", cms.accent);
   }
   try { applyCms(JSON.parse(localStorage.getItem("continuum_cms_landing") || "null")); } catch (e) {}
+  window.__continuumApplyCms = applyCms;
 })();
 
 // ---- Canva-style Full Visual Editor (?edit=1) ----
@@ -25,9 +26,10 @@
   var editableSel = "h1, h2, h3, h4, p, .pill, .btn, .tag, .who, .card, .cap2, .pn, .more li, .banner, .price, .plan li, img";
   var els = Array.prototype.slice.call(document.querySelectorAll(editableSel));
   var secs = Array.prototype.slice.call(document.querySelectorAll("section[id]"));
+  var isEditMode = window.location.search.indexOf("edit=1") !== -1;
 
   function applyLive(saved) {
-    if (!saved) return;
+    if (!saved || typeof saved !== "object") return;
     if (saved.accent) document.documentElement.style.setProperty("--accent", saved.accent);
     if (Array.isArray(saved.items)) {
       saved.items.forEach(function(item, i){
@@ -47,16 +49,46 @@
     if (localSaved) applyLive(localSaved);
   } catch (e) {}
 
-  if (window.location.search.indexOf("edit=1") === -1) return;
+  // Always hydrate latest published CMS & live editor state from server
+  fetch("api/catalogue", { cache: "no-store" })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      if (!data) return;
+      if (data.cms && typeof data.cms === "object") {
+        try { localStorage.setItem("continuum_cms_landing", JSON.stringify(data.cms)); } catch (e) {}
+        if (typeof window.__continuumApplyCms === "function") window.__continuumApplyCms(data.cms);
+      } else if (data.cms === null) {
+        try { localStorage.removeItem("continuum_cms_landing"); } catch (e) {}
+      }
+      if (data.liveEdits && typeof data.liveEdits === "object") {
+        try { localStorage.setItem(EDIT_KEY, JSON.stringify(data.liveEdits)); } catch (e) {}
+        if (!isEditMode) applyLive(data.liveEdits);
+      } else if (data.liveEdits === null) {
+        try { localStorage.removeItem(EDIT_KEY); } catch (e) {}
+      }
+    })
+    .catch(function(){});
+
+  if (!isEditMode) return;
+
+  function redirectAdminLogin() {
+    var loginUrl = new URL("login/index.html", window.location.href);
+    loginUrl.searchParams.set("redirect", window.location.pathname + window.location.search);
+    window.location.replace(loginUrl.href);
+  }
 
   var session = null;
   try { session = JSON.parse(localStorage.getItem("continuum.session") || "null"); } catch (e) {}
   if (!session || session.role !== "admin") {
-    var loginUrl = new URL("login/index.html", window.location.href);
-    loginUrl.searchParams.set("redirect", window.location.pathname + window.location.search);
-    window.location.replace(loginUrl.href);
+    redirectAdminLogin();
     return;
   }
+  fetch("api/auth/session", { credentials: "same-origin", cache: "no-store" })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      if (!data?.user || data.user.role !== "admin") redirectAdminLogin();
+    })
+    .catch(function(){});
 
   var st = document.createElement("style");
   st.textContent = ".cms-edit-target{outline:1px dashed rgba(46,168,255,0.35);outline-offset:3px;border-radius:6px;cursor:pointer;}.cms-selected{outline:2px solid #2ea8ff!important;box-shadow:0 0 0 4px rgba(46,168,255,0.2)!important;}.cms-sec-bar{position:absolute;top:14px;right:5vw;z-index:25;display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(5,12,26,0.88);border:1px solid rgba(46,168,255,0.35);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,0.4);}.cms-layer-btn{height:28px;padding:0 10px;border-radius:999px;border:0;background:transparent;color:#d8ecff;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s;}.cms-layer-btn:hover{background:rgba(46,168,255,0.22);color:#fff;}";
@@ -162,7 +194,7 @@
     this.value = "";
   };
 
-  document.getElementById("liveCmsSave").onclick = function(){
+  document.getElementById("liveCmsSave").onclick = async function(){
     var hidden = secs.filter(function(s){ return s.dataset.cmsHidden === "1"; }).map(function(s){ return s.id; });
     var items = els.map(function(el){
       return {
@@ -170,13 +202,42 @@
         style: el.getAttribute("style") || ""
       };
     });
-    localStorage.setItem(EDIT_KEY, JSON.stringify({ items: items, hidden: hidden }));
-    this.textContent = "Saved!";
+    var payload = { items: items, hidden: hidden };
+    try { localStorage.setItem(EDIT_KEY, JSON.stringify(payload)); } catch (e) {}
     var self = this;
-    setTimeout(function(){ self.textContent = "Save & Publish"; }, 1500);
+    self.disabled = true;
+    self.textContent = "Publishing...";
+    try {
+      var resp = await fetch("api/cms", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: JSON.stringify({ liveEdits: payload })
+      });
+      self.textContent = resp.ok ? "Published!" : "Saved Locally";
+    } catch (e) {
+      self.textContent = "Saved Locally";
+    } finally {
+      self.disabled = false;
+      setTimeout(function(){ self.textContent = "Save & Publish"; }, 1500);
+    }
   };
-  document.getElementById("liveCmsReset").onclick = function(){
-    localStorage.removeItem(EDIT_KEY);
+  document.getElementById("liveCmsReset").onclick = async function(){
+    try { localStorage.removeItem(EDIT_KEY); } catch (e) {}
+    try {
+      await fetch("api/cms", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: JSON.stringify({ liveEdits: null })
+      });
+    } catch (e) {}
     window.location.reload();
   };
 })();

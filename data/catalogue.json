@@ -1,0 +1,48 @@
+{
+  "categories": [
+    {
+      "id": "cat-strategy",
+      "slug": "strategy",
+      "title": "Strategy",
+      "name": "Strategy",
+      "goal": "Action",
+      "blurb": "",
+      "sort_order": 10
+    }
+  ],
+  "disciplines": [],
+  "videos": [
+    {
+      "id": "v-mxinc9oz",
+      "category_id": "cat-strategy",
+      "series_id": "",
+      "discipline_id": "cat-strategy",
+      "discipline": "Strategy",
+      "content_type": "movie",
+      "season_number": 1,
+      "episode_number": 1,
+      "title": "How to improve your business",
+      "speaker": "Go, Josiah",
+      "minutes": 30,
+      "tag": "Good Leadership",
+      "highlight": "",
+      "rating": 90,
+      "summary": "",
+      "outcomes": [],
+      "video_url": "assets/video/uploads/1796972999133-6ce839-Test-Clip.mp4",
+      "trailer_url": "",
+      "trailers": [],
+      "ai_trailer_meta": null,
+      "thumbnail_url": "assets/images/uploads/1796980741732-2352e2-CAI-Thumbnails-2026.png",
+      "category": "Strategy",
+      "coming_soon": true,
+      "release_at": "2026-12-31T00:00",
+      "top10_rank": 1,
+      "featured": true,
+      "sort_order": 1,
+      "poster_url": "assets/images/uploads/1796980968740-60de4f-CAI_Thumbnail_2x3.png"
+    }
+  ],
+  "cms": null,
+  "updatedAt": "2026-12-11T09:31:11.515Z"
+}

@@ -1,6 +1,13 @@
 import { initPageChrome } from '../app-chrome.js';
-import { getProfile, saveProfile, showToast } from '../store.js?v=4';
-import { esc } from './member-cards.js';
+import { getProfile, saveProfile, showToast } from '../store.js?v=7';
+
+const esc = (s) =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 document.addEventListener('DOMContentLoaded', async () => {
   const session = await initPageChrome();
@@ -35,15 +42,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       </form>
     </div>`;
 
-  document.getElementById('profileForm').addEventListener('submit', (e) => {
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
     const name = document.getElementById('pfName').value.trim();
     if (name.length < 2) {
       showToast('Please enter your full name.', true);
       return;
     }
-    saveProfile({ full_name: name });
-    showToast('Profile updated.');
-    setTimeout(() => location.reload(), 600);
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      await saveProfile({ full_name: name });
+      showToast('Profile updated.');
+      setTimeout(() => location.reload(), 600);
+    } catch (err) {
+      showToast(err?.message || 'Could not update profile.', true);
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 });

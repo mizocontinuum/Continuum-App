@@ -60,58 +60,35 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
-  const STORAGE = {
-    users: 'continuum_registered_users',
-    passwords: 'continuum_password_overrides',
-    resets: 'continuum_reset_tokens'
-  };
-
-  function readJson(key, fallback) {
+  function resetAccountLocalState(nextUser) {
+    const keysToClear = [
+      'continuum.profile',
+      'continuum.favorites',
+      'continuum.progress',
+      'continueWatching',
+      'watchHistory',
+      'completedTitles',
+      'myList',
+      'seriesList'
+    ];
     try {
-      return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback;
-    } catch (_) {
-      return fallback;
-    }
-  }
-
-  function writeJson(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
-  }
-
-  function readUsers() {
-    const stored = readJson(STORAGE.users, []);
-    if (!Array.isArray(stored)) return [];
-    return stored.filter((user) => user && typeof user.email === 'string').map((user) => {
-      const legacyRole = typeof user.role === 'string' && !['admin', 'member'].includes(user.role) ? user.role : '';
-      return {
-        ...user,
-        role: user.role === 'admin' ? 'admin' : 'member',
-        job_role: user.job_role || legacyRole
-      };
-    });
-  }
-
-  function readPasswords() {
-    const stored = readJson(STORAGE.passwords, {});
-    return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
-  }
-
-  function readResetTokens() {
-    const stored = readJson(STORAGE.resets, []);
-    if (!Array.isArray(stored)) return [];
-    return stored.filter((item) =>
-      item && typeof item.token === 'string' && typeof item.email === 'string' && Number.isFinite(item.expiresAt)
-    );
-  }
-
-  function demoAccount(email) {
-    if (email === 'admin@continuum.ph') {
-      return { name: 'System Admin', email, role: 'admin', password: 'admin123' };
-    }
-    if (email === 'student@continuum.ph') {
-      return { name: 'Continuum Student', email, role: 'member', password: 'student123' };
-    }
-    return null;
+      const prevEmail = JSON.parse(localStorage.getItem('continuum.active_user_email') || 'null');
+      if (!nextUser || (prevEmail && prevEmail !== nextUser.email) || !prevEmail) {
+        keysToClear.forEach((k) => localStorage.removeItem(k));
+      }
+      if (nextUser) {
+        localStorage.setItem('continuum.active_user_email', JSON.stringify(nextUser.email));
+        localStorage.setItem('continuum.session', JSON.stringify(nextUser));
+        localStorage.setItem('continuum_auth_user', nextUser.role || 'member');
+      } else {
+        localStorage.removeItem('continuum.active_user_email');
+        localStorage.removeItem('continuum.session');
+        localStorage.removeItem('continuum_auth_user');
+        localStorage.removeItem('continuum_auth_token');
+        sessionStorage.removeItem('continuum_session');
+        sessionStorage.removeItem('continuum_auth_user');
+      }
+    } catch (_) {}
   }
 
   function safeRedirect(defaultPath, role = 'member') {
@@ -129,51 +106,12 @@
     }
   }
 
-  function currentDemoPassword(email) {
-    return readPasswords()[email] || demoAccount(email)?.password;
-  }
-
-  function accountExists(email) {
-    return Boolean(demoAccount(email) || readUsers().some((user) => user.email === email));
-  }
-
   function invalidateSessionForEmail(email) {
     try {
-      const session = readJson('continuum.session', null);
+      const session = JSON.parse(localStorage.getItem('continuum.session') || 'null');
       if (session?.email !== email) return;
-      localStorage.removeItem('continuum.session');
-      localStorage.removeItem('continuum_auth_user');
-      sessionStorage.removeItem('continuum_session');
-      sessionStorage.removeItem('continuum_auth_user');
+      resetAccountLocalState(null);
     } catch (_) {}
-  }
-
-  function createResetToken(email) {
-    const now = Date.now();
-    const tokens = readResetTokens().filter((item) => item.expiresAt > now && item.email !== email);
-    const bytes = new Uint8Array(32);
-    if (window.crypto?.getRandomValues) window.crypto.getRandomValues(bytes);
-    else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-    const token = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-    tokens.push({ token, email, expiresAt: now + 60 * 60 * 1000 });
-    writeJson(STORAGE.resets, tokens);
-    return token;
-  }
-
-  function findResetToken(token) {
-    if (!token) return null;
-    const now = Date.now();
-    const tokens = readResetTokens();
-    const active = tokens.filter((item) => item.expiresAt > now);
-    if (active.length !== tokens.length) {
-      try { writeJson(STORAGE.resets, active); } catch (_) {}
-    }
-    return active.find((item) => item.token === token) || null;
-  }
-
-  function consumeResetToken(token) {
-    const tokens = readResetTokens();
-    writeJson(STORAGE.resets, tokens.filter((item) => item.token !== token));
   }
 
   // ── 1. LOGIN PAGE ──────────────────────────────────────────────────────────
@@ -194,7 +132,7 @@
     if (demoAdmin) {
       demoAdmin.onclick = () => {
         emailIn.value = 'admin@continuum.ph';
-        passIn.value = currentDemoPassword(emailIn.value);
+        passIn.value = 'admin123';
         showToast('Admin demo credentials filled');
       };
     }
@@ -203,12 +141,12 @@
     if (demoStudent) {
       demoStudent.onclick = () => {
         emailIn.value = 'student@continuum.ph';
-        passIn.value = currentDemoPassword(emailIn.value);
+        passIn.value = 'student123';
         showToast('Student demo credentials filled');
       };
     }
 
-    form.onsubmit = (e) => {
+    form.onsubmit = async (e) => {
       e.preventDefault();
       if (btn?.disabled) return;
       if (err) err.textContent = '';
@@ -233,31 +171,36 @@
 
       setButtonLoading(btn, true, 'Signing In...', 'Sign In');
 
-      // Local authentication only
-      const storedUsers = readUsers();
-      const demo = demoAccount(em);
-      const storedUser = storedUsers.find((u) => u.email === em);
-      const expectedPassword = currentDemoPassword(em) || storedUser?.password;
-      const isValid = (demo && pw === demo.password) || (storedUser && pw === storedUser.password) || (expectedPassword && pw === expectedPassword);
+      try {
+        const resp = await fetch('../api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ email: em, password: pw })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.user) {
+          setError(err, passIn, data.error || 'Invalid email or password. Please verify your credentials.');
+          passIn.focus();
+          setButtonLoading(btn, false, 'Signing In...', 'Sign In');
+          return;
+        }
 
-      if (!isValid) {
-        setError(err, passIn, 'Invalid email or password. Please verify your credentials.');
-        passIn.focus();
+        const user = data.user;
+        resetAccountLocalState(user);
+
+        const target = user.role === 'admin' ? '../admin/index.html' : '../home/index.html';
+        const destination = safeRedirect(target, user.role);
+        showToast('Sign in successful! Redirecting...');
         setButtonLoading(btn, false, 'Signing In...', 'Sign In');
-        return;
+        setTimeout(() => { window.location.href = destination; }, 450);
+      } catch (_) {
+        setError(err, null, 'Unable to reach the sign-in service. Please try again.');
+        setButtonLoading(btn, false, 'Signing In...', 'Sign In');
       }
-
-      const finalName = demo?.name || storedUser?.name || em.split('@')[0];
-      const finalRole = demo?.role || storedUser?.role || 'member';
-      writeJson('continuum.session', { name: finalName, email: em, role: finalRole });
-      localStorage.setItem('continuum_auth_token', 'local-demo-token');
-      localStorage.setItem('continuum_auth_user', finalRole);
-
-      const target = finalRole === 'admin' ? '../admin/index.html' : '../home/index.html';
-      const destination = safeRedirect(target, finalRole);
-      showToast('Sign in successful! Redirecting...');
-      setButtonLoading(btn, false, 'Signing In...', 'Sign In');
-      setTimeout(() => { window.location.href = destination; }, 600);
     };
   }
 
@@ -317,7 +260,7 @@
       });
     }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (btn?.disabled) return;
       if (err) err.textContent = '';
@@ -340,11 +283,6 @@
         emailIn.focus();
         return;
       }
-      if (demoAccount(emailVal)) {
-        setError(err, emailIn, 'This email is reserved for a demo account. Please use the sign-in screen.');
-        emailIn.focus();
-        return;
-      }
       if (passVal.length < 8) {
         setError(err, passIn, 'Password must be at least 8 characters.');
         passIn.focus();
@@ -364,33 +302,35 @@
       setButtonLoading(btn, true, 'Creating Account...', 'Create Account');
 
       try {
-        const registered = readUsers();
-        if (registered.some((user) => user.email === emailVal)) {
-          setError(err, emailIn, 'An account with this email already exists. Please sign in.');
+        const resp = await fetch('../api/auth/signup', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({
+            name: nameVal,
+            email: emailVal,
+            password: passVal,
+            job_role: jobRole,
+            organization: orgVal,
+            plan
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.user) {
+          setError(err, emailIn, data.error || 'Could not create account.');
           setButtonLoading(btn, false, 'Creating Account...', 'Create Account');
           emailIn.focus();
           return;
         }
 
-        registered.push({
-          id: 'USR-' + Date.now(),
-          name: nameVal,
-          email: emailVal,
-          role: 'member',
-          job_role: jobRole,
-          organization: orgVal,
-          plan,
-          password: passVal,
-          createdAt: new Date().toISOString()
-        });
-        writeJson(STORAGE.users, registered);
-        writeJson('continuum.session', { name: nameVal, email: emailVal, role: 'member', plan });
-        localStorage.setItem('continuum_auth_user', 'member');
-
+        resetAccountLocalState(data.user);
         showToast('Account created successfully! Welcome to Continuum Academy.');
-        setTimeout(() => { window.location.href = safeRedirect('../home/index.html', 'member'); }, 1100);
+        setTimeout(() => { window.location.href = safeRedirect('../home/index.html', 'member'); }, 800);
       } catch (_) {
-        setError(err, null, 'Account creation is unavailable because browser storage is blocked.');
+        setError(err, null, 'Unable to reach the sign-up service. Please try again.');
         setButtonLoading(btn, false, 'Creating Account...', 'Create Account');
       }
     });
@@ -410,7 +350,7 @@
     const emailParam = new URLSearchParams(window.location.search).get('email');
     if (emailParam && isValidEmail(emailParam)) emailIn.value = emailParam;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (btn?.disabled) return;
       const email = emailIn.value.trim().toLowerCase();
@@ -425,31 +365,38 @@
 
       setButtonLoading(btn, true, 'Creating Link...', 'Create Reset Link');
 
-      setTimeout(() => {
-        try {
-          if (!accountExists(email)) {
-            setError(err, emailIn, 'No local demo account was found for that email.');
-            setButtonLoading(btn, false, 'Creating Link...', 'Create Reset Link');
-            emailIn.focus();
-            return;
-          }
-
-          const token = createResetToken(email);
-          const target = new URL('../reset-password/index.html', window.location.href);
-          target.searchParams.set('token', token);
-          target.searchParams.set('email', email);
-          const redirect = new URLSearchParams(window.location.search).get('redirect');
-          if (redirect) target.searchParams.set('redirect', redirect);
-          if (resetLink) resetLink.href = target.href;
-          form.hidden = true;
-          if (sentNote) sentNote.hidden = false;
-          showToast('Local reset link created for ' + email);
-          resetLink?.focus();
-        } catch (_) {
-          setError(err, null, 'A reset link cannot be created because browser storage is blocked.');
+      try {
+        const resp = await fetch('../api/auth/forgot', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ email })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.token) {
+          setError(err, emailIn, data.error || 'No account was found for that email.');
           setButtonLoading(btn, false, 'Creating Link...', 'Create Reset Link');
+          emailIn.focus();
+          return;
         }
-      }, 600);
+
+        const target = new URL('../reset-password/index.html', window.location.href);
+        target.searchParams.set('token', data.token);
+        target.searchParams.set('email', email);
+        const redirect = new URLSearchParams(window.location.search).get('redirect');
+        if (redirect) target.searchParams.set('redirect', redirect);
+        if (resetLink) resetLink.href = target.href;
+        form.hidden = true;
+        if (sentNote) sentNote.hidden = false;
+        showToast('Reset link created for ' + email);
+        resetLink?.focus();
+      } catch (_) {
+        setError(err, null, 'Unable to reach password recovery service.');
+        setButtonLoading(btn, false, 'Creating Link...', 'Create Reset Link');
+      }
     });
   }
 
@@ -477,18 +424,21 @@
       }
     };
 
-    if (!findResetToken(token)) rejectInvalidLink();
+    if (!token) {
+      rejectInvalidLink();
+    } else {
+      fetch('../api/auth/reset-check?token=' + encodeURIComponent(token), { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((data) => {
+          if (!data?.valid) rejectInvalidLink();
+        })
+        .catch(() => rejectInvalidLink());
+    }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (btn?.disabled) return;
       if (err) err.textContent = '';
-
-      const record = findResetToken(token);
-      if (!record || !accountExists(record.email)) {
-        rejectInvalidLink();
-        return;
-      }
 
       const pass = passIn.value;
       const confirm = confIn.value;
@@ -508,29 +458,33 @@
       setButtonLoading(btn, true, 'Saving...', 'Save Password');
 
       try {
-        if (demoAccount(record.email)) {
-          const overrides = readPasswords();
-          overrides[record.email] = pass;
-          writeJson(STORAGE.passwords, overrides);
-        } else {
-          const users = readUsers();
-          const user = users.find((item) => item.email === record.email);
-          if (!user) {
+        const resp = await fetch('../api/auth/reset', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ token, password: pass })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          if (resp.status === 400 || resp.status === 404) {
             rejectInvalidLink();
-            return;
+          } else {
+            setError(err, null, data.error || 'Could not update password.');
+            setButtonLoading(btn, false, 'Saving...', 'Save Password');
           }
-          user.password = pass;
-          writeJson(STORAGE.users, users);
+          return;
         }
 
-        invalidateSessionForEmail(record.email);
-        consumeResetToken(token);
+        if (data.email) invalidateSessionForEmail(data.email);
         showToast('Password updated! Redirecting to sign in...');
         setTimeout(() => {
-          window.location.href = '../login/index.html?email=' + encodeURIComponent(record.email);
+          window.location.href = '../login/index.html?email=' + encodeURIComponent(data.email || '');
         }, 900);
       } catch (_) {
-        setError(err, null, 'The password could not be saved because browser storage is blocked.');
+        setError(err, null, 'Unable to reach password update service.');
         setButtonLoading(btn, false, 'Saving...', 'Save Password');
       }
     });

@@ -329,7 +329,7 @@ const P = {
 
   var resolveMediaUrl = function (url) {
     if (!url) return '';
-    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '../' + url.replace(/^\\.\\//, '');
+    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '/' + url.replace(/^(\\.\\.?\\/)+/, '');
   };
 
   var isLocked = function (v) {
@@ -368,6 +368,8 @@ const P = {
     var clips = Array.isArray(video.trailers) ? video.trailers : [];
     var trailerUrl = resolveMediaUrl(video.trailer_url);
     var mainVideo = resolveMediaUrl(video.video_url);
+    var thumbLandscape = video.thumbnail_url || video.poster_url || '';
+    var thumbPortrait = video.poster_url || video.thumbnail_url || '';
     var trailers = clips.map(function (c, i) {
       var ch = (hue + i * 18) % 360;
       return {
@@ -376,7 +378,7 @@ const P = {
         endSec: Number(c.endSec) || 0,
         note: c.note || '',
         url: resolveMediaUrl(c.url) || trailerUrl || mainVideo,
-        color: makePoster(ch, video.thumbnail_url)
+        color: makePoster(ch, thumbLandscape)
       };
     });
     if (!trailers.length && (trailerUrl || mainVideo)) {
@@ -386,7 +388,7 @@ const P = {
         endSec: mainVideo && !trailerUrl ? 15 : 0,
         note: (video.ai_trailer_meta && video.ai_trailer_meta.teaserSummary) || '',
         url: trailerUrl || mainVideo,
-        color: makePoster((hue + 14) % 360, video.thumbnail_url)
+        color: makePoster((hue + 14) % 360, thumbLandscape)
       });
     }
     return {
@@ -399,8 +401,9 @@ const P = {
       rating: Math.floor((Number(video.rating) || 90) / 20) || 4,
       desc: video.summary || video.speaker || 'Executive video masterclass.',
       meta: catName + ' \u00B7 ' + (video.minutes || 30) + ' min' + (video.content_type === 'series_episode' ? ' \u00B7 S' + (video.season_number || 1) + ':E' + (video.episode_number || 1) : ''),
-      poster: makePoster(hue, video.thumbnail_url),
-      bg: makeBg(hue, video.thumbnail_url),
+      poster: makePoster(hue, thumbLandscape),
+      portraitPoster: makePoster(hue, thumbPortrait),
+      bg: makeBg(hue, thumbLandscape),
       video: mainVideo,
       trailerUrl: trailerUrl,
       trailers: trailers,
@@ -454,7 +457,15 @@ const P = {
   var KEY = "myList";
   var list = [];
   try { list = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { list = []; }
-  var saveList = function () { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+  var saveList = function () {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    try {
+      var byTitle = new Map(allFormatted.map(function (item) { return [String(item.title || '').trim().toLowerCase(), item.id]; }));
+      var ids = list.map(function (t) { return byTitle.get(String(t || '').trim().toLowerCase()); }).filter(Boolean);
+      localStorage.setItem("continuum.favorites", JSON.stringify(Array.from(new Set(ids))));
+    } catch (e) {}
+    try { parent.ContinuumActivity && parent.ContinuumActivity.sync(); } catch (e) {}
+  };
 
   var fmt = function (s) {
     s = Math.max(0, Math.floor(s));
@@ -833,7 +844,7 @@ const P = {
         card.className = "cat-card";
         card.style.setProperty("--i", i);
         card.innerHTML = '<span class="poster"><span class="poster-tag"></span></span><span class="cat-name"></span><span class="cat-info"></span>';
-        card.querySelector(".poster").style.background = m.poster;
+        card.querySelector(".poster").style.background = m.portraitPoster || m.poster;
         card.querySelector(".poster-tag").textContent = m.contentType === "series_episode" ? ("S" + m.seasonNumber + ":E" + m.episodeNumber) : m.genre;
         card.querySelector(".cat-name").textContent = m.title;
         card.querySelector(".cat-info").textContent = m.time;
@@ -1051,7 +1062,7 @@ const P = {
 
   var resolveMediaUrl = function (url) {
     if (!url) return '';
-    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '../' + url.replace(/^\\.\\//, '');
+    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '/' + url.replace(/^(\\.\\.?\\/)+/, '');
   };
 
   var isLocked = function (v) {
@@ -1078,7 +1089,7 @@ const P = {
     var d = disciplines.find(function (dd) { return dd.id === (video.series_id || video.discipline_id); });
     var hue = video.title.split('').reduce(function (a, c) { return (a * 31 + c.charCodeAt(0)) % 360; }, 7);
     var catTitle = (catObj ? catObj.title : '') || video.discipline || video.category || (d ? d.title : '') || 'Uncategorized';
-    var thumb = video.thumbnail_url ? resolveMediaUrl(video.thumbnail_url) : '';
+    var thumb = (video.thumbnail_url || video.poster_url) ? resolveMediaUrl(video.thumbnail_url || video.poster_url) : '';
     var posterBg = thumb
       ? 'linear-gradient(180deg,rgba(3,8,14,.18) 0%,rgba(3,8,14,.85) 100%),url("' + thumb + '") center/cover'
       : 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue + 30) % 360) + ',55%,8%))';
@@ -1114,7 +1125,15 @@ const P = {
   var KEY = "myList";
   var list = [];
   try { list = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
-  var saveList = function () { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+  var saveList = function () {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    try {
+      var byTitle = new Map(movies.map(function (item) { return [String(item.title || '').trim().toLowerCase(), item.id]; }));
+      var ids = list.map(function (t) { return byTitle.get(String(t || '').trim().toLowerCase()); }).filter(Boolean);
+      localStorage.setItem("continuum.favorites", JSON.stringify(Array.from(new Set(ids))));
+    } catch (e) {}
+    try { parent.ContinuumActivity && parent.ContinuumActivity.sync(); } catch (e) {}
+  };
 
   var adminCatTitles = adminCategories.map(function (c) { return c.title; }).filter(Boolean);
   var videoCatTitles = movies.map(function (m) { return m.category; }).filter(Boolean);
@@ -1398,7 +1417,7 @@ h1{font:600 clamp(2.8rem,7vw,5.4rem)/.96 var(--serif);letter-spacing:-.02em;text
 
   var resolveMediaUrl = function (url) {
     if (!url) return '';
-    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '../' + url.replace(/^\\.\\//, '');
+    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '/' + url.replace(/^(\\.\\.?\\/)+/, '');
   };
 
   var isLocked = function (v) {
@@ -1445,7 +1464,7 @@ h1{font:600 clamp(2.8rem,7vw,5.4rem)/.96 var(--serif);letter-spacing:-.02em;text
           epNum: Number(ep.episode_number) || (idx + 1),
           minutes: Number(ep.minutes) || 30,
           video: resolveMediaUrl(ep.video_url),
-          thumb: resolveMediaUrl(ep.thumbnail_url),
+          thumb: resolveMediaUrl(ep.thumbnail_url || ep.poster_url),
           locked: isLocked(ep),
           unlockLabel: fmtUnlock(ep.release_at)
         };
@@ -1462,7 +1481,10 @@ h1{font:600 clamp(2.8rem,7vw,5.4rem)/.96 var(--serif);letter-spacing:-.02em;text
 
   var cur = 0, filter = "All", list = [];
   try { list = JSON.parse(localStorage.getItem("seriesList")) || []; } catch (e) {}
-  var save = function () { try { localStorage.setItem("seriesList", JSON.stringify(list)); } catch (e) {} };
+  var save = function () {
+    try { localStorage.setItem("seriesList", JSON.stringify(list)); } catch (e) {}
+    try { parent.ContinuumActivity && parent.ContinuumActivity.sync(); } catch (e) {}
+  };
   var tt;
   var toast = function (m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("show"); }, 2400); };
 
@@ -1731,7 +1753,7 @@ select{height:44px;background:var(--bg-card-dark);color:#fff;border:1px solid va
 
   var resolveMediaUrl = function (url) {
     if (!url) return '';
-    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '../' + url.replace(/^\\.\\//, '');
+    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '/' + url.replace(/^(\\.\\.?\\/)+/, '');
   };
 
   var isLocked = function (v) {
@@ -1751,7 +1773,7 @@ select{height:44px;background:var(--bg-card-dark);color:#fff;border:1px solid va
     var d = libDisciplines.find(function (dd) { return dd.id === (video.series_id || video.discipline_id); });
     var catName = (catObj ? catObj.title : '') || video.discipline || video.category || (d ? d.title : '') || 'Masterclass';
     var hue = video.title.split('').reduce(function (a, c) { return (a * 31 + c.charCodeAt(0)) % 360; }, 7);
-    var thumb = video.thumbnail_url ? resolveMediaUrl(video.thumbnail_url) : '';
+    var thumb = (video.thumbnail_url || video.poster_url) ? resolveMediaUrl(video.thumbnail_url || video.poster_url) : '';
     var isEp = video.content_type === 'series_episode';
     return {
       id: video.id,
@@ -1778,7 +1800,15 @@ select{height:44px;background:var(--bg-card-dark);color:#fff;border:1px solid va
   var KEY = "myList";
   var list = [];
   try { list = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
-  var saveList = function () { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+  var saveList = function () {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    try {
+      var byTitle = new Map(ITEMS.map(function (item) { return [String(item.t || '').trim().toLowerCase(), item.id]; }));
+      var ids = list.map(function (t) { return byTitle.get(String(t || '').trim().toLowerCase()); }).filter(Boolean);
+      localStorage.setItem("continuum.favorites", JSON.stringify(Array.from(new Set(ids))));
+    } catch (e) {}
+    try { parent.ContinuumActivity && parent.ContinuumActivity.sync(); } catch (e) {}
+  };
   var norm = function (s) { return String(s || '').trim().toLowerCase(); };
   var hasSaved = function (t) { return list.some(function (x) { return norm(x) === norm(t); }); };
   var rl = function (k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
@@ -2123,7 +2153,7 @@ select{height:44px;background:var(--bg-card-dark);color:#fff;border:1px solid va
 <script>
   var resolveMediaUrl = function (url) {
     if (!url) return '';
-    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '../' + url.replace(/^\\.\\//, '');
+    return /^(https?:)?\\/\\/|^data:|^blob:|^\\//i.test(url) ? url : '/' + url.replace(/^(\\.\\.?\\/)+/, '');
   };
 
   var isLocked = function (v) {
@@ -2150,7 +2180,8 @@ select{height:44px;background:var(--bg-card-dark);color:#fff;border:1px solid va
         var d = disciplines.find(function (dd) { return dd.id === (video.series_id || video.discipline_id); });
         var catName = (catObj ? catObj.title : '') || video.discipline || video.category || (d ? d.title : '') || 'Masterclass';
         var hue = video.title.split('').reduce(function (a, c) { return (a * 31 + c.charCodeAt(0)) % 360; }, 7);
-        var thumb = resolveMediaUrl(video.thumbnail_url);
+        var thumbLandscape = resolveMediaUrl(video.thumbnail_url || video.poster_url);
+        var thumbPortrait = resolveMediaUrl(video.poster_url || video.thumbnail_url);
         return {
           id: video.id,
           title: video.title,
@@ -2160,11 +2191,11 @@ select{height:44px;background:var(--bg-card-dark);color:#fff;border:1px solid va
           minutes: Number(video.minutes) || 30,
           rating: Math.floor((Number(video.rating) || 90) / 20) || 4,
           desc: video.summary || video.speaker || 'Saved in your My List queue.',
-          poster: thumb
-            ? 'linear-gradient(180deg,rgba(3,8,14,.18) 0%,rgba(3,8,14,.85) 100%),url("' + thumb + '") center/cover'
+          poster: thumbPortrait
+            ? 'linear-gradient(180deg,rgba(3,8,14,.18) 0%,rgba(3,8,14,.85) 100%),url("' + thumbPortrait + '") center/cover'
             : 'linear-gradient(160deg,hsl(' + hue + ',50%,38%),hsl(' + ((hue + 30) % 360) + ',55%,8%))',
-          bg: thumb
-            ? 'linear-gradient(90deg,rgba(3,8,14,.92) 0%,rgba(3,8,14,.45) 55%,rgba(3,8,14,.85) 100%),url("' + thumb + '") center/cover'
+          bg: thumbLandscape
+            ? 'linear-gradient(90deg,rgba(3,8,14,.92) 0%,rgba(3,8,14,.45) 55%,rgba(3,8,14,.85) 100%),url("' + thumbLandscape + '") center/cover'
             : 'radial-gradient(circle at 60% 35%,hsla(' + hue + ',70%,55%,.7),transparent 55%),linear-gradient(135deg,hsl(' + hue + ',45%,18%),#050505)',
           video: resolveMediaUrl(video.video_url),
           locked: isLocked(video),
@@ -2212,6 +2243,15 @@ select{height:44px;background:var(--bg-card-dark);color:#fff;border:1px solid va
 
   function load() {
     var seen = new Set(), out = [];
+    var byId = new Map(catalog.filter(function (m) { return m.id; }).map(function (m) { return [m.id, m]; }));
+    rd("continuum.favorites").forEach(function (id) {
+      var m = byId.get(id);
+      if (!m) return;
+      var n = norm(m.title);
+      if (seen.has(n)) return;
+      seen.add(n);
+      out.push(m);
+    });
     KEYS.forEach(function (k) {
       rd(k).forEach(function (t) {
         var n = norm(t);
@@ -2303,6 +2343,10 @@ select{height:44px;background:var(--bg-card-dark);color:#fff;border:1px solid va
     busy = true;
     var idx = active, el = cards[idx];
     KEYS.forEach(function (k) { wr(k, rd(k).filter(function (v) { return norm(v) !== norm(m.title); })); });
+    if (m.id) {
+      wr("continuum.favorites", rd("continuum.favorites").filter(function (id) { return id !== m.id; }));
+    }
+    try { parent.ContinuumActivity && parent.ContinuumActivity.sync(); } catch (e) {}
     el.classList.add("leaving");
     stage.classList.add("swap");
     toast("Removed from My List");
